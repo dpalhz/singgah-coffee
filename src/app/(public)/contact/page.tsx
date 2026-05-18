@@ -1,0 +1,65 @@
+import { db } from "@/lib/db";
+import { t } from "@/lib/i18n";
+import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
+import { PageHero } from "@/components/site/PageHero";
+
+export default async function Page() {
+  const c = await db.contactInfo.findFirst();
+  const admins = await db.adminContact.findMany({
+    where: { isActive: true },
+    orderBy: { displayOrder: "asc" },
+  });
+  return (
+    <>
+      <PageHero eyebrow={t("contact.eyebrow")} title={t("contact.title")} />
+      <Stagger className="container-page grid gap-5 md:grid-cols-2">
+        <StaggerItem>
+          <HoverLift className="h-full">
+            <div className="card h-full p-8">
+              <h2 className="text-3xl font-black">{t("contact.location")}</h2>
+              <p className="subtle mt-3">{c?.address}</p>
+              <p className="mt-5">
+                <b>{t("contact.whatsapp")}:</b> {c?.whatsapp}
+              </p>
+              <p>
+                <b>{t("contact.email")}:</b> {c?.email}
+              </p>
+              <p>
+                <b>{t("contact.opening")}:</b> {c?.openingHours}
+              </p>
+              {c?.googleMapsUrl && (
+                <a
+                  href={c.googleMapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-primary mt-6"
+                >
+                  {t("contact.openMaps")}
+                </a>
+              )}
+            </div>
+          </HoverLift>
+        </StaggerItem>
+        <StaggerItem>
+          <HoverLift className="h-full">
+            <div className="card h-full p-8">
+              <h2 className="text-3xl font-black">{t("contact.admins")}</h2>
+              {admins.length ? (
+                admins.map((a) => (
+                  <div key={a.id} className="border-line mt-4 border-t pt-4">
+                    <b>{a.name}</b>
+                    <p className="subtle">
+                      {a.role} · {a.whatsapp}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <p className="subtle mt-3">{t("contact.emptyAdmins")}</p>
+              )}
+            </div>
+          </HoverLift>
+        </StaggerItem>
+      </Stagger>
+    </>
+  );
+}

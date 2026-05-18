@@ -1,0 +1,41 @@
+import Image from "next/image";
+import Link from "next/link";
+import { db } from "@/lib/db";
+import { t } from "@/lib/i18n";
+import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
+import { PageHero } from "@/components/site/PageHero";
+
+export default async function Page() {
+  const data = await db.room.findMany({ where: { isAvailable: true } });
+  return (
+    <>
+      <PageHero eyebrow={t("workspace.eyebrow")} title={t("workspace.title")} />
+      <Stagger className="container-page grid gap-5 md:grid-cols-2">
+        {data.map((r) => (
+          <StaggerItem key={r.id}>
+            <HoverLift>
+              <article className="card h-full overflow-hidden">
+                <div className="relative h-72">
+                  {r.imageUrl && (
+                    <Image src={r.imageUrl} alt={r.name} fill className="object-cover" />
+                  )}
+                </div>
+                <div className="p-6">
+                  <h2 className="text-3xl font-black">{r.name}</h2>
+                  <p className="subtle mt-3">{r.description}</p>
+                  <p className="mt-4 font-bold">
+                    {t("workspace.capacity")}: {r.capacity ?? "-"}
+                  </p>
+                  <p className="subtle mt-1">{r.facilities}</p>
+                  <Link href="/reservation" className="btn-primary mt-6">
+                    {t("workspace.reserve")}
+                  </Link>
+                </div>
+              </article>
+            </HoverLift>
+          </StaggerItem>
+        ))}
+      </Stagger>
+    </>
+  );
+}
