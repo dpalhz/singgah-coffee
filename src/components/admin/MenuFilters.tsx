@@ -5,7 +5,7 @@ import type { MenuCategory } from "@prisma/client";
 import { Grid2X2, ListFilter, Search, Table2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { t } from "@/lib/i18n";
+import { formatText, t } from "@/lib/i18n";
 
 const SEARCH_DEBOUNCE_MS = 450;
 
@@ -27,7 +27,7 @@ const AVAILABILITY_OPTIONS = [
 
 const TAG_OPTIONS = [
   { value: "bestSeller", label: t("menu.bestSeller") },
-  { value: "promo", label: "Promo" },
+  { value: "promo", label: t("menu.promo") },
 ] as const;
 
 function getMultiSelectLabel(
@@ -38,7 +38,7 @@ function getMultiSelectLabel(
   if (selected.length === 1) {
     return options.find((option) => option.value === selected[0])?.label ?? selected[0];
   }
-  return `${selected.length} dipilih`;
+  return formatText("admin.menu.filter.selectedCount", { count: String(selected.length) });
 }
 
 export function MenuFilters({
@@ -127,7 +127,7 @@ export function MenuFilters({
     <div ref={filtersRef} className="card flex flex-wrap items-end gap-3 p-4">
       <div className="grid min-w-[240px] flex-[1.4] gap-1.5">
         <label className="text-xs font-bold tracking-[0.16em] uppercase" htmlFor="menu-q">
-          Cari Menu
+          {t("admin.menu.filter.search")}
         </label>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
@@ -136,7 +136,7 @@ export function MenuFilters({
             id="menu-q"
             name="q"
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cari nama, deskripsi, atau kategori"
+            placeholder={t("admin.menu.filter.searchPlaceholder")}
             style={{ paddingLeft: "2.75rem" }}
             value={query}
           />
@@ -167,7 +167,7 @@ export function MenuFilters({
             </label>
           ))
         ) : (
-          <p className="subtle text-sm">Belum ada kategori.</p>
+          <p className="subtle text-sm">{t("admin.menu.filter.noCategory")}</p>
         )}
       </FilterDropdown>
 
@@ -198,7 +198,7 @@ export function MenuFilters({
       </FilterDropdown>
 
       <FilterDropdown
-        label="Label"
+        label={t("admin.menu.filter.label")}
         open={openDropdown === "tags"}
         setOpen={() => setOpenDropdown((current) => (current === "tags" ? null : "tags"))}
         value={getMultiSelectLabel(selectedTags, TAG_OPTIONS)}
@@ -222,10 +222,12 @@ export function MenuFilters({
       </FilterDropdown>
 
       <div className="grid gap-1.5">
-        <span className="text-xs font-bold tracking-[0.16em] uppercase">Tampilan</span>
+        <span className="text-xs font-bold tracking-[0.16em] uppercase">
+          {t("admin.menu.filter.view")}
+        </span>
         <div className="border-line flex rounded-xl border bg-[var(--input)] p-1">
-          <ViewButton active={view === "table"} label="Table" value="table" />
-          <ViewButton active={view === "card"} label="Card" value="card" />
+          <ViewButton active={view === "table"} label={t("admin.menu.filter.view.table")} value="table" />
+          <ViewButton active={view === "card"} label={t("admin.menu.filter.view.card")} value="card" />
         </div>
       </div>
     </div>

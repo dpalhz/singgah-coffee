@@ -297,7 +297,7 @@ export function EventEditorFields({
             {t("admin.events.section.content")}
           </p>
           <h2 className="mt-2 text-xl font-black">{t("admin.events.body")}</h2>
-          <p className="subtle mt-1 text-sm">Gunakan editor untuk menyusun halaman detail event.</p>
+          <p className="subtle mt-1 text-sm">{t("admin.events.contentHint")}</p>
         </div>
         <RichTextEditor initialValue={event?.body ?? ""} name="body" />
       </section>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { CalendarDays, Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { t } from "@/lib/i18n";
+import { formatText, t } from "@/lib/i18n";
 
 const SEARCH_DEBOUNCE_MS = 450;
 
@@ -35,13 +35,13 @@ type OpenDropdown = "date" | "status" | "publicationStatus" | null;
 function getMultiSelectLabel(selected: string[], options: FilterOption) {
   if (!selected.length) return t("admin.events.filter.all");
   if (selected.length === 1) return options.find((option) => option.value === selected[0])?.label ?? selected[0];
-  return `${selected.length} dipilih`;
+  return formatText("admin.events.filter.selectedCount", { count: String(selected.length) });
 }
 
 function getDateRangeLabel(dateFrom: string, dateTo: string) {
   if (dateFrom && dateTo) return `${dateFrom} - ${dateTo}`;
-  if (dateFrom) return `Mulai ${dateFrom}`;
-  if (dateTo) return `Sampai ${dateTo}`;
+  if (dateFrom) return formatText("admin.events.filter.startFrom", { date: dateFrom });
+  if (dateTo) return formatText("admin.events.filter.until", { date: dateTo });
   return t("admin.events.filter.all");
 }
 

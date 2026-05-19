@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { normalizePublicationStatus, sanitizeRichTextHtml, slugify, stripHtml } from "@/lib/events";
+import { formatText, t } from "@/lib/i18n";
 
 const uploadDir = path.join(process.cwd(), "public", "uploads", "events");
 
@@ -154,7 +155,7 @@ export async function createEvent(formData: FormData) {
   });
 
   revalidateEventPaths(event.slug);
-  redirect(eventToastUrl(`/admin/events/${event.id}/edit`, "Event berhasil dibuat."));
+  redirect(eventToastUrl(`/admin/events/${event.id}/edit`, t("admin.events.toast.created")));
 }
 
 export async function updateEvent(id: string, formData: FormData) {
@@ -215,7 +216,7 @@ export async function updateEvent(id: string, formData: FormData) {
 
   revalidateEventPaths(current.slug);
   revalidateEventPaths(slug);
-  redirect(eventToastUrl(`/admin/events/${id}/edit`, "Event berhasil disimpan."));
+  redirect(eventToastUrl(`/admin/events/${id}/edit`, t("admin.events.toast.saved")));
 }
 
 export async function publishEvent(id: string) {
@@ -229,7 +230,7 @@ export async function publishEvent(id: string) {
   });
 
   revalidateEventPaths(event.slug);
-  redirect(eventToastUrl("/admin/events", "Event berhasil dipublish."));
+  redirect(eventToastUrl("/admin/events", t("admin.events.toast.published")));
 }
 
 export async function unpublishEvent(id: string) {
@@ -243,7 +244,7 @@ export async function unpublishEvent(id: string) {
   });
 
   revalidateEventPaths(event.slug);
-  redirect(eventToastUrl("/admin/events", "Event berhasil dijadikan draft."));
+  redirect(eventToastUrl("/admin/events", t("admin.events.toast.unpublished")));
 }
 
 export async function deleteEvent(id: string) {
@@ -253,14 +254,14 @@ export async function deleteEvent(id: string) {
   });
 
   revalidateEventPaths(event.slug);
-  redirect(eventToastUrl("/admin/events", "Event berhasil dihapus."));
+  redirect(eventToastUrl("/admin/events", t("admin.events.toast.deleted")));
 }
 
 export async function deleteSelectedEvents(formData: FormData) {
   const ids = formData.getAll("eventIds").map(String).filter(Boolean);
 
   if (!ids.length) {
-    redirect(eventToastUrl("/admin/events", "Tidak ada event yang dipilih."));
+    redirect(eventToastUrl("/admin/events", t("admin.events.toast.noneSelected")));
   }
 
   const events = await db.event.findMany({
@@ -274,5 +275,10 @@ export async function deleteSelectedEvents(formData: FormData) {
 
   revalidateEventPaths();
   events.forEach((event) => revalidateEventPaths(event.slug));
-  redirect(eventToastUrl("/admin/events", `${events.length} event berhasil dihapus.`));
+  redirect(
+    eventToastUrl(
+      "/admin/events",
+      formatText("admin.events.toast.bulkDeleted", { count: String(events.length) }),
+    ),
+  );
 }

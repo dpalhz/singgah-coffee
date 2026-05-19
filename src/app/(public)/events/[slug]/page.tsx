@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getEventHeroImage } from "@/lib/events";
 import { formatDate, formatEventTimeRange, waLink } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { formatText, t } from "@/lib/i18n";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { EventHeroCarousel } from "@/components/site/EventHeroCarousel";
 import { EventRichContent } from "@/components/site/EventRichContent";
@@ -79,6 +79,15 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             altText: image.altText,
           }))}
         />
+      ) : event.posterUrl ? (
+        <div className="card relative h-[320px] overflow-hidden p-2 sm:h-[420px]">
+          <Image
+            src={event.posterUrl}
+            alt={event.title}
+            fill
+            className="rounded-lg object-cover"
+          />
+        </div>
       ) : (
         <div className="card flex h-[320px] items-center justify-center p-8 text-center sm:h-[420px]">
           <p className="subtle text-lg">{t("events.detail.heroFallback")}</p>
@@ -115,7 +124,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             ) : null}
             {event.whatsappContact ? (
               <Button
-                href={waLink(event.whatsappContact, `Halo, saya ingin tanya tentang event ${event.title}.`)}
+                href={waLink(
+                  event.whatsappContact,
+                  formatText("events.contactMessage", { title: event.title }),
+                )}
                 target="_blank"
                 variant="secondary"
               >

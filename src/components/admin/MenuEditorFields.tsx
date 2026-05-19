@@ -14,13 +14,13 @@ export function MenuEditorFields({
     <div className="grid gap-6">
       <section className="card grid gap-5 p-6 md:p-7">
         <div>
-          <p className="text-accent text-xs font-black tracking-[0.2em] uppercase">Ringkasan</p>
-          <h2 className="mt-2 text-xl font-black">
-            {menu ? "Edit Menu" : t("admin.menu.addMenuItem")}
-          </h2>
-          <p className="subtle mt-1 text-sm">
-            Isi detail menu, harga, kategori, dan label katalog.
+          <p className="text-accent text-xs font-black tracking-[0.2em] uppercase">
+            {t("admin.menu.form.overview")}
           </p>
+          <h2 className="mt-2 text-xl font-black">
+            {menu ? t("admin.menu.form.editTitle") : t("admin.menu.addMenuItem")}
+          </h2>
+          <p className="subtle mt-1 text-sm">{t("admin.menu.form.subtitle")}</p>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -33,7 +33,7 @@ export function MenuEditorFields({
               defaultValue={menu?.name ?? ""}
               id="name"
               name="name"
-              placeholder="Kopi Susu Singgah"
+              placeholder={t("admin.menu.form.namePlaceholder")}
               required
             />
           </div>
@@ -47,7 +47,7 @@ export function MenuEditorFields({
               id="price"
               min="0"
               name="price"
-              placeholder="25000"
+              placeholder={t("admin.menu.form.pricePlaceholder")}
               required
               type="number"
             />
@@ -63,7 +63,7 @@ export function MenuEditorFields({
             defaultValue={menu?.description ?? ""}
             id="description"
             name="description"
-            placeholder="Deskripsi singkat yang tampil di katalog menu."
+            placeholder={t("admin.menu.form.descriptionPlaceholder")}
           />
         </div>
 
@@ -88,7 +88,7 @@ export function MenuEditorFields({
                     </option>
                   ))
                 ) : (
-                  <option value="">Buat kategori dulu</option>
+                  <option value="">{t("admin.menu.form.createCategoryFirst")}</option>
                 )}
               </select>
               <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
@@ -97,7 +97,7 @@ export function MenuEditorFields({
 
           <div className="grid gap-2">
             <label className="text-sm font-bold" htmlFor="discountPercent">
-              Persentase diskon
+              {t("admin.menu.form.discountPercent")}
             </label>
             <input
               className="input"
@@ -113,7 +113,7 @@ export function MenuEditorFields({
         </div>
 
         <div className="grid gap-2">
-          <p className="text-sm font-bold">Label</p>
+          <p className="text-sm font-bold">{t("admin.menu.form.labels")}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="border-line flex min-h-12 items-center gap-3 rounded-xl border bg-[var(--input)] px-4 text-sm font-bold">
               <input
@@ -131,7 +131,7 @@ export function MenuEditorFields({
                 name="isPromo"
                 type="checkbox"
               />
-              Promo
+              {t("menu.promo")}
             </label>
           </div>
         </div>
@@ -143,7 +143,7 @@ export function MenuEditorFields({
               <img alt={menu.name} className="h-24 w-24 object-cover" src={menu.imageUrl} />
             </div>
             <div>
-              <p className="text-sm font-black">Gambar saat ini</p>
+              <p className="text-sm font-black">{t("admin.menu.form.currentImage")}</p>
               <p className="subtle mt-1 text-sm break-all">{menu.imageUrl}</p>
             </div>
           </div>
@@ -152,25 +152,25 @@ export function MenuEditorFields({
 
       <section className="card grid gap-5 p-6 md:p-7">
         <div>
-          <p className="text-accent text-xs font-black tracking-[0.2em] uppercase">Media</p>
-          <h2 className="mt-2 text-xl font-black">Gambar menu</h2>
-          <p className="subtle mt-1 text-sm">
-            Upload gambar utama menu. URL gambar tetap tersedia sebagai fallback.
+          <p className="text-accent text-xs font-black tracking-[0.2em] uppercase">
+            {t("admin.menu.form.media")}
           </p>
+          <h2 className="mt-2 text-xl font-black">{t("admin.menu.form.imageTitle")}</h2>
+          <p className="subtle mt-1 text-sm">{t("admin.menu.form.imageSubtitle")}</p>
         </div>
 
         <div className="grid gap-2">
           <label className="text-sm font-bold" htmlFor="image">
-            Upload gambar
+            {t("admin.menu.form.uploadImage")}
           </label>
           <label
             className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-sm font-bold transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
             htmlFor="image"
           >
             <ImagePlus size={16} />
-            Upload gambar
+            {t("admin.menu.form.uploadImage")}
           </label>
-          <p className="subtle text-xs">JPG, PNG, atau WEBP.</p>
+          <p className="subtle text-xs">{t("admin.menu.form.imageFormat")}</p>
           <input accept="image/*" className="sr-only" id="image" name="image" type="file" />
         </div>
 
@@ -191,8 +191,8 @@ export function MenuEditorFields({
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4 md:p-5">
         <p className="subtle text-sm">
           {menu
-            ? "Perubahan langsung diterapkan ke katalog publik."
-            : "Menu yang dibuat langsung tampil di katalog publik."}
+            ? t("admin.menu.form.updateHint")
+            : t("admin.menu.form.createHint")}
         </p>
         <div className="flex flex-wrap justify-end gap-3">
           <Button href="/admin/menu" variant="secondary">

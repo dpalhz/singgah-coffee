@@ -1,3 +1,4 @@
+import { MapPin } from "lucide-react";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
@@ -34,6 +35,7 @@ export default async function Page() {
                   target="_blank"
                   className="mt-6"
                   variant="primary"
+                  prefix={<MapPin className="h-4 w-4" />}
                 >
                   {t("contact.openMaps")}
                 </Button>
