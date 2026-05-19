@@ -148,15 +148,17 @@ export default async function Page({
         <StaggerItem>
           <div className="card flex flex-wrap items-start justify-between gap-4 p-6">
             <div>
-              <p className="subtle text-xs font-black tracking-[0.18em] uppercase">Katalog</p>
-              <h2 className="mt-2 text-xl font-black">{totalItems} menu ditemukan</h2>
-              <p className="subtle mt-2">
-                Kelola status, kategori, promo, dan tampilan katalog menu.
+              <p className="subtle text-xs font-black tracking-[0.18em] uppercase">
+                {t("admin.menu.catalog")}
               </p>
+              <h2 className="mt-2 text-xl font-black">
+                {formatText("admin.menu.found", { total: String(totalItems) })}
+              </h2>
+              <p className="subtle mt-2">{t("admin.menu.subtitle")}</p>
               {promoItems ? (
                 <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--accent)_14%,white)] px-3 py-1.5 text-xs font-black text-[var(--accent)]">
                   <BadgePercent className="h-4 w-4" />
-                  {promoItems} Promo
+                  {formatText("admin.menu.promoCount", { count: String(promoItems) })}
                 </span>
               ) : null}
             </div>
@@ -201,7 +203,11 @@ export default async function Page({
         <StaggerItem>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <p className="subtle text-sm">
-              {totalItems} menu • Halaman {safePage} / {totalPages}
+              {formatText("admin.menu.pageInfo", {
+                total: String(totalItems),
+                page: String(safePage),
+                pages: String(totalPages),
+              })}
             </p>
           </div>
 
@@ -269,11 +275,13 @@ function CategoryBadges({ categories }: { categories: CategoryWithCount[] }) {
     <section className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="subtle text-xs font-black tracking-[0.18em] uppercase">Kategori</p>
-          <h2 className="mt-2 text-lg font-black">Daftar kategori menu</h2>
+          <p className="subtle text-xs font-black tracking-[0.18em] uppercase">
+            {t("table.category")}
+          </p>
+          <h2 className="mt-2 text-lg font-black">{t("admin.menu.categoryTitle")}</h2>
         </div>
         <span className="rounded-full bg-[color-mix(in_srgb,var(--surface)_72%,white)] px-3 py-1.5 text-xs font-black">
-          {categories.length} kategori
+          {formatText("admin.menu.categoryCount", { count: String(categories.length) })}
         </span>
       </div>
 
@@ -291,7 +299,7 @@ function CategoryBadges({ categories }: { categories: CategoryWithCount[] }) {
                 <span className="subtle text-xs">{category._count.items} menu</span>
                 <form action={deleteCategory.bind(null, category.id)}>
                   <button
-                    aria-label={`Hapus kategori ${category.name}`}
+                    aria-label={formatText("admin.menu.deleteCategoryLabel", { name: category.name })}
                     className={
                       hasItems
                         ? "grid h-7 w-7 cursor-not-allowed place-items-center rounded-full text-[var(--muted)] opacity-40"
@@ -300,8 +308,8 @@ function CategoryBadges({ categories }: { categories: CategoryWithCount[] }) {
                     disabled={hasItems}
                     title={
                       hasItems
-                        ? "Kategori masih punya menu. Pindahkan atau hapus menu dulu."
-                        : "Hapus kategori"
+                        ? t("admin.menu.deleteCategoryDisabled")
+                        : t("admin.menu.deleteCategory")
                     }
                     type="submit"
                   >
@@ -312,7 +320,7 @@ function CategoryBadges({ categories }: { categories: CategoryWithCount[] }) {
             );
           })
         ) : (
-          <p className="subtle text-sm">Belum ada kategori menu.</p>
+          <p className="subtle text-sm">{t("admin.menu.categoryEmpty")}</p>
         )}
       </div>
     </section>
@@ -342,7 +350,7 @@ function MenuPrice({
     <div className={align === "right" ? "text-right" : undefined}>
       <div className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,#dc2626_12%,white)] px-2.5 py-1 text-[11px] font-black text-[#991b1b]">
         <BadgePercent className="h-3.5 w-3.5" />
-        Diskon {discount}%
+          {formatText("admin.menu.discountBadge", { value: String(discount) })}
       </div>
       <div className="mt-1 flex flex-wrap items-baseline gap-2">
         <span className="text-lg font-black text-[#991b1b]">
@@ -379,7 +387,7 @@ function MenuLabels({ item }: { item: MenuItemWithCategory }) {
       ) : null}
       {item.isPromo ? (
         <span className="rounded-full bg-[color-mix(in_srgb,#15803d_12%,white)] px-2 py-1 text-[10px] font-black text-[#166534] uppercase">
-          Promo
+          {t("menu.promo")}
         </span>
       ) : null}
       {item.discountPercent > 0 ? (
@@ -416,7 +424,7 @@ function MenuTable({ items }: { items: MenuItemWithCategory[] }) {
                       <MenuLabels item={item} />
                     </div>
                     <p className="subtle mt-1 line-clamp-2 max-w-md">
-                      {item.description || "Tanpa deskripsi"}
+                      {item.description || t("admin.menu.noDescription")}
                     </p>
                   </div>
                 </div>
@@ -439,7 +447,7 @@ function MenuTable({ items }: { items: MenuItemWithCategory[] }) {
               <Td>
                 <div className="flex flex-wrap gap-2">
                   <Button href={`/admin/menu/${item.id}/edit`} size="sm" variant="secondary">
-                    Edit
+                    {t("admin.menu.edit")}
                   </Button>
                   <form action={toggleMenuItem.bind(null, item.id, item.isAvailable)}>
                     <Button size="sm" type="submit" variant="secondary">
@@ -452,7 +460,7 @@ function MenuTable({ items }: { items: MenuItemWithCategory[] }) {
           ))
         ) : (
           <Tr>
-            <Td colSpan={5}>Belum ada menu sesuai filter.</Td>
+            <Td colSpan={5}>{t("admin.menu.empty")}</Td>
           </Tr>
         )}
       </TBody>
@@ -468,9 +476,9 @@ function MenuCardGrid({ items }: { items: MenuItemWithCategory[] }) {
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
             <Coffee className="h-7 w-7" />
           </span>
-          <h3 className="mt-4 text-xl font-black">Belum ada menu sesuai filter.</h3>
+          <h3 className="mt-4 text-xl font-black">{t("admin.menu.empty")}</h3>
           <p className="subtle mt-2 max-w-sm text-sm">
-            Ubah filter atau tambah menu baru untuk mengisi katalog.
+            {t("admin.menu.emptyHint")}
           </p>
         </div>
       </div>
@@ -496,7 +504,7 @@ function MenuCardGrid({ items }: { items: MenuItemWithCategory[] }) {
                 <MenuLabels item={item} />
               </div>
               <p className="subtle mt-1 line-clamp-2 text-sm">
-                {item.description || "Tanpa deskripsi"}
+                {item.description || t("admin.menu.noDescription")}
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -513,7 +521,7 @@ function MenuCardGrid({ items }: { items: MenuItemWithCategory[] }) {
               </span>
               <div className="flex flex-wrap gap-2">
                 <Button href={`/admin/menu/${item.id}/edit`} size="sm" variant="secondary">
-                  Edit
+                  {t("admin.menu.edit")}
                 </Button>
                 <form action={toggleMenuItem.bind(null, item.id, item.isAvailable)}>
                   <Button size="sm" type="submit" variant="secondary">

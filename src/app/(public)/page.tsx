@@ -7,6 +7,21 @@ import { getMenuPricing } from "@/lib/menu";
 import { HoverLift, RevealSection, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 
+const WEEKDAY_LABEL_KEYS = {
+  0: "admin.music.weekday.0",
+  1: "admin.music.weekday.1",
+  2: "admin.music.weekday.2",
+  3: "admin.music.weekday.3",
+  4: "admin.music.weekday.4",
+  5: "admin.music.weekday.5",
+  6: "admin.music.weekday.6",
+} as const;
+
+function weekdayLabel(weekday: number | null) {
+  if (weekday === null || weekday < 0 || weekday > 6) return "-";
+  return t(WEEKDAY_LABEL_KEYS[weekday as keyof typeof WEEKDAY_LABEL_KEYS]);
+}
+
 export default async function Home() {
   const [slides, menu, music, event, gallery, contact] = await Promise.all([
     db.heroSlide.findMany({ where: { isActive: true }, orderBy: { displayOrder: "asc" }, take: 2 }),
@@ -18,7 +33,7 @@ export default async function Home() {
     }),
     db.liveMusicSchedule.findFirst({
       where: { status: "SCHEDULED" },
-      orderBy: { scheduleDate: "asc" },
+      orderBy: [{ scheduleType: "desc" }, { scheduleDate: "asc" }, { weekday: "asc" }],
     }),
     db.event.findFirst({
       where: { publicationStatus: "PUBLISHED", status: "UPCOMING" },
@@ -122,7 +137,11 @@ export default async function Home() {
             </h2>
             <p className="subtle mt-3">
               {music
-                ? `${formatDate(music.scheduleDate)} · ${music.startTime}`
+                ? `${
+                    music.scheduleType === "SPECIAL" && music.scheduleDate
+                      ? formatDate(music.scheduleDate)
+                      : weekdayLabel(music.weekday)
+                  } · ${music.startTime}`
                 : t("home.scheduleFallback")}
             </p>
             <Button className="mt-7" href="/live-music" variant="primary">

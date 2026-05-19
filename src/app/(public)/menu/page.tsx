@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
-import { t } from "@/lib/i18n";
+import { formatText, t } from "@/lib/i18n";
 import { getMenuPricing } from "@/lib/menu";
 import { HoverLift, Reveal, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
@@ -36,7 +36,7 @@ export default async function Page() {
                     >
                       {m.discountPercent > 0 ? (
                         <span className="absolute top-4 right-4 z-10 rounded-full bg-[#991b1b] px-3 py-1.5 text-xs font-black text-white shadow-[0_14px_30px_rgba(153,27,27,0.28)]">
-                          Diskon {m.discountPercent}%
+                          {formatText("menu.discountBadge", { value: String(m.discountPercent) })}
                         </span>
                       ) : null}
                       <div className="relative h-56">
@@ -58,7 +58,7 @@ export default async function Page() {
                           )}
                           {m.isPromo && (
                             <span className="inline-flex rounded-lg bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
-                              Promo
+                              {t("menu.promo")}
                             </span>
                           )}
                         </div>

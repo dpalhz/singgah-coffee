@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { MapPin } from "lucide-react";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { RevealSection } from "@/components/motion/Motion";
@@ -38,6 +39,7 @@ export default async function Page() {
                   target="_blank"
                   className="absolute right-4 bottom-4"
                   variant="primary"
+                  prefix={<MapPin className="h-4 w-4" />}
                 >
                   {t("map.openGoogleMaps")}
                 </Button>
@@ -65,7 +67,10 @@ export default async function Page() {
                   <p>{t("map.placeholderText")}</p>
                   {googleMapsUrl && (
                     <span className="mt-6 inline-flex">
-                      <span className={buttonVariants()}>{t("map.openGoogleMaps")}</span>
+                      <span className={buttonVariants()}>
+                        <MapPin className="h-4 w-4" />
+                        {t("map.openGoogleMaps")}
+                      </span>
                     </span>
                   )}
                 </div>

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { db } from "@/lib/db";
+import { t } from "@/lib/i18n";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -59,13 +60,13 @@ export async function deleteCategory(id: string) {
   const itemCount = await db.menuItem.count({ where: { categoryId: id } });
 
   if (itemCount > 0) {
-    redirect(menuToastUrl("Kategori masih punya menu. Pindahkan atau hapus menu dulu.", "error"));
+    redirect(menuToastUrl(t("admin.menu.toast.categoryBlocked"), "error"));
   }
 
   await db.menuCategory.delete({ where: { id } });
   revalidatePath("/admin/menu");
   revalidatePath("/menu");
-  redirect(menuToastUrl("Kategori berhasil dihapus."));
+  redirect(menuToastUrl(t("admin.menu.toast.categoryDeleted")));
 }
 
 export async function createMenuItem(formData: FormData) {
@@ -125,7 +126,7 @@ export async function updateMenuItem(id: string, formData: FormData) {
 
   revalidatePath("/admin/menu");
   revalidatePath("/menu");
-  redirect(menuToastUrl("Menu berhasil disimpan."));
+  redirect(menuToastUrl(t("admin.menu.toast.saved")));
 }
 
 export async function toggleMenuItem(id: string, isAvailable: boolean) {

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { t } from "@/lib/i18n";
+import { formatText, t } from "@/lib/i18n";
 import { deleteSelectedEvents } from "@/app/admin/events/actions";
 
 export const BULK_EVENT_DELETE_FORM_ID = "bulk-event-delete-form";
@@ -39,7 +39,9 @@ export function BulkEventSelectionForm({ children }: { children: React.ReactNode
       <form action={deleteSelectedEvents} id={BULK_EVENT_DELETE_FORM_ID} />
       <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
         <p className="subtle text-sm">
-          {selectedCount ? `${selectedCount} event dipilih` : "Pilih event untuk bulk action"}
+          {selectedCount
+            ? formatText("admin.events.selectedCount", { count: String(selectedCount) })
+            : t("admin.events.bulkHint")}
         </p>
         <Button
           disabled={!selectedCount}

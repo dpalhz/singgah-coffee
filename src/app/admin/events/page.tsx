@@ -146,7 +146,11 @@ export default async function Page({
               <THead>
                 <Tr className="hover:bg-transparent">
                   <Th className="w-12">
-                    <input aria-label="Pilih semua event" data-select-all="true" type="checkbox" />
+                    <input
+                      aria-label={t("admin.events.selectAll")}
+                      data-select-all="true"
+                      type="checkbox"
+                    />
                   </Th>
                   <Th>{t("table.event")}</Th>
                   <Th>{t("table.date")}</Th>
@@ -161,7 +165,7 @@ export default async function Page({
                     <Tr key={event.id}>
                       <Td className="w-12">
                         <input
-                          aria-label={`Pilih ${event.title}`}
+                          aria-label={formatText("admin.events.selectOne", { title: event.title })}
                           form={BULK_EVENT_DELETE_FORM_ID}
                           name="eventIds"
                           type="checkbox"
