@@ -97,8 +97,10 @@ async function main() {
         name: "Singgah Latte",
         description: "Espresso lembut dengan susu creamy.",
         price: 28000,
+        discountPercent: 15,
         imageUrl: img("photo-1509042239860-f550ce710b93"),
         isBestSeller: true,
+        isPromo: true,
       },
       {
         categoryId: cats[0].id,
@@ -127,7 +129,9 @@ async function main() {
         name: "Singgah Platter",
         description: "Camilan sharing untuk ramai-ramai.",
         price: 45000,
+        discountPercent: 10,
         imageUrl: img("photo-1541592106381-b31e9677c0e5"),
+        isPromo: true,
       },
     ],
   });
