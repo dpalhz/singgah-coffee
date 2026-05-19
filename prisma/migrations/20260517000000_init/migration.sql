@@ -1,248 +1,299 @@
+-- CreateSchema
+CREATE SCHEMA IF NOT EXISTS "public";
+
 -- CreateEnum
 CREATE TYPE "UserRole" AS ENUM ('ADMIN', 'SUPER_ADMIN');
+
+-- CreateEnum
 CREATE TYPE "EventStatus" AS ENUM ('UPCOMING', 'ONGOING', 'FINISHED', 'CANCELLED');
+
+-- CreateEnum
 CREATE TYPE "ScheduleStatus" AS ENUM ('SCHEDULED', 'CANCELLED', 'FINISHED');
+
+-- CreateEnum
 CREATE TYPE "ReservationStatus" AS ENUM ('NEW', 'CONTACTED', 'CONFIRMED', 'CANCELLED', 'COMPLETED');
 
 -- CreateTable
-CREATE TABLE "AdminUser" (
+CREATE TABLE "admin_users" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "email" TEXT NOT NULL,
-    "passwordHash" TEXT NOT NULL,
+    "password_hash" TEXT NOT NULL,
     "role" "UserRole" NOT NULL DEFAULT 'ADMIN',
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "AdminUser_pkey" PRIMARY KEY ("id")
-);
-CREATE UNIQUE INDEX "AdminUser_email_key" ON "AdminUser"("email");
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
 
-CREATE TABLE "SiteSetting" (
+    CONSTRAINT "admin_users_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "site_settings" (
     "id" TEXT NOT NULL,
-    "siteName" TEXT NOT NULL,
-    "logoUrl" TEXT,
-    "faviconUrl" TEXT,
-    "primaryColor" TEXT,
-    "seoTitle" TEXT,
-    "seoDescription" TEXT,
-    "metaImageUrl" TEXT,
-    "footerText" TEXT,
-    "defaultWhatsapp" TEXT,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "SiteSetting_pkey" PRIMARY KEY ("id")
+    "site_name" TEXT NOT NULL,
+    "logo_url" TEXT,
+    "favicon_url" TEXT,
+    "primary_color" TEXT,
+    "seo_title" TEXT,
+    "seo_description" TEXT,
+    "meta_image_url" TEXT,
+    "footer_text" TEXT,
+    "default_whatsapp" TEXT,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "site_settings_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "HeroSlide" (
+-- CreateTable
+CREATE TABLE "hero_slides" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "subtitle" TEXT,
-    "imageUrl" TEXT NOT NULL,
-    "buttonText" TEXT,
-    "buttonLink" TEXT,
-    "displayOrder" INTEGER NOT NULL DEFAULT 0,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "HeroSlide_pkey" PRIMARY KEY ("id")
+    "image_url" TEXT NOT NULL,
+    "button_text" TEXT,
+    "button_link" TEXT,
+    "display_order" INTEGER NOT NULL DEFAULT 0,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "hero_slides_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "AboutContent" (
+-- CreateTable
+CREATE TABLE "about_contents" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "content" TEXT NOT NULL,
-    "imageUrl" TEXT,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "AboutContent_pkey" PRIMARY KEY ("id")
+    "image_url" TEXT,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "about_contents_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "MenuCategory" (
+-- CreateTable
+CREATE TABLE "menu_categories" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "slug" TEXT NOT NULL,
-    "displayOrder" INTEGER NOT NULL DEFAULT 0,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "MenuCategory_pkey" PRIMARY KEY ("id")
-);
-CREATE UNIQUE INDEX "MenuCategory_slug_key" ON "MenuCategory"("slug");
+    "display_order" INTEGER NOT NULL DEFAULT 0,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
 
-CREATE TABLE "MenuItem" (
+    CONSTRAINT "menu_categories_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "menu_items" (
     "id" TEXT NOT NULL,
-    "categoryId" TEXT NOT NULL,
+    "category_id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT,
     "price" DECIMAL(12,2) NOT NULL,
-    "imageUrl" TEXT,
-    "isAvailable" BOOLEAN NOT NULL DEFAULT true,
-    "isBestSeller" BOOLEAN NOT NULL DEFAULT false,
-    "isPromo" BOOLEAN NOT NULL DEFAULT false,
-    "displayOrder" INTEGER NOT NULL DEFAULT 0,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "MenuItem_pkey" PRIMARY KEY ("id")
+    "image_url" TEXT,
+    "is_available" BOOLEAN NOT NULL DEFAULT true,
+    "is_best_seller" BOOLEAN NOT NULL DEFAULT false,
+    "is_promo" BOOLEAN NOT NULL DEFAULT false,
+    "display_order" INTEGER NOT NULL DEFAULT 0,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "menu_items_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "Event" (
+-- CreateTable
+CREATE TABLE "events" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "description" TEXT,
-    "posterUrl" TEXT,
-    "eventDate" TIMESTAMP(3) NOT NULL,
-    "startTime" TEXT,
-    "endTime" TEXT,
+    "poster_url" TEXT,
+    "event_date" TIMESTAMP(3) NOT NULL,
+    "start_time" TEXT,
+    "end_time" TEXT,
     "location" TEXT,
     "status" "EventStatus" NOT NULL DEFAULT 'UPCOMING',
-    "registrationUrl" TEXT,
-    "whatsappContact" TEXT,
-    "isFeatured" BOOLEAN NOT NULL DEFAULT false,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "Event_pkey" PRIMARY KEY ("id")
+    "registration_url" TEXT,
+    "whatsapp_contact" TEXT,
+    "is_featured" BOOLEAN NOT NULL DEFAULT false,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "events_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "LiveMusicSchedule" (
+-- CreateTable
+CREATE TABLE "live_music_schedules" (
     "id" TEXT NOT NULL,
-    "performerName" TEXT NOT NULL,
+    "performer_name" TEXT NOT NULL,
     "genre" TEXT,
-    "posterUrl" TEXT,
-    "scheduleDate" TIMESTAMP(3) NOT NULL,
-    "startTime" TEXT,
-    "endTime" TEXT,
+    "poster_url" TEXT,
+    "schedule_date" TIMESTAMP(3) NOT NULL,
+    "start_time" TEXT,
+    "end_time" TEXT,
     "status" "ScheduleStatus" NOT NULL DEFAULT 'SCHEDULED',
-    "isFeatured" BOOLEAN NOT NULL DEFAULT false,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "LiveMusicSchedule_pkey" PRIMARY KEY ("id")
+    "is_featured" BOOLEAN NOT NULL DEFAULT false,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "live_music_schedules_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "Room" (
+-- CreateTable
+CREATE TABLE "rooms" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT,
     "capacity" INTEGER,
     "facilities" TEXT,
-    "imageUrl" TEXT,
-    "minimumOrder" DECIMAL(12,2),
-    "isAvailable" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "Room_pkey" PRIMARY KEY ("id")
+    "image_url" TEXT,
+    "minimum_order" DECIMAL(12,2),
+    "is_available" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "rooms_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "ReservationRequest" (
+-- CreateTable
+CREATE TABLE "reservation_requests" (
     "id" TEXT NOT NULL,
-    "roomId" TEXT,
-    "customerName" TEXT NOT NULL,
-    "customerPhone" TEXT NOT NULL,
-    "reservationType" TEXT NOT NULL,
-    "reservationDate" TIMESTAMP(3) NOT NULL,
-    "reservationTime" TEXT NOT NULL,
-    "peopleCount" INTEGER NOT NULL,
+    "room_id" TEXT,
+    "customer_name" TEXT NOT NULL,
+    "customer_phone" TEXT NOT NULL,
+    "reservation_type" TEXT NOT NULL,
+    "reservation_date" TIMESTAMP(3) NOT NULL,
+    "reservation_time" TEXT NOT NULL,
+    "people_count" INTEGER NOT NULL,
     "notes" TEXT,
     "status" "ReservationStatus" NOT NULL DEFAULT 'NEW',
-    "adminNotes" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "ReservationRequest_pkey" PRIMARY KEY ("id")
+    "admin_notes" TEXT,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "reservation_requests_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "SocialLink" (
+-- CreateTable
+CREATE TABLE "social_links" (
     "id" TEXT NOT NULL,
     "platform" TEXT NOT NULL,
     "username" TEXT,
     "url" TEXT NOT NULL,
-    "embedUrl" TEXT,
-    "displayOrder" INTEGER NOT NULL DEFAULT 0,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "SocialLink_pkey" PRIMARY KEY ("id")
+    "embed_url" TEXT,
+    "display_order" INTEGER NOT NULL DEFAULT 0,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "social_links_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "ContactInfo" (
+-- CreateTable
+CREATE TABLE "contact_infos" (
     "id" TEXT NOT NULL,
     "email" TEXT,
     "whatsapp" TEXT,
     "address" TEXT,
-    "googleMapsUrl" TEXT,
-    "openingHours" TEXT,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "ContactInfo_pkey" PRIMARY KEY ("id")
+    "google_maps_url" TEXT,
+    "opening_hours" TEXT,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "contact_infos_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "AdminContact" (
+-- CreateTable
+CREATE TABLE "admin_contacts" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "role" TEXT NOT NULL,
     "whatsapp" TEXT,
     "email" TEXT,
-    "displayOrder" INTEGER NOT NULL DEFAULT 0,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "AdminContact_pkey" PRIMARY KEY ("id")
+    "display_order" INTEGER NOT NULL DEFAULT 0,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "admin_contacts_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "GalleryItem" (
+-- CreateTable
+CREATE TABLE "gallery_items" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
-    "imageUrl" TEXT NOT NULL,
+    "image_url" TEXT NOT NULL,
     "category" TEXT,
-    "displayOrder" INTEGER NOT NULL DEFAULT 0,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "GalleryItem_pkey" PRIMARY KEY ("id")
+    "display_order" INTEGER NOT NULL DEFAULT 0,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "gallery_items_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "Promo" (
+-- CreateTable
+CREATE TABLE "promos" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "description" TEXT,
-    "imageUrl" TEXT,
-    "startDate" TIMESTAMP(3),
-    "endDate" TIMESTAMP(3),
+    "image_url" TEXT,
+    "start_date" TIMESTAMP(3),
+    "end_date" TIMESTAMP(3),
     "terms" TEXT,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "Promo_pkey" PRIMARY KEY ("id")
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "promos_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "Faq" (
+-- CreateTable
+CREATE TABLE "faqs" (
     "id" TEXT NOT NULL,
     "question" TEXT NOT NULL,
     "answer" TEXT NOT NULL,
-    "displayOrder" INTEGER NOT NULL DEFAULT 0,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "Faq_pkey" PRIMARY KEY ("id")
+    "display_order" INTEGER NOT NULL DEFAULT 0,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "faqs_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "MapEmbed" (
+-- CreateTable
+CREATE TABLE "map_embeds" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "description" TEXT,
-    "embedUrl" TEXT,
-    "thumbnailUrl" TEXT,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "MapEmbed_pkey" PRIMARY KEY ("id")
+    "embed_url" TEXT,
+    "thumbnail_url" TEXT,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "map_embeds_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "MediaAsset" (
+-- CreateTable
+CREATE TABLE "media_assets" (
     "id" TEXT NOT NULL,
-    "fileName" TEXT NOT NULL,
-    "fileUrl" TEXT NOT NULL,
-    "fileType" TEXT NOT NULL,
+    "file_name" TEXT NOT NULL,
+    "file_url" TEXT NOT NULL,
+    "file_type" TEXT NOT NULL,
     "folder" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "MediaAsset_pkey" PRIMARY KEY ("id")
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "media_assets_pkey" PRIMARY KEY ("id")
 );
 
-ALTER TABLE "MenuItem" ADD CONSTRAINT "MenuItem_categoryId_fkey" FOREIGN KEY ("categoryId") REFERENCES "MenuCategory"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "ReservationRequest" ADD CONSTRAINT "ReservationRequest_roomId_fkey" FOREIGN KEY ("roomId") REFERENCES "Room"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+-- CreateIndex
+CREATE UNIQUE INDEX "admin_users_email_key" ON "admin_users"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "menu_categories_slug_key" ON "menu_categories"("slug");
+
+-- AddForeignKey
+ALTER TABLE "menu_items" ADD CONSTRAINT "menu_items_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "menu_categories"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "reservation_requests" ADD CONSTRAINT "reservation_requests_room_id_fkey" FOREIGN KEY ("room_id") REFERENCES "rooms"("id") ON DELETE SET NULL ON UPDATE CASCADE;
