@@ -3,6 +3,7 @@ import Image from "next/image";
 import { db } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { getMenuPricing } from "@/lib/menu";
 import { HoverLift, RevealSection, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 
@@ -90,6 +91,11 @@ export default async function Home() {
               <HoverLift>
                 <div className="card h-full overflow-hidden">
                   <div className="relative h-40">
+                    {m.discountPercent > 0 ? (
+                      <span className="absolute top-3 right-3 z-10 rounded-full bg-[#991b1b] px-2.5 py-1 text-[11px] font-black text-white">
+                        -{m.discountPercent}%
+                      </span>
+                    ) : null}
                     {m.imageUrl && (
                       <Image src={m.imageUrl} alt={m.name} fill className="object-cover" />
                     )}
@@ -97,7 +103,7 @@ export default async function Home() {
                   <div className="p-4">
                     <p className="text-accent text-xs font-bold">{m.category.name}</p>
                     <h3 className="mt-1 font-black">{m.name}</h3>
-                    <p className="mt-2 font-bold">{formatPrice(m.price.toString())}</p>
+                    <HomeMenuPrice price={m.price} discountPercent={m.discountPercent} />
                   </div>
                 </div>
               </HoverLift>
@@ -137,7 +143,11 @@ export default async function Home() {
                 ? `${formatDate(event.eventDate)} · ${event.location ?? t("meta.title")}`
                 : t("home.eventEmpty")}
             </p>
-            <Button className="mt-7" href={event ? `/events/${event.slug}` : "/events"} variant="primary">
+            <Button
+              className="mt-7"
+              href={event ? `/events/${event.slug}` : "/events"}
+              variant="primary"
+            >
               {t("home.seeEvents")}
             </Button>
           </div>
@@ -180,5 +190,26 @@ export default async function Home() {
         </div>
       </RevealSection>
     </>
+  );
+}
+
+function HomeMenuPrice({
+  price,
+  discountPercent,
+}: {
+  price: { toString(): string };
+  discountPercent: number;
+}) {
+  const pricing = getMenuPricing(price, discountPercent);
+
+  if (!pricing.hasDiscount) {
+    return <p className="mt-2 font-bold">{formatPrice(price.toString())}</p>;
+  }
+
+  return (
+    <div className="mt-2">
+      <p className="font-black text-[#991b1b]">{formatPrice(String(pricing.finalPrice))}</p>
+      <p className="subtle text-xs font-bold line-through">{formatPrice(price.toString())}</p>
+    </div>
   );
 }

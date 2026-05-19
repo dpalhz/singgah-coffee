@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import type { Room } from "@prisma/client";
 import { Button } from "@/components/ui/Button";
 import { TOAST_EVENT } from "@/components/ui/Toaster";
 import { t } from "@/lib/i18n";
@@ -12,7 +11,12 @@ const INITIAL_STATE: ReservationFormState = {
   message: "",
 };
 
-export function ReservationForm({ rooms }: { rooms: Room[] }) {
+type ReservationRoom = {
+  id: string;
+  name: string;
+};
+
+export function ReservationForm({ rooms }: { rooms: ReservationRoom[] }) {
   const [state, formAction, isPending] = useActionState(createReservation, INITIAL_STATE);
 
   useEffect(() => {
@@ -40,7 +44,12 @@ export function ReservationForm({ rooms }: { rooms: Room[] }) {
     <form action={formAction} className="card grid gap-4 p-6 md:p-8">
       <div className="grid gap-4 md:grid-cols-2">
         <input className="input" name="customerName" required placeholder={t("reservation.name")} />
-        <input className="input" name="customerPhone" required placeholder={t("reservation.phone")} />
+        <input
+          className="input"
+          name="customerPhone"
+          required
+          placeholder={t("reservation.phone")}
+        />
       </div>
       <select className="input" name="reservationType">
         <option value="Table Booking">{t("reservation.type.table")}</option>
@@ -50,7 +59,12 @@ export function ReservationForm({ rooms }: { rooms: Room[] }) {
       </select>
       <div className="grid gap-4 md:grid-cols-3">
         <input className="input" type="date" name="reservationDate" required />
-        <input className="input" name="reservationTime" placeholder={t("reservation.time")} required />
+        <input
+          className="input"
+          name="reservationTime"
+          placeholder={t("reservation.time")}
+          required
+        />
         <input className="input" type="number" name="peopleCount" min="1" defaultValue="2" />
       </div>
       <select className="input" name="roomId">

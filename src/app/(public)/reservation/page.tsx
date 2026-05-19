@@ -7,6 +7,7 @@ import { ReservationForm } from "@/components/site/ReservationForm";
 export default async function Page() {
   const rooms = await db.room.findMany({
     where: { isAvailable: true },
+    select: { id: true, name: true },
     orderBy: { createdAt: "asc" },
   });
   return (
