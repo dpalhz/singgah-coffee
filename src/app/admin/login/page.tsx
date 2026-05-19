@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
 import { Reveal } from "@/components/motion/Motion";
+import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/i18n";
 
 export default function LoginPage() {
@@ -55,9 +56,9 @@ export default function LoginPage() {
               defaultValue="Password@123"
             />
             {error && <p className="text-accent text-sm font-bold">{t("admin.login.error")}</p>}
-            <button className="btn-primary w-full" disabled={isPending}>
+            <Button disabled={isPending} fullWidth type="submit" variant="primary">
               {isPending ? t("admin.login.loading") : t("admin.login.title")}
-            </button>
+            </Button>
           </div>
         </form>
       </Reveal>

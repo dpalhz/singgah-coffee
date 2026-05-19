@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
+import { Button } from "@/components/ui/Button";
 import { SocialIcon } from "./SocialIcon";
 
 export async function Footer() {
@@ -25,16 +26,17 @@ export async function Footer() {
         </StaggerItem>
         <StaggerItem className="flex flex-wrap gap-3 md:justify-end">
           {socials.map((s) => (
-            <a
+            <Button
               key={s.id}
               href={s.url}
-              className="btn-secondary px-3 text-sm"
+              prefix={<SocialIcon platform={s.platform} />}
+              size="sm"
+              variant="secondary"
               target="_blank"
               aria-label={s.platform}
             >
-              <SocialIcon platform={s.platform} />
               <span className="sr-only">{s.platform}</span>
-            </a>
+            </Button>
           ))}
         </StaggerItem>
       </Stagger>

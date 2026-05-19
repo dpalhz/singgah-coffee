@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/i18n";
 
 const nav = [
@@ -24,9 +25,9 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <Link href="/reservation" className="btn-primary text-sm">
+        <Button href="/reservation" size="sm" variant="primary">
           {t("nav.bookWa")}
-        </Link>
+        </Button>
       </div>
     </header>
   );

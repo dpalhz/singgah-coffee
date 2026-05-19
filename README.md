@@ -96,3 +96,7 @@ Admin:
 - Images are stored as URLs for now; integrate Cloudinary/Supabase Storage later.
 - Public pages read only active/published data.
 - Admin routes are protected by credentials auth.
+
+## UI Reference
+
+- Button, sizing, and color palette guidelines: [`docs/ui-guidelines.md`](docs/ui-guidelines.md)

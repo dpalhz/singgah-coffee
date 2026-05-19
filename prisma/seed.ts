@@ -159,14 +159,33 @@ async function main() {
   await prisma.event.create({
     data: {
       title: "Obrolan Kopi Komunitas",
+      slug: "obrolan-kopi-komunitas",
       description: "Diskusi santai komunitas ditemani kopi.",
+      excerpt: "Diskusi santai komunitas ditemani kopi, networking, dan sesi sharing ringan.",
+      body: "<h2>Ngobrol santai, ide serius</h2><p>Bergabung dengan komunitas Singgah untuk sesi diskusi ringan tentang kopi, kreativitas, dan kolaborasi lokal.</p><p>Akan ada sesi perkenalan komunitas, sharing, dan networking setelah acara.</p>",
       eventDate: new Date("2026-05-25"),
       startTime: "19:00",
       endTime: "21:00",
       location: "Area Utama",
       status: "UPCOMING",
+      publicationStatus: "PUBLISHED",
+      publishedAt: new Date("2026-05-18"),
       isFeatured: true,
       posterUrl: img("photo-1528605248644-14dd04022da1"),
+      images: {
+        create: [
+          {
+            imageUrl: img("photo-1528605248644-14dd04022da1"),
+            altText: "Obrolan Kopi Komunitas",
+            displayOrder: 0,
+          },
+          {
+            imageUrl: img("photo-1515169067868-5387ec356754"),
+            altText: "Suasana komunitas Singgah",
+            displayOrder: 1,
+          },
+        ],
+      },
     },
   });
   await prisma.room.deleteMany();

@@ -1,6 +1,7 @@
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DataTable, Th, Td } from "@/components/admin/DataTable";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
+import { Button } from "@/components/ui/Button";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { statusLabel, t } from "@/lib/i18n";
@@ -24,7 +25,9 @@ export default async function Page() {
             <input className="input" name="scheduleDate" type="date" />
             <input className="input" name="startTime" placeholder="20:00" />
             <input className="input" name="endTime" placeholder="23:00" />
-            <button className="btn-primary">{t("common.create")}</button>
+            <Button type="submit" variant="primary">
+              {t("common.create")}
+            </Button>
           </form>
         </StaggerItem>
         <StaggerItem>
@@ -50,7 +53,9 @@ export default async function Page() {
                   <Td>{statusLabel(x.status)}</Td>
                   <Td>
                     <form action={cancelSchedule.bind(null, x.id)}>
-                      <button className="btn-secondary text-xs">{t("admin.music.cancel")}</button>
+                      <Button size="sm" type="submit" variant="secondary">
+                        {t("admin.music.cancel")}
+                      </Button>
                     </form>
                   </Td>
                 </tr>

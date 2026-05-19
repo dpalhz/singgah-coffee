@@ -1,10 +1,18 @@
 "use server";
-import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { waLink } from "@/lib/format";
 import { reservationTypeLabel } from "@/lib/i18n";
 
-export async function createReservation(formData: FormData) {
+export type ReservationFormState = {
+  ok: boolean;
+  message: string;
+  redirectUrl?: string;
+};
+
+export async function createReservation(
+  _state: ReservationFormState,
+  formData: FormData,
+): Promise<ReservationFormState> {
   const setting = await db.siteSetting.findFirst();
   const contact = await db.contactInfo.findFirst();
   const name = String(formData.get("customerName") || "");
@@ -41,5 +49,9 @@ Catatan: ${notes}`;
     contact?.whatsapp ||
     process.env.NEXT_PUBLIC_DEFAULT_WHATSAPP ||
     "6282114140822";
-  redirect(waLink(target, message));
+  return {
+    ok: true,
+    message: "Reservasi berhasil dibuat. Kamu akan diarahkan ke WhatsApp.",
+    redirectUrl: waLink(target, message),
+  };
 }
