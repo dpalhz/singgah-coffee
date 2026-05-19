@@ -1,3 +1,6 @@
+@import '../styles/_variables.scss';
+@import '../styles/_keyframe-animations.scss';
+
 @import "tailwindcss";
 
 @theme inline {
@@ -59,33 +62,6 @@ a {
   border-radius: 0.75rem;
   box-shadow: 0 20px 60px var(--shadow);
 }
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 0.75rem;
-  background: var(--primary-strong);
-  color: white;
-  padding: 0.85rem 1.2rem;
-  font-weight: 700;
-  transition: 0.2s ease;
-}
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 30px color-mix(in srgb, var(--primary-strong) 20%, transparent);
-}
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--line);
-  padding: 0.85rem 1.2rem;
-  font-weight: 700;
-  background: color-mix(in srgb, var(--card) 58%, transparent);
-}
 .section-title {
   font-size: clamp(2rem, 4vw, 4rem);
   line-height: 1;
@@ -103,11 +79,157 @@ a {
   padding: 0.85rem 1rem;
   outline: none;
 }
+.input-with-leading-icon {
+  padding-left: 2.5rem;
+}
 .input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
 }
+.toast-surface {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--foreground);
+}
+.toast-surface[data-type="success"] {
+  border-color: color-mix(in srgb, #15803d 36%, var(--line));
+  color: #14532d;
+}
+.toast-surface[data-type="error"] {
+  border-color: color-mix(in srgb, #dc2626 36%, var(--line));
+  color: #7f1d1d;
+}
+.toast-surface[data-type="info"] {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  color: var(--primary);
+}
 .admin-shell {
   min-height: 100vh;
   background: var(--surface);
+}
+.editor-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.35rem;
+  border-radius: 0.85rem;
+  border: 1px solid transparent;
+  background: white;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  transition: 0.18s ease;
+}
+.editor-toolbar-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.editor-toolbar-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.editor-toolbar-btn-active {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, white);
+  color: var(--accent);
+}
+.editor-surface .ProseMirror {
+  min-height: 24rem;
+  padding: 1.25rem 1.35rem;
+  outline: none;
+  background: var(--input);
+}
+.editor-surface .ProseMirror:focus {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.editor-surface .ProseMirror p.is-editor-empty:first-child::before {
+  content: "Tulis detail event di sini...";
+  color: color-mix(in srgb, var(--muted) 78%, transparent);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+.prose-event {
+  line-height: 1.8;
+}
+.prose-event h2,
+.prose-event h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.prose-event h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+.prose-event h3 {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+}
+.prose-event p,
+.prose-event ul,
+.prose-event ol,
+.prose-event blockquote {
+  margin-block: 1rem;
+}
+.prose-event ul,
+.prose-event ol {
+  padding-left: 1.35rem;
+}
+.prose-event ul {
+  list-style: disc;
+}
+.prose-event ol {
+  list-style: decimal;
+}
+.prose-event blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.prose-event a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.prose-event img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin-block: 1.25rem;
+  border-radius: 1rem;
+}
+.prose-event table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-block: 1.25rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+.prose-event th,
+.prose-event td {
+  border: 1px solid var(--line);
+  padding: 0.85rem 1rem;
+  vertical-align: top;
+}
+.prose-event th {
+  background: color-mix(in srgb, var(--surface) 72%, white);
+  text-align: left;
+  font-weight: 800;
+}
+.prose-event .selectedCell {
+  background: color-mix(in srgb, var(--accent) 12%, white);
+}
+.prose-event .column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.prose-event .tableWrapper {
+  overflow-x: auto;
 }

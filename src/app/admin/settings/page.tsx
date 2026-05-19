@@ -1,5 +1,6 @@
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Reveal } from "@/components/motion/Motion";
+import { Button } from "@/components/ui/Button";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { updateSettings } from "./actions";
@@ -109,7 +110,9 @@ export default async function Page() {
             defaultValue={m?.thumbnailUrl ?? ""}
             placeholder={t("admin.settings.mapThumbnailUrl")}
           />
-          <button className="btn-primary">{t("admin.settings.save")}</button>
+          <Button type="submit" variant="primary">
+            {t("admin.settings.save")}
+          </Button>
         </form>
       </Reveal>
     </AdminShell>

@@ -1,10 +1,11 @@
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DataTable, Th, Td } from "@/components/admin/DataTable";
 import { Reveal } from "@/components/motion/Motion";
+import { Button } from "@/components/ui/Button";
 import { db } from "@/lib/db";
 import { formatDate, waLink } from "@/lib/format";
 import { formatText, reservationTypeLabel, statusLabel, t } from "@/lib/i18n";
-import { updateStatus } from "./actions";
+import { deleteReservation, updateStatus } from "./actions";
 
 export default async function Page() {
   const data = await db.reservationRequest.findMany({
@@ -41,20 +42,26 @@ export default async function Page() {
                 <Td>{statusLabel(r.status)}</Td>
                 <Td>
                   <div className="flex flex-wrap gap-2">
-                    <a
-                      className="btn-secondary text-xs"
-                      target="_blank"
+                    <Button
                       href={waLink(
                         r.customerPhone,
                         formatText("admin.reservations.waMessage", { name: r.customerName }),
                       )}
+                      size="sm"
+                      target="_blank"
+                      variant="secondary"
                     >
                       WA
-                    </a>
+                    </Button>
                     <form action={updateStatus.bind(null, r.id, "CONFIRMED")}>
-                      <button className="btn-secondary text-xs">
+                      <Button size="sm" type="submit" variant="secondary">
                         {t("admin.reservations.confirm")}
-                      </button>
+                      </Button>
+                    </form>
+                    <form action={deleteReservation.bind(null, r.id)}>
+                      <Button size="sm" type="submit" variant="danger">
+                        {t("common.delete")}
+                      </Button>
                     </form>
                   </div>
                 </Td>

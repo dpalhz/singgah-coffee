@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
+import { Button } from "@/components/ui/Button";
 
 export default async function Page() {
   const c = await db.contactInfo.findFirst();
@@ -28,14 +29,14 @@ export default async function Page() {
                 <b>{t("contact.opening")}:</b> {c?.openingHours}
               </p>
               {c?.googleMapsUrl && (
-                <a
+                <Button
                   href={c.googleMapsUrl}
                   target="_blank"
-                  rel="noreferrer"
-                  className="btn-primary mt-6"
+                  className="mt-6"
+                  variant="primary"
                 >
                   {t("contact.openMaps")}
-                </a>
+                </Button>
               )}
             </div>
           </HoverLift>

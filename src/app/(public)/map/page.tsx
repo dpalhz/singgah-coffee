@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { RevealSection } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
+import { Button, buttonVariants } from "@/components/ui/Button";
 
 export default async function Page() {
   const [map, contact] = await Promise.all([
@@ -32,14 +33,14 @@ export default async function Page() {
                 referrerPolicy="no-referrer-when-downgrade"
               />
               {googleMapsUrl && (
-                <a
+                <Button
                   href={googleMapsUrl}
                   target="_blank"
-                  rel="noreferrer"
-                  className="btn-primary absolute right-4 bottom-4"
+                  className="absolute right-4 bottom-4"
+                  variant="primary"
                 >
                   {t("map.openGoogleMaps")}
-                </a>
+                </Button>
               )}
             </div>
           ) : (
@@ -63,7 +64,9 @@ export default async function Page() {
                   <h2 className="text-3xl font-black">{t("map.placeholderTitle")}</h2>
                   <p>{t("map.placeholderText")}</p>
                   {googleMapsUrl && (
-                    <span className="btn-primary mt-6">{t("map.openGoogleMaps")}</span>
+                    <span className="mt-6 inline-flex">
+                      <span className={buttonVariants()}>{t("map.openGoogleMaps")}</span>
+                    </span>
                   )}
                 </div>
               </div>

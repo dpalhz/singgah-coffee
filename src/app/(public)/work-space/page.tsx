@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
+import { Button } from "@/components/ui/Button";
 
 export default async function Page() {
   const data = await db.room.findMany({ where: { isAvailable: true } });
@@ -27,9 +27,9 @@ export default async function Page() {
                     {t("workspace.capacity")}: {r.capacity ?? "-"}
                   </p>
                   <p className="subtle mt-1">{r.facilities}</p>
-                  <Link href="/reservation" className="btn-primary mt-6">
+                  <Button className="mt-6" href="/reservation" variant="primary">
                     {t("workspace.reserve")}
-                  </Link>
+                  </Button>
                 </div>
               </article>
             </HoverLift>

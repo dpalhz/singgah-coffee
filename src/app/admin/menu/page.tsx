@@ -1,6 +1,7 @@
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DataTable, Th, Td } from "@/components/admin/DataTable";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
+import { Button } from "@/components/ui/Button";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
@@ -20,7 +21,9 @@ export default async function Page() {
             <h2 className="text-xl font-black">{t("admin.menu.addCategory")}</h2>
             <form action={createCategory} className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
               <input name="name" className="input" placeholder={t("admin.menu.categoryName")} />
-              <button className="btn-primary">{t("common.add")}</button>
+              <Button type="submit" variant="primary">
+                {t("common.add")}
+              </Button>
             </form>
             <h2 className="mt-8 text-xl font-black">{t("admin.menu.addMenuItem")}</h2>
             <form action={createMenuItem} className="mt-4 grid gap-3">
@@ -50,7 +53,9 @@ export default async function Page() {
               <label className="flex gap-2 text-sm font-bold">
                 <input type="checkbox" name="isPromo" /> Promo
               </label>
-              <button className="btn-primary">{t("admin.menu.createItem")}</button>
+              <Button type="submit" variant="primary">
+                {t("admin.menu.createItem")}
+              </Button>
             </form>
           </div>
         </StaggerItem>
@@ -77,7 +82,9 @@ export default async function Page() {
                   <Td>{i.isAvailable ? t("admin.menu.available") : t("admin.menu.soldOut")}</Td>
                   <Td>
                     <form action={toggleMenuItem.bind(null, i.id, i.isAvailable)}>
-                      <button className="btn-secondary text-xs">{t("admin.menu.toggle")}</button>
+                      <Button size="sm" type="submit" variant="secondary">
+                        {t("admin.menu.toggle")}
+                      </Button>
                     </form>
                   </Td>
                 </tr>

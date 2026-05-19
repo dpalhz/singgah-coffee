@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { HoverLift, RevealSection, Stagger, StaggerItem } from "@/components/motion/Motion";
+import { Button } from "@/components/ui/Button";
 
 export default async function Home() {
   const [slides, menu, music, event, gallery, contact] = await Promise.all([
@@ -18,7 +19,11 @@ export default async function Home() {
       where: { status: "SCHEDULED" },
       orderBy: { scheduleDate: "asc" },
     }),
-    db.event.findFirst({ where: { status: "UPCOMING" }, orderBy: { eventDate: "asc" } }),
+    db.event.findFirst({
+      where: { publicationStatus: "PUBLISHED", status: "UPCOMING" },
+      include: { images: { orderBy: { displayOrder: "asc" } } },
+      orderBy: { eventDate: "asc" },
+    }),
     db.galleryItem.findMany({ where: { isActive: true }, take: 3 }),
     db.contactInfo.findFirst(),
   ]);
@@ -37,12 +42,12 @@ export default async function Home() {
             {hero?.subtitle ?? t("home.subtitle")}
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link className="btn-primary" href="/menu">
+            <Button href="/menu" variant="primary">
               {t("home.cta.menu")}
-            </Link>
-            <Link className="btn-secondary" href="/live-music">
+            </Button>
+            <Button href="/live-music" variant="secondary">
               {t("home.cta.music")}
-            </Link>
+            </Button>
           </div>
         </div>
         <div className="card relative h-[360px] overflow-hidden p-2 sm:h-[460px] md:h-[560px]">
@@ -75,9 +80,9 @@ export default async function Home() {
       <RevealSection className="container-page page-section">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <h2 className="section-title">{t("home.menuTitle")}</h2>
-          <Link href="/menu" className="btn-secondary">
+          <Button href="/menu" variant="secondary">
             {t("home.allMenu")}
-          </Link>
+          </Button>
         </div>
         <Stagger className="grid gap-5 md:grid-cols-3 lg:grid-cols-5">
           {menu.map((m) => (
@@ -114,9 +119,9 @@ export default async function Home() {
                 ? `${formatDate(music.scheduleDate)} · ${music.startTime}`
                 : t("home.scheduleFallback")}
             </p>
-            <Link className="btn-primary mt-7" href="/live-music">
+            <Button className="mt-7" href="/live-music" variant="primary">
               {t("home.seeMusic")}
-            </Link>
+            </Button>
           </div>
         </HoverLift>
         <HoverLift>
@@ -132,9 +137,9 @@ export default async function Home() {
                 ? `${formatDate(event.eventDate)} · ${event.location ?? t("meta.title")}`
                 : t("home.eventEmpty")}
             </p>
-            <Link className="btn-primary mt-7" href="/events">
+            <Button className="mt-7" href={event ? `/events/${event.slug}` : "/events"} variant="primary">
               {t("home.seeEvents")}
-            </Link>
+            </Button>
           </div>
         </HoverLift>
       </RevealSection>
@@ -165,12 +170,12 @@ export default async function Home() {
           <h2 className="section-title">{t("home.ready")}</h2>
           <p className="subtle mt-5 max-w-2xl">{contact?.address ?? t("home.findUs")}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link className="btn-primary" href="/reservation">
+            <Button href="/reservation" variant="primary">
               {t("home.reserveWa")}
-            </Link>
-            <Link className="btn-secondary" href="/contact">
+            </Button>
+            <Button href="/contact" variant="secondary">
               {t("home.contactLocation")}
-            </Link>
+            </Button>
           </div>
         </div>
       </RevealSection>
