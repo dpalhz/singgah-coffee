@@ -6,6 +6,7 @@ import { signOut } from "next-auth/react";
 import {
   CalendarDays,
   ChartNoAxesColumn,
+  DoorOpen,
   LayoutGrid,
   LogOut,
   Music4,
@@ -25,6 +26,7 @@ const items = [
   { label: t("nav.liveMusic"), href: "/admin/live-music", icon: Music4 },
   { label: t("nav.events"), href: "/admin/events", icon: CalendarDays },
   { label: t("nav.reservation"), href: "/admin/reservations", icon: ChartNoAxesColumn },
+  { label: "Ruangan", href: "/admin/rooms", icon: DoorOpen },
   { label: t("nav.settings"), href: "/admin/settings", icon: Settings },
 ] as const;
 

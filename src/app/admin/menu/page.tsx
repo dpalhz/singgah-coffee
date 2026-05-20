@@ -11,7 +11,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { ClickableRow } from "@/components/admin/ClickableRow";
 import { MenuFilters } from "@/components/admin/MenuFilters";
+import { RowActions } from "@/components/admin/RowActions";
+import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 import { Table, TBody, Td, THead, Th, Tr } from "@/components/ui/Table";
@@ -48,11 +51,7 @@ function buildPageHref(page: number, filters: Record<string, string | string[] |
   return `/admin/menu?${params.toString()}`;
 }
 
-function availabilityBadgeClass(isAvailable: boolean) {
-  return isAvailable
-    ? "bg-[color-mix(in_srgb,#15803d_12%,white)] text-[#166534]"
-    : "bg-[color-mix(in_srgb,#dc2626_12%,white)] text-[#991b1b]";
-}
+
 
 export default async function Page({
   searchParams,
@@ -404,17 +403,28 @@ function MenuTable({ items }: { items: MenuItemWithCategory[] }) {
     <Table tableClassName="min-w-[860px]">
       <THead>
         <Tr className="hover:bg-transparent">
+          <Th className="w-12">
+            <input aria-label="Pilih semua" data-select-all="true" type="checkbox" />
+          </Th>
           <Th>{t("table.name")}</Th>
           <Th>{t("table.category")}</Th>
           <Th>{t("table.price")}</Th>
           <Th>{t("table.status")}</Th>
-          <Th>{t("table.action")}</Th>
+          <Th className="w-12" />
         </Tr>
       </THead>
       <TBody>
         {items.length ? (
           items.map((item) => (
-            <Tr key={item.id}>
+            <ClickableRow href={`/admin/menu/${item.id}`} key={item.id}>
+              <Td className="w-12">
+                <input
+                  aria-label={`Pilih ${item.name}`}
+                  name="menuIds"
+                  type="checkbox"
+                  value={item.id}
+                />
+              </Td>
               <Td>
                 <div className="flex min-w-80 gap-3">
                   <MenuImage item={item} />
@@ -430,37 +440,35 @@ function MenuTable({ items }: { items: MenuItemWithCategory[] }) {
                 </div>
               </Td>
               <Td>
-                <span className="border-line rounded-full border px-3 py-1.5 text-xs font-black">
-                  {item.category.name}
-                </span>
+                <StatusBadge variant="neutral">{item.category.name}</StatusBadge>
               </Td>
               <Td>
                 <MenuPrice item={item} />
               </Td>
               <Td>
-                <span
-                  className={`rounded-full px-3 py-1.5 text-xs font-black ${availabilityBadgeClass(item.isAvailable)}`}
-                >
+                <StatusBadge variant={item.isAvailable ? "success" : "danger"}>
                   {item.isAvailable ? t("admin.menu.available") : t("admin.menu.soldOut")}
-                </span>
+                </StatusBadge>
               </Td>
               <Td>
-                <div className="flex flex-wrap gap-2">
-                  <Button href={`/admin/menu/${item.id}/edit`} size="sm" variant="secondary">
-                    {t("admin.menu.edit")}
-                  </Button>
-                  <form action={toggleMenuItem.bind(null, item.id, item.isAvailable)}>
-                    <Button size="sm" type="submit" variant="secondary">
-                      {item.isAvailable ? t("admin.menu.soldOut") : t("admin.menu.available")}
-                    </Button>
-                  </form>
-                </div>
+                <RowActions
+                  actions={[
+                    {
+                      label: t("admin.menu.edit"),
+                      href: `/admin/menu/${item.id}/edit`,
+                    },
+                    {
+                      label: item.isAvailable ? t("admin.menu.soldOut") : t("admin.menu.available"),
+                      action: toggleMenuItem.bind(null, item.id, item.isAvailable),
+                    },
+                  ]}
+                />
               </Td>
-            </Tr>
+            </ClickableRow>
           ))
         ) : (
           <Tr>
-            <Td colSpan={5}>{t("admin.menu.empty")}</Td>
+            <Td colSpan={7}>{t("admin.menu.empty")}</Td>
           </Tr>
         )}
       </TBody>
@@ -488,7 +496,7 @@ function MenuCardGrid({ items }: { items: MenuItemWithCategory[] }) {
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
-        <article key={item.id} className="card overflow-hidden">
+        <a key={item.id} className="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg" href={`/admin/menu/${item.id}`}>
           <div className="grid aspect-[4/3] place-items-center bg-[color-mix(in_srgb,var(--surface)_72%,white)]">
             {item.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -508,30 +516,16 @@ function MenuCardGrid({ items }: { items: MenuItemWithCategory[] }) {
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="border-line rounded-full border px-3 py-1.5 text-xs font-black">
-                {item.category.name}
-              </span>
+              <StatusBadge variant="neutral">{item.category.name}</StatusBadge>
               <MenuPrice align="right" item={item} />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span
-                className={`rounded-full px-3 py-1.5 text-xs font-black ${availabilityBadgeClass(item.isAvailable)}`}
-              >
+              <StatusBadge variant={item.isAvailable ? "success" : "danger"}>
                 {item.isAvailable ? t("admin.menu.available") : t("admin.menu.soldOut")}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                <Button href={`/admin/menu/${item.id}/edit`} size="sm" variant="secondary">
-                  {t("admin.menu.edit")}
-                </Button>
-                <form action={toggleMenuItem.bind(null, item.id, item.isAvailable)}>
-                  <Button size="sm" type="submit" variant="secondary">
-                    {item.isAvailable ? t("admin.menu.soldOut") : t("admin.menu.available")}
-                  </Button>
-                </form>
-              </div>
+              </StatusBadge>
             </div>
           </div>
-        </article>
+        </a>
       ))}
     </div>
   );

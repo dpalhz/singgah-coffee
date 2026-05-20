@@ -1,9 +1,11 @@
-import Link from "next/link";
 import { EventStatus, type Prisma, PublicationStatus } from "@prisma/client";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { BULK_EVENT_DELETE_FORM_ID, BulkEventSelectionForm } from "@/components/admin/BulkEventSelectionForm";
+import { ClickableRow } from "@/components/admin/ClickableRow";
 import { EventFilters } from "@/components/admin/EventFilters";
+import { RowActions } from "@/components/admin/RowActions";
+import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Table, TBody, Td, THead, Th, Tr } from "@/components/ui/Table";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
@@ -42,13 +44,7 @@ function buildPageHref(
   return `/admin/events?${params.toString()}`;
 }
 
-function publicationBadgeClass(status: PublicationStatus) {
-  if (status === "PUBLISHED") {
-    return "border-emerald-300 bg-emerald-400/20 text-emerald-700 shadow-[0_0_22px_rgba(52,211,153,0.32)]";
-  }
 
-  return "border-zinc-300 bg-zinc-200/60 text-zinc-600";
-}
 
 export default async function Page({
   searchParams,
@@ -156,13 +152,13 @@ export default async function Page({
                   <Th>{t("table.date")}</Th>
                   <Th>{t("table.status")}</Th>
                   <Th>{t("table.publishStatus")}</Th>
-                  <Th>{t("admin.events.actions")}</Th>
+                  <Th className="w-12" />
                 </Tr>
               </THead>
               <TBody>
                 {events.length ? (
                   events.map((event) => (
-                    <Tr key={event.id}>
+                    <ClickableRow href={`/admin/events/${event.id}`} key={event.id}>
                       <Td className="w-12">
                         <input
                           aria-label={formatText("admin.events.selectOne", { title: event.title })}
@@ -180,40 +176,41 @@ export default async function Page({
                         {formatDate(event.eventDate)}
                         <p className="subtle">{event.location}</p>
                       </Td>
-                      <Td>{statusLabel(event.status)}</Td>
                       <Td>
-                        <span
-                          className={`inline-flex min-h-8 items-center rounded-full border px-3 py-1 text-xs font-black tracking-[0.12em] uppercase ${publicationBadgeClass(event.publicationStatus)}`}
-                        >
+                        <StatusBadge dot variant={getStatusVariant(event.status)}>
+                          {statusLabel(event.status)}
+                        </StatusBadge>
+                      </Td>
+                      <Td>
+                        <StatusBadge dot variant={getStatusVariant(event.publicationStatus)}>
                           {statusLabel(event.publicationStatus)}
-                        </span>
+                        </StatusBadge>
                       </Td>
                       <Td>
-                        <div className="flex flex-wrap gap-2">
-                          <Button href={`/admin/events/${event.id}/edit`} size="sm" variant="secondary">
-                            {t("admin.events.editAction")}
-                          </Button>
-                          {event.publicationStatus === "PUBLISHED" ? (
-                            <form action={unpublishEvent.bind(null, event.id)}>
-                              <Button size="sm" type="submit" variant="secondary">
-                                {t("admin.events.unpublish")}
-                              </Button>
-                            </form>
-                          ) : (
-                            <form action={publishEvent.bind(null, event.id)}>
-                              <Button size="sm" type="submit" variant="primary">
-                                {t("admin.events.publish")}
-                              </Button>
-                            </form>
-                          )}
-                          <form action={deleteEvent.bind(null, event.id)}>
-                            <Button size="sm" type="submit" variant="danger">
-                              {t("common.delete")}
-                            </Button>
-                          </form>
-                        </div>
+                        <RowActions
+                          actions={[
+                            {
+                              label: t("admin.events.editAction"),
+                              href: `/admin/events/${event.id}/edit`,
+                            },
+                            event.publicationStatus === "PUBLISHED"
+                              ? {
+                                  label: t("admin.events.unpublish"),
+                                  action: unpublishEvent.bind(null, event.id),
+                                }
+                              : {
+                                  label: t("admin.events.publish"),
+                                  action: publishEvent.bind(null, event.id),
+                                },
+                            {
+                              label: t("common.delete"),
+                              action: deleteEvent.bind(null, event.id),
+                              variant: "danger",
+                            },
+                          ]}
+                        />
                       </Td>
-                    </Tr>
+                    </ClickableRow>
                   ))
                 ) : (
                   <Tr>

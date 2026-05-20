@@ -56,7 +56,7 @@ export function Th({
   children,
   className,
   ...props
-}: React.ThHTMLAttributes<HTMLTableCellElement> & { children: React.ReactNode }) {
+}: React.ThHTMLAttributes<HTMLTableCellElement> & { children?: React.ReactNode }) {
   return (
     <th
       {...props}
