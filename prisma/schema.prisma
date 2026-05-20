@@ -42,6 +42,12 @@ enum ReservationStatus {
   COMPLETED
 }
 
+enum ReservationBookingMode {
+  SHARED
+  PRIVATE
+  CUSTOM
+}
+
 model AdminUser {
   id           String   @id @default(cuid()) @map("id")
   name         String
@@ -167,19 +173,19 @@ model EventImage {
 }
 
 model LiveMusicSchedule {
-  id            String         @id @default(cuid()) @map("id")
-  performerName String         @map("performer_name")
+  id            String                @id @default(cuid()) @map("id")
+  performerName String                @map("performer_name")
   genre         String?
-  posterUrl     String?        @map("poster_url")
+  posterUrl     String?               @map("poster_url")
   scheduleType  LiveMusicScheduleType @default(SPECIAL) @map("schedule_type")
-  scheduleDate  DateTime?      @map("schedule_date")
+  scheduleDate  DateTime?             @map("schedule_date")
   weekday       Int?
-  startTime     String?        @map("start_time")
-  endTime       String?        @map("end_time")
-  status        ScheduleStatus @default(SCHEDULED)
-  isFeatured    Boolean        @default(false) @map("is_featured")
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
+  startTime     String?               @map("start_time")
+  endTime       String?               @map("end_time")
+  status        ScheduleStatus        @default(SCHEDULED)
+  isFeatured    Boolean               @default(false) @map("is_featured")
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
 
   @@index([scheduleType, status])
   @@index([weekday, status])
@@ -188,36 +194,68 @@ model LiveMusicSchedule {
 }
 
 model Room {
-  id           String               @id @default(cuid()) @map("id")
-  name         String
-  description  String?
-  capacity     Int?
-  facilities   String?
-  imageUrl     String?              @map("image_url")
-  minimumOrder Decimal?             @map("minimum_order") @db.Decimal(12, 2)
-  isAvailable  Boolean              @default(true) @map("is_available")
-  createdAt    DateTime             @default(now()) @map("created_at")
-  updatedAt    DateTime             @updatedAt @map("updated_at")
-  reservations ReservationRequest[]
+  id              String               @id @default(cuid()) @map("id")
+  name            String
+  slug            String               @unique @default("")
+  description     String?
+  capacity        Int?
+  facilities      String?
+  imageUrl        String?              @map("image_url")
+  minimumOrder    Decimal?             @map("minimum_order") @db.Decimal(12, 2)
+  isAvailable     Boolean              @default(true) @map("is_available")
+  allowShared     Boolean              @default(true) @map("allow_shared")
+  allowPrivate    Boolean              @default(true) @map("allow_private")
+  pricePerHour    Decimal?             @map("price_per_hour") @db.Decimal(12, 2)
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+  reservations    ReservationRequest[]
+  images          RoomImage[]
+  operatingHours  RoomOperatingHour[]
 
   @@map("rooms")
 }
 
+model RoomImage {
+  id           String   @id @default(cuid()) @map("id")
+  roomId       String   @map("room_id")
+  room         Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  imageUrl     String   @map("image_url")
+  altText      String?  @map("alt_text")
+  displayOrder Int      @default(0) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([roomId])
+  @@map("room_images")
+}
+
+model RoomOperatingHour {
+  id        String @id @default(cuid()) @map("id")
+  roomId    String @map("room_id")
+  room      Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  weekday   Int
+  openTime  String @map("open_time")
+  closeTime String @map("close_time")
+
+  @@unique([roomId, weekday])
+  @@map("room_operating_hours")
+}
+
 model ReservationRequest {
-  id              String            @id @default(cuid()) @map("id")
-  roomId          String?           @map("room_id")
-  room            Room?             @relation(fields: [roomId], references: [id], onDelete: SetNull)
-  customerName    String            @map("customer_name")
-  customerPhone   String            @map("customer_phone")
-  reservationType String            @map("reservation_type")
-  reservationDate DateTime          @map("reservation_date")
-  reservationTime String            @map("reservation_time")
-  peopleCount     Int               @map("people_count")
+  id              String                 @id @default(cuid()) @map("id")
+  roomId          String?                @map("room_id")
+  room            Room?                  @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  customerName    String                 @map("customer_name")
+  customerPhone   String                 @map("customer_phone")
+  reservationType String                 @map("reservation_type")
+  bookingMode     ReservationBookingMode @default(SHARED) @map("booking_mode")
+  reservationDate DateTime               @map("reservation_date")
+  reservationTime String                 @map("reservation_time")
+  peopleCount     Int                    @map("people_count")
   notes           String?
-  status          ReservationStatus @default(NEW)
-  adminNotes      String?           @map("admin_notes")
-  createdAt       DateTime          @default(now()) @map("created_at")
-  updatedAt       DateTime          @updatedAt @map("updated_at")
+  status          ReservationStatus      @default(NEW)
+  adminNotes      String?                @map("admin_notes")
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
 
   @@map("reservation_requests")
 }

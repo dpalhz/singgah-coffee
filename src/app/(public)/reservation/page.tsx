@@ -7,9 +7,24 @@ import { ReservationForm } from "@/components/site/ReservationForm";
 export default async function Page() {
   const rooms = await db.room.findMany({
     where: { isAvailable: true },
-    select: { id: true, name: true },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      capacity: true,
+      facilities: true,
+      imageUrl: true,
+      minimumOrder: true,
+      allowShared: true,
+      allowPrivate: true,
+    },
     orderBy: { createdAt: "asc" },
   });
+  const reservationRooms = rooms.map((room) => ({
+    ...room,
+    minimumOrder: room.minimumOrder ? Number(room.minimumOrder) : null,
+  }));
+
   return (
     <>
       <PageHero
@@ -19,7 +34,10 @@ export default async function Page() {
       />
       <Stagger className="container-page grid gap-8 md:grid-cols-[1fr_.8fr]">
         <StaggerItem>
-          <ReservationForm rooms={rooms} />
+          <ReservationForm
+            rooms={reservationRooms}
+            turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          />
         </StaggerItem>
         <StaggerItem>
           <aside className="card h-fit p-8">

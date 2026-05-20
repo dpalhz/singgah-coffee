@@ -1,10 +1,15 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import Script from "next/script";
+import Image from "next/image";
+import { useActionState, useEffect, useState } from "react";
+import { CheckCircle2, MessageCircle } from "lucide-react";
+import clsx from "clsx";
 import { Button } from "@/components/ui/Button";
 import { TOAST_EVENT } from "@/components/ui/Toaster";
-import { t } from "@/lib/i18n";
 import { createReservation, type ReservationFormState } from "@/app/(public)/reservation/actions";
+import { formatPrice } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 const INITIAL_STATE: ReservationFormState = {
   ok: false,
@@ -14,10 +19,51 @@ const INITIAL_STATE: ReservationFormState = {
 type ReservationRoom = {
   id: string;
   name: string;
+  description: string | null;
+  capacity: number | null;
+  facilities: string | null;
+  imageUrl: string | null;
+  minimumOrder: number | null;
+  allowShared: boolean;
+  allowPrivate: boolean;
 };
 
-export function ReservationForm({ rooms }: { rooms: ReservationRoom[] }) {
+type FieldProps = {
+  children: React.ReactNode;
+  error?: string;
+  helper?: string;
+  label: string;
+};
+
+export function ReservationForm({
+  rooms,
+  turnstileSiteKey,
+}: {
+  rooms: ReservationRoom[];
+  turnstileSiteKey?: string;
+}) {
   const [state, formAction, isPending] = useActionState(createReservation, INITIAL_STATE);
+  const values = state.values ?? {};
+  const [selectedRoomId, setSelectedRoomId] = useState(values.roomId ?? "");
+  const today = new Date().toISOString().slice(0, 10);
+
+  const selectedRoom = rooms.find((r) => r.id === selectedRoomId);
+  // Determine available booking modes based on selected room
+  const canShared = !selectedRoom || selectedRoom.allowShared;
+  const canPrivate = !selectedRoom || selectedRoom.allowPrivate;
+  // Default booking mode: pick first available
+  const [bookingMode, setBookingMode] = useState<string>(
+    values.bookingMode || (canShared ? "SHARED" : canPrivate ? "PRIVATE" : "CUSTOM")
+  );
+
+  // Reset booking mode when room changes and current mode is no longer valid
+  useEffect(() => {
+    if (bookingMode === "SHARED" && !canShared) {
+      setBookingMode(canPrivate ? "PRIVATE" : "CUSTOM");
+    } else if (bookingMode === "PRIVATE" && !canPrivate) {
+      setBookingMode(canShared ? "SHARED" : "CUSTOM");
+    }
+  }, [selectedRoomId, canShared, canPrivate, bookingMode]);
 
   useEffect(() => {
     if (!state.message) return;
@@ -31,54 +77,349 @@ export function ReservationForm({ rooms }: { rooms: ReservationRoom[] }) {
       }),
     );
 
-    if (state.redirectUrl) {
+    if (state.ok && state.redirectUrl) {
       const timer = window.setTimeout(() => {
         window.location.href = state.redirectUrl as string;
-      }, 900);
+      }, 2800);
 
       return () => window.clearTimeout(timer);
     }
   }, [state]);
 
   return (
-    <form action={formAction} className="card grid gap-4 p-6 md:p-8">
-      <div className="grid gap-4 md:grid-cols-2">
-        <input className="input" name="customerName" required placeholder={t("reservation.name")} />
-        <input
-          className="input"
-          name="customerPhone"
-          required
-          placeholder={t("reservation.phone")}
+    <div className="grid gap-5">
+      {turnstileSiteKey ? (
+        <Script
+          async
+          defer
+          src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+          strategy="afterInteractive"
         />
-      </div>
-      <select className="input" name="reservationType">
-        <option value="Table Booking">{t("reservation.type.table")}</option>
-        <option value="Room / Work Space">{t("reservation.type.room")}</option>
-        <option value="Private Event">{t("reservation.type.event")}</option>
-        <option value="General Inquiry">{t("reservation.type.general")}</option>
-      </select>
-      <div className="grid gap-4 md:grid-cols-3">
-        <input className="input" type="date" name="reservationDate" required />
-        <input
-          className="input"
-          name="reservationTime"
-          placeholder={t("reservation.time")}
-          required
-        />
-        <input className="input" type="number" name="peopleCount" min="1" defaultValue="2" />
-      </div>
-      <select className="input" name="roomId">
-        <option value="">{t("reservation.noRoom")}</option>
-        {rooms.map((room) => (
-          <option value={room.id} key={room.id}>
-            {room.name}
-          </option>
-        ))}
-      </select>
-      <textarea className="input min-h-32" name="notes" placeholder={t("reservation.notes")} />
-      <Button disabled={isPending} type="submit" variant="primary">
-        {isPending ? "Memproses..." : t("reservation.submit")}
-      </Button>
-    </form>
+      ) : null}
+
+      {state.ok ? (
+        <div className="card border-[color-mix(in_srgb,#15803d_34%,var(--line))] bg-[color-mix(in_srgb,#dcfce7_48%,var(--card))] p-5">
+          <div className="flex gap-3">
+            <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-green-700" />
+            <div className="min-w-0">
+              <h2 className="text-xl font-black text-green-950">Permintaan reservasi diterima</h2>
+              <p className="mt-2 text-sm leading-6 text-green-900">
+                Admin akan menghubungi untuk konfirmasi ketersediaan. WhatsApp akan terbuka
+                otomatis, atau kamu bisa lanjut chat sekarang.
+              </p>
+              {state.summary ? (
+                <dl className="mt-4 grid gap-2 text-sm text-green-950 sm:grid-cols-2">
+                  <SummaryItem
+                    label="Tanggal"
+                    value={`${state.summary.date}, ${state.summary.time}`}
+                  />
+                  <SummaryItem label="Jumlah orang" value={`${state.summary.people} orang`} />
+                  <SummaryItem label="Jenis" value={state.summary.type} />
+                  <SummaryItem label="Area" value={state.summary.roomName} />
+                </dl>
+              ) : null}
+              {state.redirectUrl ? (
+                <Button
+                  className="mt-4 bg-green-800 hover:shadow-[0_16px_30px_rgba(22,101,52,0.2)]"
+                  href={state.redirectUrl}
+                  prefix={<MessageCircle className="h-4 w-4" />}
+                  target="_blank"
+                  variant="primary"
+                >
+                  Hubungi Admin via WhatsApp
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <form action={formAction} className="card grid gap-5 p-5 md:p-8">
+        <div>
+          <p className="text-sm font-black text-[var(--primary)]">Data pelanggan</p>
+          <p className="subtle mt-1 text-sm leading-6">
+            Nomor WhatsApp dipakai admin untuk konfirmasi. Reservasi belum final sebelum
+            dikonfirmasi admin.
+          </p>
+        </div>
+
+        <div aria-hidden="true" className="hidden">
+          <label>
+            Company
+            <input autoComplete="off" name="company" tabIndex={-1} />
+          </label>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field error={state.fieldErrors?.customerName} label="Nama lengkap">
+            <input
+              autoComplete="name"
+              className="input"
+              defaultValue={values.customerName}
+              name="customerName"
+              placeholder="Contoh: Dilla Putri"
+              required
+            />
+          </Field>
+          <Field
+            error={state.fieldErrors?.customerPhone}
+            helper="Gunakan nomor WhatsApp aktif."
+            label="Nomor WhatsApp"
+          >
+            <input
+              autoComplete="tel"
+              className="input"
+              defaultValue={values.customerPhone}
+              inputMode="tel"
+              name="customerPhone"
+              placeholder="Contoh: 0812 3456 7890"
+              required
+            />
+          </Field>
+        </div>
+
+        <Field error={state.fieldErrors?.reservationType} label="Jenis reservasi">
+          <select
+            className="input"
+            defaultValue={values.reservationType ?? "Table Booking"}
+            name="reservationType"
+          >
+            <option value="Table Booking">{t("reservation.type.table")}</option>
+            <option value="Room / Work Space">{t("reservation.type.room")}</option>
+            <option value="Private Event">{t("reservation.type.event")}</option>
+            <option value="General Inquiry">{t("reservation.type.general")}</option>
+          </select>
+        </Field>
+
+        <Field
+          error={state.fieldErrors?.roomId}
+          helper="Ketersediaan area bersifat indikatif. Admin akan konfirmasi lagi sesuai kondisi lapangan."
+          label="Pilihan area atau ruangan"
+        >
+          <div className="grid gap-3">
+            <label className="block cursor-pointer">
+              <input
+                checked={!selectedRoomId}
+                className="peer sr-only"
+                name="roomId"
+                onChange={() => setSelectedRoomId("")}
+                type="radio"
+                value=""
+              />
+              <span className="border-line bg-input peer-checked:border-accent block rounded-xl border p-4 transition peer-checked:bg-[color-mix(in_srgb,var(--accent)_10%,white)] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))]">
+                <span className="block font-black">{t("reservation.noRoom")}</span>
+                <span className="subtle mt-1 block text-sm leading-6">
+                  Cocok kalau kamu fleksibel atau ingin admin bantu pilihkan area terbaik.
+                </span>
+              </span>
+            </label>
+
+            {rooms.map((room) => (
+              <label className="block cursor-pointer" key={room.id}>
+                <input
+                  checked={selectedRoomId === room.id}
+                  className="peer sr-only"
+                  name="roomId"
+                  onChange={() => setSelectedRoomId(room.id)}
+                  type="radio"
+                  value={room.id}
+                />
+                <span className="border-line bg-input peer-checked:border-accent grid gap-3 rounded-xl border p-3 transition peer-checked:bg-[color-mix(in_srgb,var(--accent)_10%,white)] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))] sm:grid-cols-[7rem_1fr]">
+                  {room.imageUrl ? (
+                    <Image
+                      alt={room.name}
+                      className="h-28 w-full rounded-lg object-cover sm:h-full"
+                      height={160}
+                      src={room.imageUrl}
+                      width={224}
+                    />
+                  ) : (
+                    <span className="bg-surface h-28 rounded-lg sm:h-full" />
+                  )}
+                  <span className="min-w-0">
+                    <span className="block font-black">{room.name}</span>
+                    {room.description ? (
+                      <span className="subtle mt-1 block text-sm leading-6">
+                        {room.description}
+                      </span>
+                    ) : null}
+                    <span className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-[var(--primary)]">
+                      {room.capacity ? <RoomMeta>{room.capacity} orang</RoomMeta> : null}
+                      {room.minimumOrder && room.minimumOrder > 0 ? (
+                        <RoomMeta>Min. {formatPrice(room.minimumOrder)}</RoomMeta>
+                      ) : (
+                        <RoomMeta>Tanpa minimum spend</RoomMeta>
+                      )}
+                      {room.facilities ? <RoomMeta>{room.facilities}</RoomMeta> : null}
+                      {room.allowShared && room.allowPrivate ? (
+                        <RoomMeta>Sharing & Private</RoomMeta>
+                      ) : room.allowShared ? (
+                        <RoomMeta>Sharing only</RoomMeta>
+                      ) : (
+                        <RoomMeta>Private only</RoomMeta>
+                      )}
+                    </span>
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </Field>
+
+        <Field
+          error={state.fieldErrors?.bookingMode}
+          helper="Mode booking tergantung area yang kamu pilih. Custom = admin akan bantu atur."
+          label="Mode reservasi"
+        >
+          <div className="grid gap-3 md:grid-cols-3">
+            {canShared ? (
+              <BookingModeOption
+                checked={bookingMode === "SHARED"}
+                description="Booking sejumlah seat. Area masih bisa dipakai pelanggan lain selama kapasitas cukup."
+                label="Sharing seat"
+                onChange={() => setBookingMode("SHARED")}
+                value="SHARED"
+              />
+            ) : null}
+            {canPrivate ? (
+              <BookingModeOption
+                checked={bookingMode === "PRIVATE"}
+                description="Booking full area/ruangan untuk rombongan kamu. Tidak sharing dengan booking lain."
+                label="Full privat"
+                onChange={() => setBookingMode("PRIVATE")}
+                value="PRIVATE"
+              />
+            ) : null}
+            <BookingModeOption
+              checked={bookingMode === "CUSTOM"}
+              description="Untuk request fleksibel, over capacity, atau kombinasi beberapa area. Admin akan follow up."
+              label="Custom admin"
+              onChange={() => setBookingMode("CUSTOM")}
+              value="CUSTOM"
+            />
+          </div>
+        </Field>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <Field error={state.fieldErrors?.reservationDate} label="Tanggal">
+            <input
+              className="input"
+              defaultValue={values.reservationDate}
+              min={today}
+              name="reservationDate"
+              required
+              type="date"
+            />
+          </Field>
+          <Field
+            error={state.fieldErrors?.reservationTime}
+            helper="Pakai format 24 jam."
+            label="Jam kedatangan"
+          >
+            <input
+              className="input"
+              defaultValue={values.reservationTime}
+              name="reservationTime"
+              placeholder="19:00"
+              required
+              type="time"
+            />
+          </Field>
+          <Field error={state.fieldErrors?.peopleCount} label="Jumlah orang">
+            <input
+              className="input"
+              defaultValue={values.peopleCount ?? "2"}
+              min="1"
+              name="peopleCount"
+              required
+              type="number"
+            />
+          </Field>
+        </div>
+
+        <Field
+          error={state.fieldErrors?.notes}
+          helper="Tulis kebutuhan custom, contoh: ingin ruang privat 8 orang + tambahan 4 seat indoor."
+          label="Catatan tambahan"
+        >
+          <textarea
+            className="input min-h-32 resize-y"
+            defaultValue={values.notes}
+            name="notes"
+            placeholder={t("reservation.notes")}
+          />
+        </Field>
+
+        {turnstileSiteKey ? (
+          <Field error={state.fieldErrors?.turnstile} label="Verifikasi keamanan">
+            <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light" />
+          </Field>
+        ) : null}
+
+        <Button disabled={isPending} type="submit" variant="primary">
+          {isPending ? "Mengirim permintaan..." : "Kirim Permintaan Reservasi"}
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+function Field({ children, error, helper, label }: FieldProps) {
+  return (
+    <div className="grid gap-2">
+      <span className="text-sm font-black text-[var(--primary)]">{label}</span>
+      {children}
+      <span className={clsx("text-xs leading-5", error ? "text-red-700" : "subtle")}>
+        {error || helper || ""}
+      </span>
+    </div>
+  );
+}
+
+function RoomMeta({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded-full bg-[color-mix(in_srgb,var(--surface)_78%,white)] px-2.5 py-1">
+      {children}
+    </span>
+  );
+}
+
+function BookingModeOption({
+  checked,
+  description,
+  label,
+  onChange,
+  value,
+}: {
+  checked: boolean;
+  description: string;
+  label: string;
+  onChange: () => void;
+  value: string;
+}) {
+  return (
+    <label className="block cursor-pointer">
+      <input
+        checked={checked}
+        className="peer sr-only"
+        name="bookingMode"
+        onChange={onChange}
+        type="radio"
+        value={value}
+      />
+      <span className="border-line bg-input peer-checked:border-accent block h-full rounded-xl border p-4 transition peer-checked:bg-[color-mix(in_srgb,var(--accent)_10%,white)] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))]">
+        <span className="block font-black">{label}</span>
+        <span className="subtle mt-2 block text-xs leading-5">{description}</span>
+      </span>
+    </label>
+  );
+}
+
+function SummaryItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs font-bold tracking-[0.08em] text-green-800 uppercase">{label}</dt>
+      <dd className="mt-1 font-bold">{value}</dd>
+    </div>
   );
 }

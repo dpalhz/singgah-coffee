@@ -1,4 +1,4 @@
-import type { Prisma, ScheduleStatus } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import {
   CalendarDays,
   ChevronLeft,
@@ -7,11 +7,13 @@ import {
   ImageIcon,
   Music4,
   Plus,
-  RotateCcw,
   XCircle,
 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { ClickableRow } from "@/components/admin/ClickableRow";
 import { LiveMusicFilters } from "@/components/admin/LiveMusicFilters";
+import { RowActions } from "@/components/admin/RowActions";
+import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 import { Table, TBody, Td, THead, Th, Tr } from "@/components/ui/Table";
@@ -61,17 +63,7 @@ function buildPageHref(page: number, filters: Record<string, string | undefined>
   return `/admin/live-music?${params.toString()}`;
 }
 
-function statusBadgeClass(status: ScheduleStatus) {
-  if (status === "SCHEDULED") {
-    return "bg-[color-mix(in_srgb,#15803d_12%,white)] text-[#166534]";
-  }
 
-  if (status === "CANCELLED") {
-    return "bg-[color-mix(in_srgb,#dc2626_12%,white)] text-[#991b1b]";
-  }
-
-  return "bg-[color-mix(in_srgb,var(--muted)_14%,white)] text-[var(--muted)]";
-}
 
 export default async function Page({
   searchParams,
@@ -217,11 +209,14 @@ export default async function Page({
             <Table tableClassName="min-w-[860px]">
               <THead>
                 <Tr className="hover:bg-transparent">
+                  <Th className="w-12">
+                    <input aria-label="Pilih semua" data-select-all="true" type="checkbox" />
+                  </Th>
                   <Th>{t("table.performer")}</Th>
                   <Th>{t("admin.music.type")}</Th>
                   <Th>{t("table.date")}</Th>
                   <Th>{t("table.status")}</Th>
-                  <Th>{t("table.action")}</Th>
+                  <Th className="w-12" />
                 </Tr>
               </THead>
               <TBody>
@@ -246,7 +241,15 @@ export default async function Page({
                     const hasRoutineConflict = conflictPerformers.length > 0;
 
                     return (
-                      <Tr key={schedule.id}>
+                      <ClickableRow href={`/admin/live-music/${schedule.id}`} key={schedule.id}>
+                        <Td className="w-12">
+                          <input
+                            aria-label={`Pilih ${schedule.performerName}`}
+                            name="scheduleIds"
+                            type="checkbox"
+                            value={schedule.id}
+                          />
+                        </Td>
                         <Td>
                           <div className="flex min-w-80 gap-3">
                             <div className="border-line grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border bg-[color-mix(in_srgb,var(--surface)_72%,white)]">
@@ -265,19 +268,14 @@ export default async function Page({
                               <div className="flex flex-wrap items-center gap-2">
                                 <b>{schedule.performerName}</b>
                                 {schedule.isFeatured ? (
-                                  <span className="rounded-full bg-[color-mix(in_srgb,var(--accent)_14%,white)] px-2 py-1 text-[10px] font-black text-[var(--accent)] uppercase">
+                                  <StatusBadge variant="accent">
                                     {t("admin.music.featured")}
-                                  </span>
+                                  </StatusBadge>
                                 ) : null}
                                 {hasRoutineConflict ? (
-                                  <span
-                                    className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-black text-amber-700 uppercase"
-                                    title={formatText("admin.music.conflictTooltip", {
-                                      performers: conflictPerformers.join(", "),
-                                    })}
-                                  >
+                                  <StatusBadge variant="warning">
                                     {t("admin.music.conflictBadge")}
-                                  </span>
+                                  </StatusBadge>
                                 ) : null}
                               </div>
                               <p className="subtle mt-1">{schedule.genre || t("admin.music.noGenre")}</p>
@@ -285,11 +283,11 @@ export default async function Page({
                           </div>
                         </Td>
                         <Td>
-                          <span className="rounded-full bg-[var(--surface)] px-2.5 py-1 text-[10px] font-black uppercase">
+                          <StatusBadge variant={schedule.scheduleType === "ROUTINE" ? "info" : "accent"}>
                             {schedule.scheduleType === "ROUTINE"
                               ? t("admin.music.type.routine")
                               : t("admin.music.type.special")}
-                          </span>
+                          </StatusBadge>
                         </Td>
                         <Td>
                           <b>
@@ -305,54 +303,44 @@ export default async function Page({
                           </p>
                         </Td>
                         <Td>
-                          <span
-                            className={`rounded-full px-3 py-1.5 text-xs font-black ${statusBadgeClass(schedule.status)}`}
-                          >
+                          <StatusBadge dot variant={getStatusVariant(schedule.status)}>
                             {statusLabel(schedule.status)}
-                          </span>
+                          </StatusBadge>
                         </Td>
                         <Td>
-                          <div className="flex flex-wrap gap-2">
-                            <Button
-                              href={`/admin/live-music/${schedule.id}/edit`}
-                              size="sm"
-                              variant="secondary"
-                            >
-                              {t("admin.music.edit")}
-                            </Button>
-                            {schedule.status === "SCHEDULED" ? (
-                              <>
-                                <form action={finishSchedule.bind(null, schedule.id)}>
-                                  <Button size="sm" type="submit" variant="secondary">
-                                    {t("admin.music.finish")}
-                                  </Button>
-                                </form>
-                                <form action={cancelSchedule.bind(null, schedule.id)}>
-                                  <Button size="sm" type="submit" variant="danger">
-                                    {t("admin.music.cancel")}
-                                  </Button>
-                                </form>
-                              </>
-                            ) : (
-                              <form action={restoreSchedule.bind(null, schedule.id)}>
-                                <Button
-                                  prefix={<RotateCcw className="h-4 w-4" />}
-                                  size="sm"
-                                  type="submit"
-                                  variant="secondary"
-                                >
-                                  {t("admin.music.restore")}
-                                </Button>
-                              </form>
-                            )}
-                          </div>
+                          <RowActions
+                            actions={[
+                              {
+                                label: t("admin.music.edit"),
+                                href: `/admin/live-music/${schedule.id}/edit`,
+                              },
+                              ...(schedule.status === "SCHEDULED"
+                                ? [
+                                    {
+                                      label: t("admin.music.finish"),
+                                      action: finishSchedule.bind(null, schedule.id),
+                                    },
+                                    {
+                                      label: t("admin.music.cancel"),
+                                      action: cancelSchedule.bind(null, schedule.id),
+                                      variant: "danger" as const,
+                                    },
+                                  ]
+                                : [
+                                    {
+                                      label: t("admin.music.restore"),
+                                      action: restoreSchedule.bind(null, schedule.id),
+                                    },
+                                  ]),
+                            ]}
+                          />
                         </Td>
-                      </Tr>
+                      </ClickableRow>
                     );
                   })
                 ) : (
                   <Tr>
-                    <Td colSpan={5}>{t("admin.music.empty")}</Td>
+                    <Td colSpan={7}>{t("admin.music.empty")}</Td>
                   </Tr>
                 )}
               </TBody>

@@ -1,6 +1,7 @@
 import { eventTranslations } from "@/lib/i18n/event";
 import { liveMusicTranslations } from "@/lib/i18n/live-music";
 import { menuTranslations } from "@/lib/i18n/menu";
+import { reservationTranslations } from "@/lib/i18n/reservation";
 
 const commonTranslations = {
   "meta.title": "Singgah Coffee & Eatery",
@@ -63,19 +64,19 @@ const commonTranslations = {
   "promos.eyebrow": "Promo",
   "promos.title": "Penawaran yang sedang berjalan.",
   "reservation.eyebrow": "Reservasi",
-  "reservation.title": "Reservasi dulu, konfirmasi lewat WhatsApp.",
-  "reservation.description": "Isi form, lalu kami buatkan pesan WhatsApp terstruktur untuk admin.",
+  "reservation.title": "Reservasi dulu, admin konfirmasi setelahnya.",
+  "reservation.description": "Pilih area, isi detail kunjungan, lalu admin Singgah akan menghubungi untuk memastikan ketersediaan.",
   "reservation.name": "Nama kamu",
   "reservation.phone": "Nomor WhatsApp",
   "reservation.time": "19:00",
   "reservation.noRoom": "Tanpa ruangan khusus",
   "reservation.notes": "Catatan, area pilihan, detail acara, dan lainnya.",
-  "reservation.submit": "Lanjut via WhatsApp",
+  "reservation.submit": "Kirim Permintaan Reservasi",
   "reservation.how": "Cara Kerja",
   "reservation.step1": "1. Isi data reservasi.",
-  "reservation.step2": "2. Website menyimpan permintaan.",
-  "reservation.step3": "3. Kamu lanjut konfirmasi lewat WhatsApp.",
-  "reservation.step4": "4. Admin mengecek ketersediaan secara manual.",
+  "reservation.step2": "2. Sistem mencatat permintaan dan melakukan validasi keamanan.",
+  "reservation.step3": "3. Kamu bisa lanjut chat WhatsApp untuk mempercepat konfirmasi.",
+  "reservation.step4": "4. Admin mengecek kondisi lapangan lalu menghubungi kamu.",
   "reservation.type.table": "Reservasi Meja",
   "reservation.type.room": "Ruangan / Work Space",
   "reservation.type.event": "Acara Privat",
@@ -132,7 +133,7 @@ const commonTranslations = {
   "table.date": "Tanggal",
   "table.publishStatus": "Publikasi",
   "table.performer": "Performer",
-  "table.customer": "Customer",
+  "table.customer": "Pelanggan",
   "common.create": "Buat",
   "common.add": "Tambah",
   "common.description": "Deskripsi",
@@ -161,6 +162,7 @@ const id = {
   ...eventTranslations,
   ...liveMusicTranslations,
   ...menuTranslations,
+  ...reservationTranslations,
 } as const;
 
 export type TranslationKey = keyof typeof id;
