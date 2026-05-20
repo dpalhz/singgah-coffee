@@ -6,13 +6,14 @@ import { signOut } from "next-auth/react";
 import {
   CalendarDays,
   ChartNoAxesColumn,
-  ChevronLeft,
-  ChevronRight,
   LayoutGrid,
   LogOut,
   Music4,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   UtensilsCrossed,
+  X,
 } from "lucide-react";
 import clsx from "clsx";
 import { t } from "@/lib/i18n";
@@ -29,105 +30,140 @@ const items = [
 
 export function AdminNav({
   collapsed,
+  mobileOpen,
+  onCloseMobile,
   onToggle,
 }: {
   collapsed: boolean;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
   onToggle: () => void;
 }) {
   const pathname = usePathname();
 
   return (
-    <aside
-      className={clsx(
-        "border-line bg-primary-strong fixed inset-y-0 left-0 z-40 hidden border-r p-4 text-white transition-[width,padding] duration-300 ease-in-out lg:block",
-        collapsed ? "w-24" : "w-72",
-      )}
-    >
-      <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            href="/"
-            className={clsx(
-              "block overflow-hidden text-2xl font-black whitespace-nowrap transition-[max-width,opacity,transform] duration-300 ease-in-out",
-              collapsed ? "max-w-0 -translate-x-2 opacity-0" : "max-w-52 translate-x-0 opacity-100",
-            )}
-          >
-            {t("brand.admin")}
-          </Link>
-          <Button
-            aria-label={collapsed ? "Lebarkan sidebar" : "Kecilkan sidebar"}
-            onClick={onToggle}
-            prefix={collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-            size="icon"
-            variant="ghost"
-            className="shrink-0 text-white hover:bg-white/10"
-          />
-        </div>
-
-        <nav className="mt-8 grid gap-2">
-          {items.map(({ label, href, icon: Icon }) => {
-            const active = pathname === href || pathname.startsWith(`${href}/`);
-
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={clsx(
-                  "relative flex items-center rounded-xl px-3 py-3 text-sm font-bold transition",
-                  collapsed ? "justify-center" : "gap-3",
-                  active
-                    ? "bg-[color:color-mix(in_srgb,white_92%,var(--accent)_8%)] text-[color:color-mix(in_srgb,var(--primary-strong)_84%,black)] shadow-[0_14px_28px_rgba(0,0,0,0.16)]"
-                    : "text-white/80 hover:bg-white/10 hover:text-white",
-                )}
-                title={collapsed ? label : undefined}
-              >
-                {active ? (
-                  <span className="absolute top-1/2 left-1 h-8 w-1 -translate-y-1/2 rounded-full bg-[var(--accent)]" />
-                ) : null}
-                <Icon
-                  className={clsx(
-                    "h-4 w-4 shrink-0 transition-colors",
-                    active ? "text-[var(--accent)]" : "text-current",
-                  )}
-                />
-                <span
-                  className={clsx(
-                    "min-w-0 flex-1 overflow-hidden whitespace-nowrap transition-[max-width,opacity,transform,color] duration-300 ease-in-out",
-                    collapsed ? "max-w-0 translate-x-1 opacity-0" : "max-w-40 translate-x-0 opacity-100",
-                    active ? "text-[var(--primary-strong)]" : "text-inherit",
-                  )}
-                >
-                  {label}
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="mt-auto pt-4">
-          <Button
-            onClick={() => signOut({ callbackUrl: "/admin/login" })}
-            prefix={<LogOut className="h-4 w-4" />}
-            size={collapsed ? "icon" : "sm"}
-            variant="ghost"
-            className={clsx(
-              "w-full text-white hover:bg-white/10 hover:text-white",
-              collapsed ? "justify-center" : "justify-start",
-            )}
-            aria-label={t("nav.logout")}
-            title={collapsed ? t("nav.logout") : undefined}
-          >
-            <span
+    <>
+      <button
+        aria-label="Tutup menu admin"
+        className={clsx(
+          "fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden",
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+        onClick={onCloseMobile}
+        type="button"
+      />
+      <aside
+        className={clsx(
+          "border-line fixed inset-y-0 left-0 z-50 w-72 border-r bg-[#f5f3ee] p-3 text-[#24201b] shadow-2xl shadow-black/10 transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:inset-y-3 lg:left-3 lg:rounded-2xl lg:border lg:shadow-none",
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+          collapsed ? "lg:w-24" : "lg:w-72",
+        )}
+      >
+        <div className="flex h-full min-h-0 flex-col">
+          <div className={clsx("flex items-center justify-between gap-2", collapsed && "lg:gap-1")}>
+            <Link
+              href="/admin/dashboard"
+              onClick={onCloseMobile}
               className={clsx(
-                "min-w-0 overflow-hidden whitespace-nowrap transition-[max-width,opacity,transform] duration-300 ease-in-out",
-                collapsed ? "max-w-0 translate-x-1 opacity-0" : "max-w-32 translate-x-0 opacity-100",
+                "group flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-2 transition hover:bg-black/[0.04]",
+                collapsed && "lg:flex-none lg:gap-0 lg:px-0",
               )}
             >
-              {t("nav.logout")}
-            </span>
-          </Button>
+              <span className="bg-primary-strong grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm leading-none font-black text-white shadow-sm">
+                S
+              </span>
+              <span
+                className={clsx(
+                  "min-w-0 overflow-hidden text-sm font-black whitespace-nowrap transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  collapsed ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0" : "max-w-44 translate-x-0 opacity-100",
+                )}
+              >
+                {t("brand.admin")}
+              </span>
+            </Link>
+
+            <Button
+              aria-label="Tutup menu admin"
+              onClick={onCloseMobile}
+              prefix={<X className="h-4 w-4" />}
+              size="icon"
+              variant="ghost"
+              className="shrink-0 text-[#4d4740] hover:bg-black/[0.06] lg:hidden"
+            />
+            <Button
+              aria-label={collapsed ? "Lebarkan sidebar" : "Kecilkan sidebar"}
+              onClick={onToggle}
+              prefix={collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+              size="icon"
+              variant="ghost"
+              className="hidden shrink-0 text-[#4d4740] hover:bg-black/[0.06] lg:inline-flex lg:h-8 lg:w-8"
+            />
+          </div>
+
+          <nav className="mt-5 grid gap-1.5">
+            {items.map(({ label, href, icon: Icon }) => {
+              const active = pathname === href || pathname.startsWith(`${href}/`);
+
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={onCloseMobile}
+                  className={clsx(
+                    "group relative flex min-h-10 items-center rounded-xl px-2.5 text-sm font-semibold transition-[background,color,box-shadow,transform] duration-200",
+                    collapsed ? "lg:justify-center lg:px-0" : "gap-3",
+                    active
+                      ? "bg-white text-[#181511] shadow-sm ring-1 ring-black/[0.04]"
+                      : "text-[#5f574f] hover:bg-black/[0.05] hover:text-[#181511]",
+                  )}
+                  title={collapsed ? label : undefined}
+                >
+                  <Icon
+                    className={clsx(
+                      "h-4 w-4 shrink-0 transition-colors",
+                      active ? "text-[#181511]" : "text-[#746b61] group-hover:text-[#181511]",
+                    )}
+                  />
+                  <span
+                    className={clsx(
+                      "min-w-0 flex-1 overflow-hidden whitespace-nowrap transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                      collapsed ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0" : "max-w-44 translate-x-0 opacity-100",
+                    )}
+                  >
+                    {label}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="border-line mt-auto border-t pt-3">
+            <Button
+              onClick={() => signOut({ callbackUrl: "/admin/login" })}
+              prefix={<LogOut className="h-4 w-4" />}
+              size="sm"
+              variant="ghost"
+              className={clsx(
+                "w-full text-[#5f574f] hover:bg-black/[0.05] hover:text-[#181511] [&>span:first-child]:w-4 [&>span:first-child]:justify-center",
+                collapsed
+                  ? "justify-start lg:h-10 lg:justify-center lg:gap-0 lg:px-0"
+                  : "justify-start px-2.5",
+              )}
+              aria-label={t("nav.logout")}
+              title={collapsed ? t("nav.logout") : undefined}
+            >
+              <span
+                className={clsx(
+                  "min-w-0 overflow-hidden whitespace-nowrap transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  collapsed ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0" : "max-w-32 translate-x-0 opacity-100",
+                )}
+              >
+                {t("nav.logout")}
+              </span>
+            </Button>
+          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 }

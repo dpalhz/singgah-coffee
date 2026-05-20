@@ -105,7 +105,9 @@ a {
 }
 .admin-shell {
   min-height: 100vh;
-  background: var(--surface);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 80%, white), var(--background) 46rem),
+    var(--surface);
 }
 .editor-toolbar-btn {
   display: inline-flex;
