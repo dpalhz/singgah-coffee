@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Info, X, XCircle } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -26,6 +26,8 @@ export function Toaster() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const handledQueryToast = useRef<string | null>(null);
+  const toastTimers = useRef<number[]>([]);
   const queryToast = searchParams.get("toast");
   const queryToastType = searchParams.get("toastType");
 
@@ -35,15 +37,17 @@ export function Toaster() {
     return { message: queryToast, type };
   }, [queryToast, queryToastType]);
 
-  useEffect(() => {
-    const addToast = (message: string, type: ToastType = "success") => {
-      const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`;
-      setToasts((current) => [...current, { id, message, type }]);
-      window.setTimeout(() => {
-        setToasts((current) => current.filter((toast) => toast.id !== id));
-      }, TOAST_DURATION_MS);
-    };
+  const addToast = useCallback((message: string, type: ToastType = "success") => {
+    const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`;
+    setToasts((current) => [...current, { id, message, type }]);
 
+    const timer = window.setTimeout(() => {
+      setToasts((current) => current.filter((toast) => toast.id !== id));
+    }, TOAST_DURATION_MS);
+    toastTimers.current.push(timer);
+  }, []);
+
+  useEffect(() => {
     const onToast = (event: Event) => {
       const detail = (event as CustomEvent<{ message?: string; type?: ToastType }>).detail;
       if (!detail?.message) return;
@@ -52,30 +56,35 @@ export function Toaster() {
 
     window.addEventListener(TOAST_EVENT, onToast);
     return () => window.removeEventListener(TOAST_EVENT, onToast);
-  }, []);
+  }, [addToast]);
 
   useEffect(() => {
-    if (!toastFromQuery) return;
+    if (!toastFromQuery) {
+      handledQueryToast.current = null;
+      return;
+    }
 
-    const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`;
-    const addTimer = window.setTimeout(() => {
-      setToasts((current) => [...current, { id, ...toastFromQuery }]);
-    }, 0);
-    const removeTimer = window.setTimeout(() => {
-      setToasts((current) => current.filter((toast) => toast.id !== id));
-    }, TOAST_DURATION_MS);
+    const queryToastKey = `${pathname}?${searchParams.toString()}`;
+    if (handledQueryToast.current !== queryToastKey) {
+      handledQueryToast.current = queryToastKey;
+      const timer = window.setTimeout(() => addToast(toastFromQuery.message, toastFromQuery.type), 0);
+      toastTimers.current.push(timer);
+    }
 
     const nextParams = new URLSearchParams(searchParams.toString());
     nextParams.delete("toast");
     nextParams.delete("toastType");
     const queryString = nextParams.toString();
     router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  }, [addToast, pathname, router, searchParams, toastFromQuery]);
+
+  useEffect(() => {
+    const timers = toastTimers.current;
 
     return () => {
-      window.clearTimeout(addTimer);
-      window.clearTimeout(removeTimer);
+      timers.forEach((timer) => window.clearTimeout(timer));
     };
-  }, [pathname, router, searchParams, toastFromQuery]);
+  }, []);
 
   if (!toasts.length) return null;
 
