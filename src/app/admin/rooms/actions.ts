@@ -42,10 +42,67 @@ function toastUrl(pathname: string, message: string, type: "success" | "error" =
   return `${pathname}?${params.toString()}`;
 }
 
-function revalidateRooms() {
+type RoomOperatingHourInput = {
+  weekday: number;
+  openTime: string;
+  closeTime: string;
+};
+
+const TIME_PATTERN = /^\d{2}:\d{2}$/;
+
+function revalidateRooms(roomId?: string) {
   revalidatePath("/admin/rooms");
+  if (roomId) {
+    revalidatePath(`/admin/rooms/${roomId}`);
+    revalidatePath(`/admin/rooms/${roomId}/edit`);
+  }
   revalidatePath("/reservation");
   revalidatePath("/work-space");
+}
+
+function parseOperatingHours(formData: FormData) {
+  const fromJson = formData.get("operatingHours");
+  const byWeekday = new Map<number, RoomOperatingHourInput>();
+
+  if (typeof fromJson === "string" && fromJson.trim()) {
+    try {
+      const parsed = JSON.parse(fromJson) as unknown;
+      if (Array.isArray(parsed)) {
+        parsed.forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const hour = item as Partial<RoomOperatingHourInput>;
+          const weekday = Number(hour.weekday);
+          const openTime = String(hour.openTime || "").trim();
+          const closeTime = String(hour.closeTime || "").trim();
+
+          if (
+            Number.isInteger(weekday) &&
+            weekday >= 0 &&
+            weekday <= 6 &&
+            TIME_PATTERN.test(openTime) &&
+            TIME_PATTERN.test(closeTime)
+          ) {
+            byWeekday.set(weekday, { weekday, openTime, closeTime });
+          }
+        });
+      }
+    } catch {
+      // Fall through to legacy field parsing below.
+    }
+  }
+
+  if (!byWeekday.size) {
+    for (let day = 0; day <= 6; day++) {
+      const enabled = formData.get(`hour_enabled_${day}`) === "on";
+      const openTime = String(formData.get(`hour_open_${day}`) || "").trim();
+      const closeTime = String(formData.get(`hour_close_${day}`) || "").trim();
+      if (enabled && TIME_PATTERN.test(openTime) && TIME_PATTERN.test(closeTime)) {
+        byWeekday.set(day, { weekday: day, openTime, closeTime });
+      }
+    }
+  }
+
+  return Array.from(byWeekday.values()).sort((a, b) => a.weekday - b.weekday);
 }
 
 async function ensureUniqueSlug(name: string, excludeId?: string) {
@@ -105,7 +162,7 @@ export async function createRoom(formData: FormData) {
   // Operating hours
   await saveOperatingHours(room.id, formData);
 
-  revalidateRooms();
+  revalidateRooms(room.id);
   redirect(toastUrl("/admin/rooms", "Ruangan berhasil dibuat."));
 }
 
@@ -174,31 +231,23 @@ export async function updateRoom(id: string, formData: FormData) {
   await db.roomOperatingHour.deleteMany({ where: { roomId: id } });
   await saveOperatingHours(id, formData);
 
-  revalidateRooms();
+  revalidateRooms(id);
   redirect(toastUrl("/admin/rooms", "Ruangan berhasil disimpan."));
 }
 
 export async function deleteRoom(id: string) {
   await db.room.delete({ where: { id } });
-  revalidateRooms();
+  revalidateRooms(id);
   redirect(toastUrl("/admin/rooms", "Ruangan berhasil dihapus."));
 }
 
 export async function toggleRoomAvailability(id: string, isAvailable: boolean) {
   await db.room.update({ where: { id }, data: { isAvailable: !isAvailable } });
-  revalidateRooms();
+  revalidateRooms(id);
 }
 
 async function saveOperatingHours(roomId: string, formData: FormData) {
-  const hours: { roomId: string; weekday: number; openTime: string; closeTime: string }[] = [];
-  for (let day = 0; day <= 6; day++) {
-    const enabled = formData.get(`hour_enabled_${day}`) === "on";
-    const open = String(formData.get(`hour_open_${day}`) || "").trim();
-    const close = String(formData.get(`hour_close_${day}`) || "").trim();
-    if (enabled && open && close) {
-      hours.push({ roomId, weekday: day, openTime: open, closeTime: close });
-    }
-  }
+  const hours = parseOperatingHours(formData).map((hour) => ({ roomId, ...hour }));
   if (hours.length) {
     await db.roomOperatingHour.createMany({ data: hours });
   }

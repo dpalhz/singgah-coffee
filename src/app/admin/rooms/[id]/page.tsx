@@ -1,13 +1,18 @@
+import type { ReservationStatus } from "@prisma/client";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, DoorOpen, ImageIcon, Users } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { StatusBadge } from "@/components/admin/StatusBadge";
+import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { db } from "@/lib/db";
-import { formatPrice } from "@/lib/format";
+import { formatDate, formatPrice } from "@/lib/format";
+import { statusLabel } from "@/lib/i18n";
+import { bookingModeLabel } from "@/lib/reservations";
 import { deleteRoom, toggleRoomAvailability } from "../actions";
 
 const WEEKDAY_LABELS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const ACTIVE_RESERVATION_STATUSES: ReservationStatus[] = ["NEW", "CONTACTED", "CONFIRMED"];
 
 export default async function RoomDetailPage({
   params,
@@ -44,6 +49,23 @@ export default async function RoomDetailPage({
       bookingMode: true,
     },
   });
+  const activeReservations = await db.reservationRequest.findMany({
+    where: {
+      roomId: id,
+      status: { in: ACTIVE_RESERVATION_STATUSES },
+    },
+    orderBy: [{ reservationDate: "asc" }, { reservationTime: "asc" }, { createdAt: "asc" }],
+    select: {
+      id: true,
+      customerName: true,
+      customerPhone: true,
+      reservationDate: true,
+      reservationTime: true,
+      peopleCount: true,
+      bookingMode: true,
+      status: true,
+    },
+  });
 
   const confirmedSharedSeats = todayReservations
     .filter((r) => r.bookingMode === "SHARED")
@@ -76,6 +98,11 @@ export default async function RoomDetailPage({
             </StatusBadge>
             {room.allowShared ? <StatusBadge variant="info">Sharing</StatusBadge> : null}
             {room.allowPrivate ? <StatusBadge variant="accent">Private</StatusBadge> : null}
+            {activeReservations.length ? (
+              <StatusBadge dot variant="warning">
+                {activeReservations.length} reservasi aktif
+              </StatusBadge>
+            ) : null}
           </div>
         </div>
 
@@ -107,6 +134,65 @@ export default async function RoomDetailPage({
                 <div className="mt-4">
                   <p className="text-xs font-bold text-[var(--muted)]">Fasilitas</p>
                   <p className="mt-1 text-sm">{room.facilities}</p>
+                </div>
+              ) : null}
+            </div>
+
+            {/* Active reservations */}
+            <div className="card p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+                    Reservasi Belum Selesai
+                  </h2>
+                  <p className="subtle mt-2 text-sm">
+                    {activeReservations.length
+                      ? `${activeReservations.length} reservasi masih perlu dipantau untuk ruangan ini.`
+                      : "Tidak ada reservasi aktif untuk ruangan ini."}
+                  </p>
+                </div>
+                {activeReservations.length ? (
+                  <StatusBadge dot variant="warning">
+                    Aktif
+                  </StatusBadge>
+                ) : (
+                  <StatusBadge variant="success">Clear</StatusBadge>
+                )}
+              </div>
+
+              {activeReservations.length ? (
+                <div className="mt-4 grid gap-2">
+                  {activeReservations.map((reservation) => (
+                    <Link
+                      className="grid gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent)_8%,var(--surface))] sm:grid-cols-[1fr_auto]"
+                      href={`/admin/reservations/${reservation.id}`}
+                      key={reservation.id}
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-black">{reservation.customerName}</p>
+                          <StatusBadge dot variant={getStatusVariant(reservation.status)}>
+                            {statusLabel(reservation.status)}
+                          </StatusBadge>
+                        </div>
+                        <p className="subtle mt-1 text-sm">{reservation.customerPhone}</p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          <StatusBadge variant={getStatusVariant(reservation.bookingMode)}>
+                            {bookingModeLabel(reservation.bookingMode)}
+                          </StatusBadge>
+                          <StatusBadge variant="neutral">
+                            {reservation.peopleCount} orang
+                          </StatusBadge>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm font-bold sm:justify-end">
+                        <Calendar className="h-4 w-4 text-[var(--muted)]" />
+                        <span>{formatDate(reservation.reservationDate)}</span>
+                        <span className="text-[var(--muted)]">·</span>
+                        <span>{reservation.reservationTime}</span>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               ) : null}
             </div>
@@ -228,7 +314,7 @@ export default async function RoomDetailPage({
                   ))}
                 </div>
               ) : (
-                <p className="subtle mt-3 text-sm">Belum diatur. Default mengikuti jam buka cafe.</p>
+                <p className="subtle mt-3 text-sm">Belum diatur untuk ruangan ini.</p>
               )}
             </div>
 

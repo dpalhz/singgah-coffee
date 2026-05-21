@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle } from "lucide-react";
+import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/Button";
 import { db } from "@/lib/db";
@@ -72,7 +73,21 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               />
               <Info label="Jenis" value={reservationTypeLabel(reservation.reservationType)} />
               <Info label="Mode" value={bookingModeLabel(reservation.bookingMode)} />
-              <Info label="Area awal" value={reservation.room?.name || "Fleksibel / custom"} />
+              <Info
+                label="Area awal"
+                value={
+                  reservation.room ? (
+                    <Link
+                      className="inline-flex w-fit text-[var(--accent)] transition hover:underline"
+                      href={`/admin/rooms/${reservation.room.id}`}
+                    >
+                      {reservation.room.name}
+                    </Link>
+                  ) : (
+                    "Fleksibel / custom"
+                  )
+                }
+              />
               <Info label="Jumlah orang" value={`${reservation.peopleCount} orang`} />
               <Info label="Dibuat" value={formatDate(reservation.createdAt)} />
             </div>
@@ -196,7 +211,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
+function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-xl bg-[var(--surface)] p-4">
       <p className="subtle text-xs font-bold tracking-[0.12em] uppercase">{label}</p>

@@ -3,16 +3,18 @@ import {
   ArrowLeft,
   Calendar,
   Clock,
+  DoorOpen,
   MessageCircle,
   Phone,
   MapPin,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { db } from "@/lib/db";
-import { formatDate, waLink } from "@/lib/format";
+import { formatDate, formatPrice, waLink } from "@/lib/format";
 import { formatText, reservationTypeLabel, statusLabel, t } from "@/lib/i18n";
 import { bookingModeLabel, checkReservationCapacity } from "@/lib/reservations";
 import { deleteReservation, updateStatus } from "../actions";
@@ -97,9 +99,16 @@ export default async function ReservationDetailPage({
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--muted)]" />
                 <div>
                   <p className="text-sm font-bold">Ruangan</p>
-                  <p className="mt-0.5 text-sm">
-                    {reservation.room?.name || "Fleksibel / custom"}
-                  </p>
+                  {reservation.room ? (
+                    <Link
+                      className="mt-0.5 inline-flex w-fit text-sm font-bold text-[var(--accent)] transition hover:underline"
+                      href={`/admin/rooms/${reservation.room.id}`}
+                    >
+                      {reservation.room.name}
+                    </Link>
+                  ) : (
+                    <p className="mt-0.5 text-sm">Fleksibel / custom</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -173,6 +182,58 @@ export default async function ReservationDetailPage({
             </div>
           </div>
         </div>
+
+        {reservation.room ? (
+          <Link
+            className="card grid gap-4 p-6 transition hover:border-[var(--accent)] lg:grid-cols-[12rem_1fr_auto] lg:items-center"
+            href={`/admin/rooms/${reservation.room.id}`}
+          >
+            <div className="overflow-hidden rounded-xl bg-[var(--surface)]">
+              {reservation.room.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  alt={reservation.room.name}
+                  className="aspect-[4/3] w-full object-cover"
+                  src={reservation.room.imageUrl}
+                />
+              ) : (
+                <div className="grid aspect-[4/3] place-items-center text-[var(--muted)]">
+                  <DoorOpen className="h-8 w-8" />
+                </div>
+              )}
+            </div>
+
+            <div>
+              <p className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
+                Ruangan yang Dipilih
+              </p>
+              <h2 className="mt-2 text-xl font-black">{reservation.room.name}</h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {reservation.room.capacity ? (
+                  <StatusBadge variant="neutral">{reservation.room.capacity} orang</StatusBadge>
+                ) : null}
+                {reservation.room.allowShared ? <StatusBadge variant="info">Sharing</StatusBadge> : null}
+                {reservation.room.allowPrivate ? (
+                  <StatusBadge variant="accent">Private</StatusBadge>
+                ) : null}
+              </div>
+              {reservation.room.facilities ? (
+                <p className="subtle mt-3 line-clamp-2 text-sm leading-6">
+                  {reservation.room.facilities}
+                </p>
+              ) : null}
+              {reservation.room.minimumOrder ? (
+                <p className="mt-2 text-sm font-bold">
+                  Min. order {formatPrice(reservation.room.minimumOrder.toString())}
+                </p>
+              ) : null}
+            </div>
+
+            <span className="inline-flex w-fit items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-sm font-bold text-[var(--accent)]">
+              Lihat Detail Ruangan
+            </span>
+          </Link>
+        ) : null}
 
         {/* Action Bar */}
         <div className="card flex flex-wrap items-center gap-3 p-5">
