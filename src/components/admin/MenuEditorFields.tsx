@@ -1,5 +1,8 @@
+"use client";
+
 import type { MenuCategory, MenuItem } from "@prisma/client";
-import { ChevronDown, ImagePlus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, ImagePlus, Link2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/i18n";
 
@@ -10,6 +13,56 @@ export function MenuEditorFields({
   categories: MenuCategory[];
   menu?: MenuItem;
 }) {
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const objectPreviewUrlRef = useRef<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState(menu?.imageUrl ?? "");
+  const [fileName, setFileName] = useState("");
+  const [fallbackUrl, setFallbackUrl] = useState(menu?.imageUrl ?? "");
+  const imageInputId = menu ? `image-${menu.id}` : "image";
+
+  const revokeObjectPreview = () => {
+    if (objectPreviewUrlRef.current) {
+      URL.revokeObjectURL(objectPreviewUrlRef.current);
+      objectPreviewUrlRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (objectPreviewUrlRef.current) {
+        URL.revokeObjectURL(objectPreviewUrlRef.current);
+      }
+    };
+  }, []);
+
+  const resetImageInput = () => {
+    if (imageInputRef.current) imageInputRef.current.value = "";
+  };
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    revokeObjectPreview();
+    const objectUrl = URL.createObjectURL(file);
+    objectPreviewUrlRef.current = objectUrl;
+    setPreviewUrl(objectUrl);
+    setFileName(file.name);
+  };
+
+  const clearUploadedImage = () => {
+    revokeObjectPreview();
+    resetImageInput();
+    setFileName("");
+    setPreviewUrl(fallbackUrl);
+  };
+
+  const handleFallbackUrlChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const nextUrl = event.target.value;
+    setFallbackUrl(nextUrl);
+    if (!fileName) setPreviewUrl(nextUrl);
+  };
+
   return (
     <div className="grid gap-6">
       <section className="card grid gap-5 p-6 md:p-7">
@@ -137,15 +190,9 @@ export function MenuEditorFields({
         </div>
 
         {menu?.imageUrl ? (
-          <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-white/70 p-4 md:grid-cols-[96px_1fr] md:items-center">
-            <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img alt={menu.name} className="h-24 w-24 object-cover" src={menu.imageUrl} />
-            </div>
-            <div>
-              <p className="text-sm font-black">{t("admin.menu.form.currentImage")}</p>
-              <p className="subtle mt-1 text-sm break-all">{menu.imageUrl}</p>
-            </div>
+          <div className="rounded-2xl border border-[var(--line)] bg-white/70 p-4">
+            <p className="text-sm font-black">{t("admin.menu.form.currentImage")}</p>
+            <p className="subtle mt-1 text-sm break-all">{menu.imageUrl}</p>
           </div>
         ) : null}
       </section>
@@ -159,40 +206,99 @@ export function MenuEditorFields({
           <p className="subtle mt-1 text-sm">{t("admin.menu.form.imageSubtitle")}</p>
         </div>
 
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="image">
-            {t("admin.menu.form.uploadImage")}
-          </label>
-          <label
-            className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-sm font-bold transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            htmlFor="image"
-          >
-            <ImagePlus size={16} />
-            {t("admin.menu.form.uploadImage")}
-          </label>
-          <p className="subtle text-xs">{t("admin.menu.form.imageFormat")}</p>
-          <input accept="image/*" className="sr-only" id="image" name="image" type="file" />
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="relative min-h-72 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
+            {previewUrl ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  alt={menu?.name ?? t("admin.menu.form.previewAlt")}
+                  className="h-full min-h-72 w-full object-cover"
+                  src={previewUrl}
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 text-white">
+                  <p className="text-sm font-black">
+                    {fileName || t("admin.menu.form.previewCurrent")}
+                  </p>
+                  <p className="mt-1 text-xs text-white/80">
+                    {fileName
+                      ? t("admin.menu.form.previewNewHint")
+                      : t("admin.menu.form.previewCurrentHint")}
+                  </p>
+                </div>
+              </>
+            ) : (
+              <div className="grid min-h-72 place-items-center p-6 text-center">
+                <div>
+                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+                    <ImagePlus className="h-6 w-6" />
+                  </span>
+                  <p className="mt-4 text-sm font-black">{t("admin.menu.form.noImage")}</p>
+                  <p className="subtle mt-1 text-xs">{t("admin.menu.form.noImageHint")}</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="grid content-between gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
+            <div>
+              <p className="text-sm font-black">{t("admin.menu.form.uploadImage")}</p>
+              <p className="subtle mt-1 text-xs leading-5">{t("admin.menu.form.imageFormat")}</p>
+            </div>
+
+            <div className="grid gap-2">
+              <label
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-sm font-bold transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                htmlFor={imageInputId}
+              >
+                <ImagePlus className="h-4 w-4" />
+                {previewUrl ? t("admin.menu.form.changeImage") : t("admin.menu.form.chooseImage")}
+              </label>
+              <input
+                accept="image/*"
+                className="sr-only"
+                id={imageInputId}
+                name="image"
+                onChange={handleImageChange}
+                ref={imageInputRef}
+                type="file"
+              />
+              {fileName ? (
+                <button
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50"
+                  onClick={clearUploadedImage}
+                  type="button"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  {t("admin.menu.form.cancelNewImage")}
+                </button>
+              ) : null}
+            </div>
+          </div>
         </div>
 
         <div className="grid gap-2">
           <label className="text-sm font-bold" htmlFor="imageUrl">
-            {t("admin.menu.imageUrl")}
+            <span className="inline-flex items-center gap-2">
+              <Link2 className="h-4 w-4 text-[var(--muted)]" />
+              {t("admin.menu.imageUrl")}
+            </span>
           </label>
           <input
             className="input"
-            defaultValue={menu?.imageUrl ?? ""}
             id="imageUrl"
             name="imageUrl"
+            onChange={handleFallbackUrlChange}
             placeholder="https://"
+            value={fallbackUrl}
           />
+          <p className="subtle text-xs">{t("admin.menu.form.imageUrlHint")}</p>
         </div>
       </section>
 
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4 md:p-5">
         <p className="subtle text-sm">
-          {menu
-            ? t("admin.menu.form.updateHint")
-            : t("admin.menu.form.createHint")}
+          {menu ? t("admin.menu.form.updateHint") : t("admin.menu.form.createHint")}
         </p>
         <div className="flex flex-wrap justify-end gap-3">
           <Button href="/admin/menu" variant="secondary">

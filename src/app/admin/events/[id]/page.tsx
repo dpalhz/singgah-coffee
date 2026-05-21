@@ -9,6 +9,7 @@ import { EventHeroCarousel } from "@/components/site/EventHeroCarousel";
 import { EventRichContent } from "@/components/site/EventRichContent";
 import { getAdminReturnTo } from "@/lib/admin-navigation";
 import { db } from "@/lib/db";
+import { getEventCarouselImages } from "@/lib/events";
 import { formatDate, formatEventTimeRange, waLink } from "@/lib/format";
 import { formatText, statusLabel, t } from "@/lib/i18n";
 import { deleteEvent, publishEvent, unpublishEvent } from "../actions";
@@ -35,6 +36,7 @@ export default async function EventDetailPage({
   if (!event) notFound();
 
   const timeLabel = formatEventTimeRange(event.startTime, event.endTime);
+  const carouselImages = getEventCarouselImages(event);
 
   return (
     <AdminShell title={t("admin.events.title")}>
@@ -92,24 +94,8 @@ export default async function EventDetailPage({
         {/* Preview — mirrors public event detail layout */}
         <div className="grid gap-10">
           {/* Hero */}
-          {event.images.length ? (
-            <EventHeroCarousel
-              fallbackAlt={event.title}
-              images={event.images.map((image) => ({
-                id: image.id,
-                imageUrl: image.imageUrl,
-                altText: image.altText,
-              }))}
-            />
-          ) : event.posterUrl ? (
-            <div className="card relative h-[320px] overflow-hidden p-2 sm:h-[420px]">
-              <Image
-                alt={event.title}
-                className="rounded-lg object-cover"
-                fill
-                src={event.posterUrl}
-              />
-            </div>
+          {carouselImages.length ? (
+            <EventHeroCarousel fallbackAlt={event.title} images={carouselImages} />
           ) : (
             <div className="card flex h-[320px] items-center justify-center p-8 text-center sm:h-[420px]">
               <p className="subtle text-lg">{t("events.detail.heroFallback")}</p>

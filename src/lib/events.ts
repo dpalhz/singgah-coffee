@@ -42,8 +42,8 @@ export function getEventHeroImage(
 ) {
   if (!event) return null;
   return (
-    event.images?.slice().sort((a, b) => a.displayOrder - b.displayOrder)[0]?.imageUrl ??
     event.posterUrl ??
+    event.images?.slice().sort((a, b) => a.displayOrder - b.displayOrder)[0]?.imageUrl ??
     null
   );
 }
@@ -52,12 +52,49 @@ export function getEventHeroAlt(
   event: {
     title?: string | null;
     images?: EventImage[];
+    posterUrl?: string | null;
   } | null,
 ) {
   if (!event) return "";
+  if (event.posterUrl) return event.title ?? "Event image";
+
   return (
     event.images?.slice().sort((a, b) => a.displayOrder - b.displayOrder)[0]?.altText ??
     event.title ??
     "Event image"
   );
+}
+
+export function getEventCarouselImages(
+  event: {
+    id?: string | null;
+    title?: string | null;
+    images?: EventImage[];
+    posterUrl?: string | null;
+  } | null,
+) {
+  if (!event) return [];
+
+  const galleryImages =
+    event.images
+      ?.slice()
+      .sort((a, b) => a.displayOrder - b.displayOrder)
+      .filter((image) => image.imageUrl !== event.posterUrl) ?? [];
+
+  return [
+    ...(event.posterUrl
+      ? [
+          {
+            id: `${event.id ?? "event"}-poster`,
+            imageUrl: event.posterUrl,
+            altText: event.title ?? "Event poster",
+          },
+        ]
+      : []),
+    ...galleryImages.map((image) => ({
+      id: image.id,
+      imageUrl: image.imageUrl,
+      altText: image.altText,
+    })),
+  ];
 }

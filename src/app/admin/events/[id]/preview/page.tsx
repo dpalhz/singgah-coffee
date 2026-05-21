@@ -4,6 +4,7 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { EventHeroCarousel } from "@/components/site/EventHeroCarousel";
 import { Button } from "@/components/ui/Button";
 import { db } from "@/lib/db";
+import { getEventCarouselImages } from "@/lib/events";
 import { formatDate, formatEventTimeRange, waLink } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
@@ -17,6 +18,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!event) notFound();
 
   const timeLabel = formatEventTimeRange(event.startTime, event.endTime);
+  const carouselImages = getEventCarouselImages(event);
 
   return (
     <AdminShell title={`${t("admin.events.preview")} · ${event.title}`}>
@@ -25,15 +27,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           {t("admin.events.edit")}
         </Button>
 
-        {event.images.length ? (
-          <EventHeroCarousel
-            fallbackAlt={event.title}
-            images={event.images.map((image) => ({
-              id: image.id,
-              imageUrl: image.imageUrl,
-              altText: image.altText,
-            }))}
-          />
+        {carouselImages.length ? (
+          <EventHeroCarousel fallbackAlt={event.title} images={carouselImages} />
         ) : (
           <div className="card flex h-[320px] items-center justify-center p-8 text-center">
             <p className="subtle">{t("events.detail.heroFallback")}</p>

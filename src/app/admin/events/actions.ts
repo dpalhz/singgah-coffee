@@ -54,6 +54,12 @@ async function uploadImages(files: File[], slug: string) {
   );
 }
 
+type EventImageDraft = {
+  imageUrl: string;
+  altText: string;
+  displayOrder: number;
+};
+
 async function ensureUniqueSlug(input: string, excludeId?: string) {
   const base = slugify(input) || `event-${Date.now()}`;
   let candidate = base;
@@ -89,6 +95,30 @@ function getExistingImages(formData: FormData) {
       displayOrder: orders[index] ?? index,
     }))
     .filter((image) => image.imageUrl && !removeIds.has(image.id));
+}
+
+function normalizeEventImages(images: EventImageDraft[], posterUrl: string | null) {
+  return images
+    .filter((image) => image.imageUrl && image.imageUrl !== posterUrl)
+    .slice()
+    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .map((image, index) => ({
+      imageUrl: image.imageUrl,
+      altText: image.altText,
+      displayOrder: index,
+    }));
+}
+
+function getExistingPosterUrl(formData: FormData) {
+  return String(formData.get("existingPosterUrl") || "").trim() || null;
+}
+
+async function uploadPosterImage(formData: FormData, slug: string) {
+  const file = formData.get("posterImage");
+  if (!(file instanceof File) || !file.size || !file.type.startsWith("image/")) return null;
+
+  const [uploadedImage] = await uploadImages([file], `${slug}-poster`);
+  return uploadedImage?.imageUrl ?? null;
 }
 
 function buildEventPayload(formData: FormData, publicationStatus: PublicationStatus) {
@@ -135,15 +165,21 @@ export async function createEvent(formData: FormData) {
   const publicationStatus = normalizePublicationStatus(formData.get("publicationStatus"));
   const payload = buildEventPayload(formData, publicationStatus);
   const slug = await ensureUniqueSlug(String(formData.get("slug") || payload.title));
+  const posterUrl = await uploadPosterImage(formData, slug);
   const uploadedImages = await uploadImages(formData.getAll("newImages") as File[], slug);
-  const allImages = uploadedImages.map((image, index) => ({ ...image, displayOrder: index }));
-  const heroImage = allImages[0]?.imageUrl || null;
+  const allImages = normalizeEventImages(
+    uploadedImages.map((image, index) => ({
+      ...image,
+      displayOrder: index,
+    })),
+    posterUrl,
+  );
 
   const event = await db.event.create({
     data: {
       ...payload,
       slug,
-      posterUrl: heroImage,
+      posterUrl,
       publishedAt: publicationStatus === "PUBLISHED" ? new Date() : null,
       images: allImages.length
         ? {
@@ -172,21 +208,21 @@ export async function updateEvent(id: string, formData: FormData) {
   const payload = buildEventPayload(formData, publicationStatus);
   const slug = await ensureUniqueSlug(String(formData.get("slug") || payload.title), id);
   const existingImages = getExistingImages(formData);
+  const existingPosterUrl = getExistingPosterUrl(formData);
+  const posterUrl = (await uploadPosterImage(formData, slug)) ?? existingPosterUrl;
   const uploadedImages = await uploadImages(formData.getAll("newImages") as File[], slug);
-  const allImages: { imageUrl: string; altText: string; displayOrder: number }[] = [
-    ...existingImages,
-    ...uploadedImages,
-  ].map((image, index) => {
-    const displayOrder = "displayOrder" in image ? Number(image.displayOrder) || 0 : index;
+  const allImages: EventImageDraft[] = [...existingImages, ...uploadedImages].map(
+    (image, index) => {
+      const displayOrder = "displayOrder" in image ? Number(image.displayOrder) || 0 : index;
 
-    return {
-      imageUrl: image.imageUrl,
-      altText: image.altText || payload.title,
-      displayOrder,
-    };
-  });
-  const orderedImages = allImages.sort((a, b) => a.displayOrder - b.displayOrder);
-  const heroImage = orderedImages[0]?.imageUrl || null;
+      return {
+        imageUrl: image.imageUrl,
+        altText: image.altText || payload.title,
+        displayOrder,
+      };
+    },
+  );
+  const orderedImages = normalizeEventImages(allImages, posterUrl);
 
   await db.$transaction([
     db.eventImage.deleteMany({ where: { eventId: id } }),
@@ -195,9 +231,8 @@ export async function updateEvent(id: string, formData: FormData) {
       data: {
         ...payload,
         slug,
-        posterUrl: heroImage,
-        publishedAt:
-          publicationStatus === "PUBLISHED" ? current.publishedAt ?? new Date() : null,
+        posterUrl,
+        publishedAt: publicationStatus === "PUBLISHED" ? (current.publishedAt ?? new Date()) : null,
       },
     }),
     ...(orderedImages.length
