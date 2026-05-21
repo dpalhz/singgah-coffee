@@ -43,7 +43,7 @@ export function AdminShell({ title, children }: { title: string; children: React
         onCloseMobile={() => setMobileOpen(false)}
         onToggle={() => setCollapsed((value) => !value)}
       />
-      <main className="p-4 pt-5 md:p-8 lg:p-7">
+      <main className="max-w-full min-w-0 overflow-x-hidden p-4 pt-5 md:p-8 lg:p-7">
         <Reveal className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <Button
@@ -56,11 +56,18 @@ export function AdminShell({ title, children }: { title: string; children: React
             />
             <h1 className="min-w-0 text-2xl leading-tight font-black md:text-3xl">{title}</h1>
           </div>
-          <Button href="/" size="sm" variant="secondary" prefix={<ExternalLink className="h-4 w-4" />}>
+          <Button
+            href="/"
+            size="sm"
+            variant="secondary"
+            prefix={<ExternalLink className="h-4 w-4" />}
+          >
             {t("nav.viewWebsite")}
           </Button>
         </Reveal>
-        <Reveal delay={0.08}>{children}</Reveal>
+        <Reveal className="max-w-full min-w-0" delay={0.08}>
+          {children}
+        </Reveal>
       </main>
     </div>
   );

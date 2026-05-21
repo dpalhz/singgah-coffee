@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
@@ -6,6 +7,7 @@ import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { EventHeroCarousel } from "@/components/site/EventHeroCarousel";
 import { EventRichContent } from "@/components/site/EventRichContent";
+import { getAdminReturnTo } from "@/lib/admin-navigation";
 import { db } from "@/lib/db";
 import { formatDate, formatEventTimeRange, waLink } from "@/lib/format";
 import { formatText, statusLabel, t } from "@/lib/i18n";
@@ -13,10 +15,18 @@ import { deleteEvent, publishEvent, unpublishEvent } from "../actions";
 
 export default async function EventDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
+  const requestHeaders = await headers();
+  const backHref = getAdminReturnTo(
+    await searchParams,
+    "/admin/events",
+    requestHeaders.get("referer"),
+  );
   const event = await db.event.findUnique({
     where: { id },
     include: { images: { orderBy: { displayOrder: "asc" } } },
@@ -33,7 +43,7 @@ export default async function EventDetailPage({
         <div className="card flex flex-wrap items-center justify-between gap-4 p-4">
           <div className="flex items-center gap-3">
             <Button
-              href="/admin/events"
+              href={backHref}
               prefix={<ArrowLeft className="h-4 w-4" />}
               size="sm"
               variant="ghost"
@@ -113,9 +123,7 @@ export default async function EventDetailPage({
                 <p className="text-accent text-sm font-black tracking-[0.22em] uppercase">
                   {t("events.eyebrow")}
                 </p>
-                <h1 className="mt-3 text-4xl leading-none font-black md:text-5xl">
-                  {event.title}
-                </h1>
+                <h1 className="mt-3 text-4xl leading-none font-black md:text-5xl">{event.title}</h1>
                 {event.excerpt ? (
                   <p className="subtle mt-5 max-w-3xl text-lg">{event.excerpt}</p>
                 ) : null}
@@ -155,7 +163,7 @@ export default async function EventDetailPage({
 
               {/* Admin-only metadata */}
               <div className="card grid gap-3 p-6">
-                <p className="text-xs font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+                <p className="text-xs font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                   Info Admin
                 </p>
                 <div className="grid gap-2 text-sm">
@@ -183,7 +191,7 @@ export default async function EventDetailPage({
           {/* Gallery thumbnails */}
           {event.images.length > 1 ? (
             <section className="grid gap-4">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 Galeri ({event.images.length} gambar)
               </h2>
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
