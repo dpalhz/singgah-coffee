@@ -1,5 +1,6 @@
 import type { Prisma, ReservationBookingMode, ReservationStatus } from "@prisma/client";
 import { CalendarCheck2, ChevronLeft, ChevronRight, MessageCircle, UsersRound } from "lucide-react";
+import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ClickableRow } from "@/components/admin/ClickableRow";
 import { ReservationFilters } from "@/components/admin/ReservationFilters";
@@ -250,9 +251,18 @@ export default async function Page({
                             {formatText("admin.reservations.table.people", { count: String(reservation.peopleCount) })}
                           </StatusBadge>
                         </div>
-                        <p className="subtle mt-2">
-                          {reservation.room?.name || t("admin.reservations.table.flexibleRoom")}
-                        </p>
+                        {reservation.room ? (
+                          <Link
+                            className="mt-2 inline-flex w-fit text-sm font-bold text-[var(--accent)] transition hover:underline"
+                            href={`/admin/rooms/${reservation.room.id}`}
+                          >
+                            {reservation.room.name}
+                          </Link>
+                        ) : (
+                          <p className="subtle mt-2">
+                            {t("admin.reservations.table.flexibleRoom")}
+                          </p>
+                        )}
                       </Td>
                       <Td>
                         {reservation.bookingMode === "CUSTOM" ? (
