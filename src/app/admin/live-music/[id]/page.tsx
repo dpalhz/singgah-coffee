@@ -1,8 +1,10 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, ImageIcon, Music4 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
+import { getAdminReturnTo } from "@/lib/admin-navigation";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { statusLabel, t } from "@/lib/i18n";
@@ -20,10 +22,18 @@ const WEEKDAY_LABELS: Record<number, string> = {
 
 export default async function LiveMusicDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
+  const requestHeaders = await headers();
+  const backHref = getAdminReturnTo(
+    await searchParams,
+    "/admin/live-music",
+    requestHeaders.get("referer"),
+  );
   const schedule = await db.liveMusicSchedule.findUnique({ where: { id } });
 
   if (!schedule) notFound();
@@ -35,7 +45,7 @@ export default async function LiveMusicDetailPage({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Button
-              href="/admin/live-music"
+              href={backHref}
               prefix={<ArrowLeft className="h-4 w-4" />}
               size="sm"
               variant="ghost"
@@ -79,7 +89,7 @@ export default async function LiveMusicDetailPage({
           {/* Info */}
           <div className="grid gap-4">
             <div className="card p-6">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 Jadwal
               </h2>
               <div className="mt-4 grid gap-3">
@@ -112,7 +122,7 @@ export default async function LiveMusicDetailPage({
             </div>
 
             <div className="card p-6">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 Tipe Jadwal
               </h2>
               <div className="mt-3">
@@ -125,7 +135,7 @@ export default async function LiveMusicDetailPage({
             </div>
 
             <div className="card p-6">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 Info
               </h2>
               <div className="mt-3 grid gap-2 text-sm">

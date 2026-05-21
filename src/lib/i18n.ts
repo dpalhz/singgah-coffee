@@ -1,4 +1,5 @@
 import { eventTranslations } from "@/lib/i18n/event";
+import { dashboardTranslations } from "@/lib/i18n/dashboard";
 import { liveMusicTranslations } from "@/lib/i18n/live-music";
 import { menuTranslations } from "@/lib/i18n/menu";
 import { reservationTranslations } from "@/lib/i18n/reservation";
@@ -65,7 +66,8 @@ const commonTranslations = {
   "promos.title": "Penawaran yang sedang berjalan.",
   "reservation.eyebrow": "Reservasi",
   "reservation.title": "Reservasi dulu, admin konfirmasi setelahnya.",
-  "reservation.description": "Pilih area, isi detail kunjungan, lalu admin Singgah akan menghubungi untuk memastikan ketersediaan.",
+  "reservation.description":
+    "Pilih area, isi detail kunjungan, lalu admin Singgah akan menghubungi untuk memastikan ketersediaan.",
   "reservation.name": "Nama kamu",
   "reservation.phone": "Nomor WhatsApp",
   "reservation.time": "19:00",
@@ -159,6 +161,7 @@ const commonTranslations = {
 
 const id = {
   ...commonTranslations,
+  ...dashboardTranslations,
   ...eventTranslations,
   ...liveMusicTranslations,
   ...menuTranslations,

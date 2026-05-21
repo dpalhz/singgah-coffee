@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -13,6 +14,7 @@ import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
+import { getAdminReturnTo } from "@/lib/admin-navigation";
 import { db } from "@/lib/db";
 import { formatDate, formatPrice, waLink } from "@/lib/format";
 import { formatText, reservationTypeLabel, statusLabel, t } from "@/lib/i18n";
@@ -21,10 +23,18 @@ import { deleteReservation, updateStatus } from "../actions";
 
 export default async function ReservationDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
+  const requestHeaders = await headers();
+  const backHref = getAdminReturnTo(
+    await searchParams,
+    "/admin/reservations",
+    requestHeaders.get("referer"),
+  );
   const reservation = await db.reservationRequest.findUnique({
     where: { id },
     include: { room: true },
@@ -48,7 +58,7 @@ export default async function ReservationDetailPage({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Button
-              href="/admin/reservations"
+              href={backHref}
               prefix={<ArrowLeft className="h-4 w-4" />}
               size="sm"
               variant="ghost"
@@ -69,7 +79,7 @@ export default async function ReservationDetailPage({
         <div className="grid gap-4 lg:grid-cols-2">
           {/* Info Card */}
           <div className="card grid gap-5 p-6">
-            <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+            <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
               Detail Reservasi
             </h2>
 
@@ -128,7 +138,7 @@ export default async function ReservationDetailPage({
           {/* Capacity & Notes Card */}
           <div className="grid gap-4">
             <div className="card p-6">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 Kapasitas
               </h2>
               <div className="mt-3">
@@ -149,7 +159,7 @@ export default async function ReservationDetailPage({
 
             {reservation.notes ? (
               <div className="card p-6">
-                <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+                <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                   Catatan Pelanggan
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed">{reservation.notes}</p>
@@ -158,7 +168,7 @@ export default async function ReservationDetailPage({
 
             {reservation.adminNotes ? (
               <div className="card p-6">
-                <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+                <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                   Catatan Admin
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed">{reservation.adminNotes}</p>
@@ -166,7 +176,7 @@ export default async function ReservationDetailPage({
             ) : null}
 
             <div className="card p-6">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 Info Tambahan
               </h2>
               <div className="mt-3 grid gap-2 text-sm">
@@ -212,7 +222,9 @@ export default async function ReservationDetailPage({
                 {reservation.room.capacity ? (
                   <StatusBadge variant="neutral">{reservation.room.capacity} orang</StatusBadge>
                 ) : null}
-                {reservation.room.allowShared ? <StatusBadge variant="info">Sharing</StatusBadge> : null}
+                {reservation.room.allowShared ? (
+                  <StatusBadge variant="info">Sharing</StatusBadge>
+                ) : null}
                 {reservation.room.allowPrivate ? (
                   <StatusBadge variant="accent">Private</StatusBadge>
                 ) : null}

@@ -1,10 +1,12 @@
 import type { ReservationStatus } from "@prisma/client";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, DoorOpen, ImageIcon, Users } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
+import { getAdminReturnTo } from "@/lib/admin-navigation";
 import { db } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
 import { statusLabel } from "@/lib/i18n";
@@ -16,10 +18,18 @@ const ACTIVE_RESERVATION_STATUSES: ReservationStatus[] = ["NEW", "CONTACTED", "C
 
 export default async function RoomDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
+  const requestHeaders = await headers();
+  const backHref = getAdminReturnTo(
+    await searchParams,
+    "/admin/rooms",
+    requestHeaders.get("referer"),
+  );
   const room = await db.room.findUnique({
     where: { id },
     include: {
@@ -80,7 +90,7 @@ export default async function RoomDetailPage({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Button
-              href="/admin/rooms"
+              href={backHref}
               prefix={<ArrowLeft className="h-4 w-4" />}
               size="sm"
               variant="ghost"
@@ -124,7 +134,7 @@ export default async function RoomDetailPage({
 
             {/* Description */}
             <div className="card p-6">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 Deskripsi
               </h2>
               <p className="mt-3 text-sm leading-relaxed">
@@ -142,7 +152,7 @@ export default async function RoomDetailPage({
             <div className="card p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+                  <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                     Reservasi Belum Selesai
                   </h2>
                   <p className="subtle mt-2 text-sm">
@@ -199,7 +209,7 @@ export default async function RoomDetailPage({
 
             {/* Today's occupancy */}
             <div className="card p-6">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 Okupansi Hari Ini
               </h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -214,7 +224,7 @@ export default async function RoomDetailPage({
                 <div className="rounded-xl bg-[var(--surface)] p-4">
                   <p className="text-xs font-bold text-[var(--muted)]">Sisa seat</p>
                   <p className="mt-1 text-2xl font-black">
-                    {hasPrivateToday ? "Penuh (private)" : remainingSeats ?? "∞"}
+                    {hasPrivateToday ? "Penuh (private)" : (remainingSeats ?? "∞")}
                   </p>
                 </div>
               </div>
@@ -248,7 +258,7 @@ export default async function RoomDetailPage({
             {/* Gallery */}
             {room.images.length ? (
               <div className="card p-6">
-                <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+                <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                   Galeri ({room.images.length} foto)
                 </h2>
                 <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -258,7 +268,11 @@ export default async function RoomDetailPage({
                       className="aspect-square overflow-hidden rounded-xl bg-[var(--surface)]"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img alt={img.altText || ""} className="h-full w-full object-cover" src={img.imageUrl} />
+                      <img
+                        alt={img.altText || ""}
+                        className="h-full w-full object-cover"
+                        src={img.imageUrl}
+                      />
                     </div>
                   ))}
                 </div>
@@ -269,13 +283,15 @@ export default async function RoomDetailPage({
           {/* Sidebar */}
           <div className="grid h-fit gap-4">
             <div className="card p-6">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 Info
               </h2>
               <div className="mt-3 grid gap-3 text-sm">
                 <div className="flex items-center gap-2">
                   <Users className="h-4 w-4 text-[var(--muted)]" />
-                  <span>Kapasitas: <b>{room.capacity || "Tidak terbatas"}</b></span>
+                  <span>
+                    Kapasitas: <b>{room.capacity || "Tidak terbatas"}</b>
+                  </span>
                 </div>
                 {room.minimumOrder ? (
                   <p>
@@ -298,7 +314,7 @@ export default async function RoomDetailPage({
 
             {/* Operating hours */}
             <div className="card p-6">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 <Clock className="mr-1.5 inline h-3.5 w-3.5" />
                 Jam Operasional
               </h2>
@@ -320,18 +336,22 @@ export default async function RoomDetailPage({
 
             {/* Mode booking */}
             <div className="card p-6">
-              <h2 className="text-sm font-black tracking-[0.12em] uppercase text-[var(--muted)]">
+              <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
                 Mode Booking
               </h2>
               <div className="mt-3 grid gap-2">
                 <div className="flex items-center gap-2">
-                  <span className={`h-2.5 w-2.5 rounded-full ${room.allowShared ? "bg-sky-500" : "bg-zinc-300"}`} />
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ${room.allowShared ? "bg-sky-500" : "bg-zinc-300"}`}
+                  />
                   <span className="text-sm">
                     Sharing {room.allowShared ? "(aktif)" : "(nonaktif)"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`h-2.5 w-2.5 rounded-full ${room.allowPrivate ? "bg-[var(--accent)]" : "bg-zinc-300"}`} />
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ${room.allowPrivate ? "bg-[var(--accent)]" : "bg-zinc-300"}`}
+                  />
                   <span className="text-sm">
                     Private {room.allowPrivate ? "(aktif)" : "(nonaktif)"}
                   </span>

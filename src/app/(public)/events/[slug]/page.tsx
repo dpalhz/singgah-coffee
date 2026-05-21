@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { getEventHeroImage } from "@/lib/events";
+import { getEventCarouselImages, getEventHeroImage } from "@/lib/events";
 import { formatDate, formatEventTimeRange, waLink } from "@/lib/format";
 import { formatText, t } from "@/lib/i18n";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
@@ -63,6 +63,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   });
 
   const timeLabel = formatEventTimeRange(event.startTime, event.endTime);
+  const carouselImages = getEventCarouselImages(event);
 
   return (
     <div className="container-page page-section grid gap-10">
@@ -70,24 +71,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         {t("events.detail.back")}
       </Link>
 
-      {event.images.length ? (
-        <EventHeroCarousel
-          fallbackAlt={event.title}
-          images={event.images.map((image) => ({
-            id: image.id,
-            imageUrl: image.imageUrl,
-            altText: image.altText,
-          }))}
-        />
-      ) : event.posterUrl ? (
-        <div className="card relative h-[320px] overflow-hidden p-2 sm:h-[420px]">
-          <Image
-            src={event.posterUrl}
-            alt={event.title}
-            fill
-            className="rounded-lg object-cover"
-          />
-        </div>
+      {carouselImages.length ? (
+        <EventHeroCarousel fallbackAlt={event.title} images={carouselImages} />
       ) : (
         <div className="card flex h-[320px] items-center justify-center p-8 text-center sm:h-[420px]">
           <p className="subtle text-lg">{t("events.detail.heroFallback")}</p>
@@ -101,7 +86,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               {t("events.eyebrow")}
             </p>
             <h1 className="mt-3 text-4xl leading-none font-black md:text-6xl">{event.title}</h1>
-            {event.excerpt ? <p className="subtle mt-5 max-w-3xl text-lg">{event.excerpt}</p> : null}
+            {event.excerpt ? (
+              <p className="subtle mt-5 max-w-3xl text-lg">{event.excerpt}</p>
+            ) : null}
           </div>
           <EventRichContent html={event.body || `<p>${event.description || ""}</p>`} />
         </div>
@@ -150,11 +137,18 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                   <Link className="card block h-full overflow-hidden" href={`/events/${item.slug}`}>
                     <div className="relative h-56 bg-[var(--surface)]">
                       {getEventHeroImage(item) ? (
-                        <Image src={getEventHeroImage(item)!} alt={item.title} fill className="object-cover" />
+                        <Image
+                          src={getEventHeroImage(item)!}
+                          alt={item.title}
+                          fill
+                          className="object-cover"
+                        />
                       ) : null}
                     </div>
                     <div className="grid gap-2 p-5">
-                      <p className="text-sm font-bold text-[var(--accent)]">{formatDate(item.eventDate)}</p>
+                      <p className="text-sm font-bold text-[var(--accent)]">
+                        {formatDate(item.eventDate)}
+                      </p>
                       <h3 className="text-xl font-black">{item.title}</h3>
                       <p className="subtle">{item.excerpt || item.description}</p>
                     </div>

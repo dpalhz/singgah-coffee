@@ -5,13 +5,50 @@ import { AdminShell } from "./AdminShell";
 export function AdminDashboardSkeleton() {
   return (
     <AdminShell title={t("admin.dashboard.title")}>
-      <div className="grid gap-5 md:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div key={index} className="card p-6">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="mt-3 h-12 w-20" />
+      <div className="grid gap-6">
+        <div className="card p-6">
+          <Skeleton className="h-4 w-44" />
+          <Skeleton className="mt-4 h-10 max-w-2xl" />
+          <Skeleton className="mt-3 h-5 max-w-3xl" />
+          <div className="mt-5 flex gap-2">
+            <Skeleton className="h-9 w-28" />
+            <Skeleton className="h-9 w-32" />
+            <Skeleton className="h-9 w-36" />
           </div>
-        ))}
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div key={index} className="card min-h-36 p-5">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="mt-8 h-10 w-16" />
+              <Skeleton className="mt-3 h-4 w-24" />
+            </div>
+          ))}
+        </div>
+
+        <div className="grid gap-6 xl:grid-cols-[1.35fr_.65fr]">
+          <div className="card p-5">
+            <Skeleton className="h-5 w-52" />
+            <div className="mt-5 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <Skeleton className="h-72" key={index} />
+              ))}
+            </div>
+          </div>
+          <div className="grid gap-6">
+            <Skeleton className="h-80" />
+            <Skeleton className="h-80" />
+          </div>
+        </div>
+
+        <div className="grid gap-6 xl:grid-cols-[1.25fr_.75fr]">
+          <Skeleton className="h-96" />
+          <div className="grid gap-6">
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
+          </div>
+        </div>
       </div>
     </AdminShell>
   );
