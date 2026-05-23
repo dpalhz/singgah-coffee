@@ -1,5 +1,5 @@
-@import '../styles/_variables.scss';
-@import '../styles/_keyframe-animations.scss';
+@import "../styles/_variables.scss";
+@import "../styles/_keyframe-animations.scss";
 
 @import "tailwindcss";
 
@@ -71,8 +71,90 @@ a {
 .subtle {
   color: var(--muted);
 }
+.public-hero-grid,
+.public-split,
+.public-detail-grid,
+.public-grid-two,
+.public-grid-three,
+.public-grid-five,
+.public-form-grid-two,
+.public-form-grid-three,
+.public-footer-grid,
+.public-live-music-card {
+  display: grid;
+}
+.public-responsive-card {
+  padding: 1.5rem;
+}
+.public-media-tall {
+  height: 20rem;
+}
+.public-map-frame {
+  height: 26.25rem;
+}
+@media (min-width: 640px) {
+  .public-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.85fr);
+  }
+  .public-split,
+  .public-detail-grid,
+  .public-grid-two,
+  .public-form-grid-two,
+  .public-footer-grid,
+  .public-live-music-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .public-grid-three,
+  .public-grid-five,
+  .public-form-grid-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .public-responsive-card {
+    padding: 2rem;
+  }
+  .public-media-tall {
+    height: 27.5rem;
+  }
+  .public-map-frame {
+    height: 32rem;
+  }
+}
+@media (min-width: 1024px) {
+  .public-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 0.85fr);
+  }
+  .public-split {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.8fr);
+  }
+  .public-detail-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(20rem, 0.7fr);
+  }
+  .public-grid-three,
+  .public-footer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .public-grid-five {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .public-form-grid-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .public-live-music-card {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .public-responsive-card {
+    padding: 3.5rem;
+  }
+  .public-media-tall {
+    height: 32.5rem;
+  }
+  .public-map-frame {
+    height: 38.75rem;
+  }
+}
 .input {
   width: 100%;
+  min-width: 0;
   border: 1px solid var(--line);
   background: var(--input);
   border-radius: 0.75rem;
@@ -117,6 +199,150 @@ select.input {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--surface) 80%, white), var(--background) 46rem),
     var(--surface);
+}
+.admin-data-table {
+  border-collapse: collapse;
+}
+@media (max-width: 1023px) {
+  .admin-table-card {
+    overflow-x: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .admin-data-table {
+    display: block;
+    min-width: 0 !important;
+    border-collapse: separate;
+  }
+  .admin-data-table thead {
+    display: none;
+  }
+  .admin-data-table tbody {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .admin-data-table tr {
+    display: grid;
+    position: relative;
+    overflow: visible;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    box-shadow: 0 16px 42px var(--shadow);
+  }
+  .admin-data-table td {
+    align-items: start;
+    width: 100%;
+    min-width: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0.85rem 1rem;
+  }
+  .admin-data-table td:last-child {
+    border-bottom: 0;
+  }
+  .admin-data-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0;
+    line-height: 1.25rem;
+    text-transform: uppercase;
+  }
+  .admin-data-table td:not([data-label]),
+  .admin-data-table td[data-label=""] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-data-table td:not([data-label])::before,
+  .admin-data-table td[data-label=""]::before {
+    content: none;
+  }
+  .admin-data-table td > * {
+    min-width: 0;
+  }
+  .admin-data-table td[colspan] {
+    grid-column: 1 / -1;
+  }
+  .admin-data-table td[data-label="Pilih"] {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    z-index: 1;
+    display: block;
+    width: auto;
+    min-width: 0;
+    border-bottom: 0;
+    padding: 0;
+  }
+  .admin-data-table td[data-label="Pilih"]::before {
+    content: none;
+  }
+  .admin-data-table td[data-label="Pilih"] + td {
+    grid-column: 1 / -1;
+    padding-right: 3.25rem;
+  }
+  .admin-data-table tr > td:first-child:not([data-label="Pilih"]),
+  .admin-data-table td[data-label="Aksi"] {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 639px) {
+  .admin-data-table td {
+    display: grid;
+    grid-template-columns: minmax(6.75rem, 34%) minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+  .admin-data-table td:not([data-label]),
+  .admin-data-table td[data-label=""] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .admin-data-table tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-data-table td {
+    display: block;
+    padding: 1rem;
+  }
+  .admin-data-table td::before {
+    margin-bottom: 0.4rem;
+  }
+  .admin-data-table td[data-label="Pilih"] + td {
+    min-height: 5.25rem;
+  }
+}
+.admin-table-skeleton-grid {
+  min-width: 720px;
+}
+@media (max-width: 1023px) {
+  .admin-table-skeleton-grid {
+    display: grid;
+    min-width: 0 !important;
+    gap: 0.85rem;
+  }
+  .admin-table-skeleton-head {
+    display: none;
+  }
+  .admin-table-skeleton-row {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    box-shadow: 0 16px 42px var(--shadow);
+  }
+}
+@media (max-width: 639px) {
+  .admin-table-skeleton-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .admin-table-skeleton-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .editor-toolbar-btn {
   display: inline-flex;

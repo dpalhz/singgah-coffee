@@ -34,8 +34,8 @@ function MusicCard({
   return (
     <StaggerItem key={item.id}>
       <HoverLift>
-        <article className="card grid overflow-hidden md:grid-cols-[220px_1fr]">
-          <div className="relative h-56 md:h-56">
+        <article className="card public-live-music-card grid overflow-hidden">
+          <div className="relative h-56">
             {item.posterUrl ? (
               <Image src={item.posterUrl} alt={item.performerName} fill className="object-cover" />
             ) : (
@@ -94,10 +94,10 @@ export default async function Page() {
       <section className="container-page grid gap-12 pb-16">
         <div className="grid gap-5">
           <div>
-            <h2 className="text-2xl font-black md:text-3xl">{t("music.section.special")}</h2>
+            <h2 className="text-2xl font-black lg:text-3xl">{t("music.section.special")}</h2>
           </div>
           {specialSchedules.length ? (
-            <Stagger className="grid gap-5 md:grid-cols-2">
+            <Stagger className="public-grid-two grid gap-5">
               {specialSchedules.map((item: LiveMusicSchedule) => (
                 <MusicCard
                   key={item.id}
@@ -116,11 +116,11 @@ export default async function Page() {
 
         <div className="grid gap-5">
           <div>
-            <h2 className="text-2xl font-black md:text-3xl">{t("music.section.routine")}</h2>
+            <h2 className="text-2xl font-black lg:text-3xl">{t("music.section.routine")}</h2>
             <p className="subtle mt-2">{t("music.section.routineSubtitle")}</p>
           </div>
           {routineSchedules.length ? (
-            <Stagger className="grid gap-5 md:grid-cols-2">
+            <Stagger className="public-grid-two grid gap-5">
               {routineSchedules.map((item: LiveMusicSchedule) => (
                 <MusicCard
                   key={item.id}

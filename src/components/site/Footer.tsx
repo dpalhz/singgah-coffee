@@ -13,7 +13,7 @@ export async function Footer() {
   });
   return (
     <footer className="border-line mt-20 border-t py-10">
-      <Stagger className="container-page grid gap-8 md:grid-cols-3">
+      <Stagger className="container-page public-footer-grid grid gap-8">
         <StaggerItem>
           <div className="text-2xl font-black">{setting?.siteName ?? t("brand.short")}</div>
           <p className="subtle mt-3 max-w-sm">{setting?.footerText ?? t("home.title")}</p>
@@ -24,7 +24,7 @@ export async function Footer() {
           <Link href="/reservation">{t("nav.reservation")}</Link>
           <Link href="/gallery">{t("nav.gallery")}</Link>
         </StaggerItem>
-        <StaggerItem className="flex flex-wrap gap-3 md:justify-end">
+        <StaggerItem className="flex flex-wrap gap-3 sm:justify-end">
           {socials.map((s) => (
             <Button
               key={s.id}

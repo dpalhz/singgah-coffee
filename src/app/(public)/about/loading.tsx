@@ -6,7 +6,7 @@ export default function Loading() {
     <>
       <PageHeroSkeleton />
       <section className="container-page">
-        <Skeleton className="h-[320px] sm:h-[440px] md:h-[520px]" />
+        <Skeleton className="public-media-tall" />
       </section>
     </>
   );

@@ -12,7 +12,7 @@ export default async function Page() {
   return (
     <>
       <PageHero eyebrow={t("social.eyebrow")} title={t("social.title")} />
-      <Stagger className="container-page grid gap-5 md:grid-cols-3">
+      <Stagger className="container-page public-grid-three grid gap-5">
         {data.map((s) => (
           <StaggerItem key={s.id}>
             <HoverLift className="h-full">

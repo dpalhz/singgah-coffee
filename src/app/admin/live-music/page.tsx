@@ -63,8 +63,6 @@ function buildPageHref(page: number, filters: Record<string, string | undefined>
   return `/admin/live-music?${params.toString()}`;
 }
 
-
-
 export default async function Page({
   searchParams,
 }: {
@@ -107,9 +105,7 @@ export default async function Page({
     });
   }
 
-  const where: Prisma.LiveMusicScheduleWhereInput = andFilters.length
-    ? { AND: andFilters }
-    : {};
+  const where: Prisma.LiveMusicScheduleWhereInput = andFilters.length ? { AND: andFilters } : {};
 
   const [totalItems, scheduledCount, cancelledCount, finishedCount, featuredCount, activeRoutines] =
     await Promise.all([
@@ -134,7 +130,12 @@ export default async function Page({
   const safePage = Math.min(currentPage, totalPages);
   const schedules = await db.liveMusicSchedule.findMany({
     where,
-    orderBy: [{ status: "asc" }, { scheduleType: "asc" }, { weekday: "asc" }, { scheduleDate: "asc" }],
+    orderBy: [
+      { status: "asc" },
+      { scheduleType: "asc" },
+      { weekday: "asc" },
+      { scheduleDate: "asc" },
+    ],
     skip: (safePage - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
   });
@@ -242,7 +243,7 @@ export default async function Page({
 
                     return (
                       <ClickableRow href={`/admin/live-music/${schedule.id}`} key={schedule.id}>
-                        <Td className="w-12">
+                        <Td className="w-12" label="Pilih">
                           <input
                             aria-label={`Pilih ${schedule.performerName}`}
                             name="scheduleIds"
@@ -250,7 +251,7 @@ export default async function Page({
                             value={schedule.id}
                           />
                         </Td>
-                        <Td>
+                        <Td label={t("table.performer")}>
                           <div className="flex min-w-80 gap-3">
                             <div className="border-line grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border bg-[color-mix(in_srgb,var(--surface)_72%,white)]">
                               {schedule.posterUrl ? (
@@ -278,18 +279,22 @@ export default async function Page({
                                   </StatusBadge>
                                 ) : null}
                               </div>
-                              <p className="subtle mt-1">{schedule.genre || t("admin.music.noGenre")}</p>
+                              <p className="subtle mt-1">
+                                {schedule.genre || t("admin.music.noGenre")}
+                              </p>
                             </div>
                           </div>
                         </Td>
-                        <Td>
-                          <StatusBadge variant={schedule.scheduleType === "ROUTINE" ? "info" : "accent"}>
+                        <Td label={t("admin.music.type")}>
+                          <StatusBadge
+                            variant={schedule.scheduleType === "ROUTINE" ? "info" : "accent"}
+                          >
                             {schedule.scheduleType === "ROUTINE"
                               ? t("admin.music.type.routine")
                               : t("admin.music.type.special")}
                           </StatusBadge>
                         </Td>
-                        <Td>
+                        <Td label={t("table.date")}>
                           <b>
                             {schedule.scheduleType === "ROUTINE"
                               ? weekdayLabel(schedule.weekday)
@@ -302,12 +307,12 @@ export default async function Page({
                               t("admin.music.noTime")}
                           </p>
                         </Td>
-                        <Td>
+                        <Td label={t("table.status")}>
                           <StatusBadge dot variant={getStatusVariant(schedule.status)}>
                             {statusLabel(schedule.status)}
                           </StatusBadge>
                         </Td>
-                        <Td>
+                        <Td label={t("table.action")}>
                           <RowActions
                             actions={[
                               {
@@ -340,7 +345,7 @@ export default async function Page({
                   })
                 ) : (
                   <Tr>
-                    <Td colSpan={7}>{t("admin.music.empty")}</Td>
+                    <Td colSpan={6}>{t("admin.music.empty")}</Td>
                   </Tr>
                 )}
               </TBody>

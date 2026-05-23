@@ -1,7 +1,10 @@
 import { EventStatus, type Prisma, PublicationStatus } from "@prisma/client";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { BULK_EVENT_DELETE_FORM_ID, BulkEventSelectionForm } from "@/components/admin/BulkEventSelectionForm";
+import {
+  BULK_EVENT_DELETE_FORM_ID,
+  BulkEventSelectionForm,
+} from "@/components/admin/BulkEventSelectionForm";
 import { ClickableRow } from "@/components/admin/ClickableRow";
 import { EventFilters } from "@/components/admin/EventFilters";
 import { RowActions } from "@/components/admin/RowActions";
@@ -25,10 +28,7 @@ function getValues(value: string | string[] | undefined) {
   return Array.isArray(value) ? value : [value];
 }
 
-function buildPageHref(
-  page: number,
-  filters: Record<string, string | string[] | undefined>,
-) {
+function buildPageHref(page: number, filters: Record<string, string | string[] | undefined>) {
   const params = new URLSearchParams();
 
   Object.entries(filters).forEach(([key, value]) => {
@@ -43,8 +43,6 @@ function buildPageHref(
   params.set("page", String(page));
   return `/admin/events?${params.toString()}`;
 }
-
-
 
 export default async function Page({
   searchParams,
@@ -89,8 +87,8 @@ export default async function Page({
     db.event.count({ where }),
     db.event.findMany({
       where,
-    include: { images: { orderBy: { displayOrder: "asc" } } },
-    orderBy: [{ publicationStatus: "asc" }, { eventDate: "desc" }],
+      include: { images: { orderBy: { displayOrder: "asc" } } },
+      orderBy: [{ publicationStatus: "asc" }, { eventDate: "desc" }],
       skip: (currentPage - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),
@@ -112,7 +110,11 @@ export default async function Page({
               <h2 className="text-xl font-black">{t("admin.events.title")}</h2>
               <p className="subtle mt-2">{t("admin.events.summary")}</p>
             </div>
-            <Button href="/admin/events/new" prefix={<Plus className="h-4 w-4" />} variant="primary">
+            <Button
+              href="/admin/events/new"
+              prefix={<Plus className="h-4 w-4" />}
+              variant="primary"
+            >
               {t("admin.events.new")}
             </Button>
           </div>
@@ -159,7 +161,7 @@ export default async function Page({
                 {events.length ? (
                   events.map((event) => (
                     <ClickableRow href={`/admin/events/${event.id}`} key={event.id}>
-                      <Td className="w-12">
+                      <Td className="w-12" label="Pilih">
                         <input
                           aria-label={formatText("admin.events.selectOne", { title: event.title })}
                           form={BULK_EVENT_DELETE_FORM_ID}
@@ -168,25 +170,25 @@ export default async function Page({
                           value={event.id}
                         />
                       </Td>
-                      <Td>
+                      <Td label={t("table.event")}>
                         <b>{event.title}</b>
                         <p className="subtle">{event.slug}</p>
                       </Td>
-                      <Td>
+                      <Td label={t("table.date")}>
                         {formatDate(event.eventDate)}
                         <p className="subtle">{event.location}</p>
                       </Td>
-                      <Td>
+                      <Td label={t("table.status")}>
                         <StatusBadge dot variant={getStatusVariant(event.status)}>
                           {statusLabel(event.status)}
                         </StatusBadge>
                       </Td>
-                      <Td>
+                      <Td label={t("table.publishStatus")}>
                         <StatusBadge dot variant={getStatusVariant(event.publicationStatus)}>
                           {statusLabel(event.publicationStatus)}
                         </StatusBadge>
                       </Td>
-                      <Td>
+                      <Td label={t("table.action")}>
                         <RowActions
                           actions={[
                             {

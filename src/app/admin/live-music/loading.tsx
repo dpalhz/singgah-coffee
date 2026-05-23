@@ -1,6 +1,5 @@
-import { AdminCrudSkeleton } from "@/components/admin/AdminLoadingSkeletons";
-import { t } from "@/lib/i18n";
+import { AdminLiveMusicSkeleton } from "@/components/admin/AdminLoadingSkeletons";
 
 export default function Loading() {
-  return <AdminCrudSkeleton title={t("admin.music.title")} />;
+  return <AdminLiveMusicSkeleton />;
 }

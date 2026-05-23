@@ -32,7 +32,7 @@ export default async function Page() {
         title={t("reservation.title")}
         description={t("reservation.description")}
       />
-      <Stagger className="container-page grid gap-8 md:grid-cols-[1fr_.8fr]">
+      <Stagger className="container-page public-split grid gap-8">
         <StaggerItem>
           <ReservationForm
             rooms={reservationRooms}

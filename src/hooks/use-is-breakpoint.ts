@@ -1,8 +1,26 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react";
 
-type BreakpointMode = "min" | "max"
+type BreakpointMode = "min" | "max";
+
+function subscribe(callback: () => void) {
+  window.addEventListener("resize", callback);
+  window.addEventListener("orientationchange", callback);
+
+  return () => {
+    window.removeEventListener("resize", callback);
+    window.removeEventListener("orientationchange", callback);
+  };
+}
+
+function getSnapshot() {
+  return window.innerWidth;
+}
+
+function getServerSnapshot() {
+  return undefined;
+}
 
 /**
  * Hook to detect whether the current viewport matches a given breakpoint rule.
@@ -10,28 +28,10 @@ type BreakpointMode = "min" | "max"
  *   useIsBreakpoint("max", 768)   // true when width < 768
  *   useIsBreakpoint("min", 1024)  // true when width >= 1024
  */
-export function useIsBreakpoint(
-  mode: BreakpointMode = "max",
-  breakpoint = 768
-) {
-  const [matches, setMatches] = useState<boolean | undefined>(undefined)
+export function useIsBreakpoint(mode: BreakpointMode = "max", breakpoint = 768) {
+  const width = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  useEffect(() => {
-    const query =
-      mode === "min"
-        ? `(min-width: ${breakpoint}px)`
-        : `(max-width: ${breakpoint - 1}px)`
+  if (typeof width !== "number") return false;
 
-    const mql = window.matchMedia(query)
-    const onChange = (e: MediaQueryListEvent) => setMatches(e.matches)
-
-    // Set initial value
-    setMatches(mql.matches)
-
-    // Add listener
-    mql.addEventListener("change", onChange)
-    return () => mql.removeEventListener("change", onChange)
-  }, [mode, breakpoint])
-
-  return !!matches
+  return mode === "min" ? width >= breakpoint : width < breakpoint;
 }

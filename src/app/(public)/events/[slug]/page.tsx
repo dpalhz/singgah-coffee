@@ -79,13 +79,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </div>
       )}
 
-      <section className="grid gap-8 lg:grid-cols-[1.3fr_.7fr]">
+      <section className="public-detail-grid grid gap-8">
         <div className="grid gap-5">
           <div>
             <p className="text-accent text-sm font-black tracking-[0.22em] uppercase">
               {t("events.eyebrow")}
             </p>
-            <h1 className="mt-3 text-4xl leading-none font-black md:text-6xl">{event.title}</h1>
+            <h1 className="mt-3 text-4xl leading-none font-black lg:text-6xl">{event.title}</h1>
             {event.excerpt ? (
               <p className="subtle mt-5 max-w-3xl text-lg">{event.excerpt}</p>
             ) : null}
@@ -130,7 +130,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <div>
             <h2 className="text-3xl font-black">{t("events.detail.upcoming")}</h2>
           </div>
-          <Stagger className="grid gap-5 md:grid-cols-3">
+          <Stagger className="public-grid-three grid gap-5">
             {related.map((item) => (
               <StaggerItem key={item.id}>
                 <HoverLift>

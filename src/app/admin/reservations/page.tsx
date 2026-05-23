@@ -46,8 +46,6 @@ function buildPageHref(page: number, filters: Record<string, string | string[] |
   return `/admin/reservations?${params.toString()}`;
 }
 
-
-
 export default async function Page({
   searchParams,
 }: {
@@ -138,8 +136,16 @@ export default async function Page({
         {[
           { label: t("admin.reservations.stats.total"), value: totalAll, icon: CalendarCheck2 },
           { label: t("admin.reservations.stats.new"), value: newCount, icon: MessageCircle },
-          { label: t("admin.reservations.stats.contacted"), value: contactedCount, icon: MessageCircle },
-          { label: t("admin.reservations.stats.confirmed"), value: confirmedCount, icon: UsersRound },
+          {
+            label: t("admin.reservations.stats.contacted"),
+            value: contactedCount,
+            icon: MessageCircle,
+          },
+          {
+            label: t("admin.reservations.stats.confirmed"),
+            value: confirmedCount,
+            icon: UsersRound,
+          },
         ].map(({ label, value, icon: Icon }) => (
           <StaggerItem key={label}>
             <div className="card flex min-h-28 items-center justify-between gap-4 p-5">
@@ -162,7 +168,9 @@ export default async function Page({
               <p className="subtle text-xs font-black tracking-[0.18em] uppercase">
                 {t("admin.reservations.queue")}
               </p>
-              <h2 className="mt-2 text-xl font-black">{formatText("admin.reservations.found", { total: String(totalItems) })}</h2>
+              <h2 className="mt-2 text-xl font-black">
+                {formatText("admin.reservations.found", { total: String(totalItems) })}
+              </h2>
               <p className="subtle mt-2 max-w-2xl leading-6">
                 {t("admin.reservations.queueDescription")}
               </p>
@@ -217,8 +225,11 @@ export default async function Page({
                   const capacity = capacityById.get(reservation.id);
 
                   return (
-                    <ClickableRow href={`/admin/reservations/${reservation.id}`} key={reservation.id}>
-                      <Td className="w-12">
+                    <ClickableRow
+                      href={`/admin/reservations/${reservation.id}`}
+                      key={reservation.id}
+                    >
+                      <Td className="w-12" label="Pilih">
                         <input
                           aria-label={`Pilih ${reservation.customerName}`}
                           name="reservationIds"
@@ -226,7 +237,7 @@ export default async function Page({
                           value={reservation.id}
                         />
                       </Td>
-                      <Td>
+                      <Td label={t("admin.reservations.table.customer")}>
                         <b>{reservation.customerName}</b>
                         <p className="subtle mt-1">{reservation.customerPhone}</p>
                         {reservation.notes ? (
@@ -235,11 +246,11 @@ export default async function Page({
                           </p>
                         ) : null}
                       </Td>
-                      <Td>
+                      <Td label={t("admin.reservations.table.schedule")}>
                         <b>{formatDate(reservation.reservationDate)}</b>
                         <p className="subtle mt-1">{reservation.reservationTime}</p>
                       </Td>
-                      <Td>
+                      <Td label={t("admin.reservations.table.request")}>
                         <p className="font-black">
                           {reservationTypeLabel(reservation.reservationType)}
                         </p>
@@ -248,7 +259,9 @@ export default async function Page({
                             {bookingModeLabel(reservation.bookingMode)}
                           </StatusBadge>
                           <StatusBadge variant="neutral">
-                            {formatText("admin.reservations.table.people", { count: String(reservation.peopleCount) })}
+                            {formatText("admin.reservations.table.people", {
+                              count: String(reservation.peopleCount),
+                            })}
                           </StatusBadge>
                         </div>
                         {reservation.room ? (
@@ -264,9 +277,11 @@ export default async function Page({
                           </p>
                         )}
                       </Td>
-                      <Td>
+                      <Td label={t("admin.reservations.table.capacity")}>
                         {reservation.bookingMode === "CUSTOM" ? (
-                          <span className="subtle text-sm">{t("admin.reservations.table.manualReview")}</span>
+                          <span className="subtle text-sm">
+                            {t("admin.reservations.table.manualReview")}
+                          </span>
                         ) : capacity?.ok ? (
                           <span className="text-sm font-bold text-emerald-700">
                             {t("admin.reservations.table.safeToConfirm")}
@@ -278,7 +293,7 @@ export default async function Page({
                           <span className="text-sm font-bold text-red-700">{capacity?.reason}</span>
                         )}
                       </Td>
-                      <Td>
+                      <Td label={t("admin.reservations.table.status")}>
                         <StatusBadge dot variant={getStatusVariant(reservation.status)}>
                           {statusLabel(reservation.status)}
                         </StatusBadge>
@@ -288,7 +303,7 @@ export default async function Page({
                           </p>
                         ) : null}
                       </Td>
-                      <Td>
+                      <Td label={t("table.action")}>
                         <RowActions
                           actions={[
                             {
@@ -321,7 +336,7 @@ export default async function Page({
                 })
               ) : (
                 <Tr>
-                  <Td colSpan={8}>{t("admin.reservations.empty")}</Td>
+                  <Td colSpan={7}>{t("admin.reservations.empty")}</Td>
                 </Tr>
               )}
             </TBody>

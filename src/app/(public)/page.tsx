@@ -46,12 +46,12 @@ export default async function Home() {
   const hero = slides[0];
   return (
     <>
-      <RevealSection className="container-page grid min-h-[calc(100svh-4.5rem)] items-center gap-10 py-10 md:grid-cols-[1fr_.85fr] md:py-14">
+      <RevealSection className="container-page public-hero-grid grid min-h-[calc(100svh-4.5rem)] items-center gap-10 py-10 sm:py-14">
         <div>
           <p className="text-accent mb-5 text-sm font-black tracking-[0.22em] uppercase">
             {t("home.eyebrow")}
           </p>
-          <h1 className="text-5xl leading-none font-black md:text-7xl">
+          <h1 className="text-5xl leading-none font-black lg:text-7xl">
             {hero?.title ?? t("home.title")}
           </h1>
           <p className="subtle mt-7 max-w-xl text-lg leading-8">
@@ -66,7 +66,7 @@ export default async function Home() {
             </Button>
           </div>
         </div>
-        <div className="card relative h-[360px] overflow-hidden p-2 sm:h-[460px] md:h-[560px]">
+        <div className="card relative h-[360px] overflow-hidden p-2 sm:h-[460px] lg:h-[560px]">
           <Image
             src={
               hero?.imageUrl ??
@@ -80,7 +80,7 @@ export default async function Home() {
         </div>
       </RevealSection>
       <RevealSection className="container-page page-section pt-0">
-        <Stagger className="grid gap-4 md:grid-cols-3">
+        <Stagger className="public-grid-three grid gap-4">
           {slides.map((s) => (
             <StaggerItem key={s.id}>
               <HoverLift>
@@ -100,7 +100,7 @@ export default async function Home() {
             {t("home.allMenu")}
           </Button>
         </div>
-        <Stagger className="grid gap-5 md:grid-cols-3 lg:grid-cols-5">
+        <Stagger className="public-grid-five grid gap-5">
           {menu.map((m) => (
             <StaggerItem key={m.id}>
               <HoverLift>
@@ -126,13 +126,13 @@ export default async function Home() {
           ))}
         </Stagger>
       </RevealSection>
-      <RevealSection className="container-page page-section grid gap-5 md:grid-cols-2">
+      <RevealSection className="container-page page-section public-grid-two grid gap-5">
         <HoverLift>
           <div className="card h-full p-8">
             <p className="text-accent text-sm font-black tracking-[0.2em] uppercase">
               {t("home.tonight")}
             </p>
-            <h2 className="mt-3 text-3xl font-black md:text-4xl">
+            <h2 className="mt-3 text-3xl font-black lg:text-4xl">
               {music?.performerName ?? t("home.musicFallback")}
             </h2>
             <p className="subtle mt-3">
@@ -154,7 +154,7 @@ export default async function Home() {
             <p className="text-accent text-sm font-black tracking-[0.2em] uppercase">
               {t("home.upcomingEvent")}
             </p>
-            <h2 className="mt-3 text-3xl font-black md:text-4xl">
+            <h2 className="mt-3 text-3xl font-black lg:text-4xl">
               {event?.title ?? t("home.eventFallback")}
             </h2>
             <p className="subtle mt-3">
@@ -177,7 +177,7 @@ export default async function Home() {
           <h2 className="section-title">{t("home.ambience")}</h2>
           <p className="subtle mt-4">{t("home.ambienceText")}</p>
         </div>
-        <Stagger className="grid gap-5 md:grid-cols-3">
+        <Stagger className="public-grid-three grid gap-5">
           {gallery.map((g) => (
             <StaggerItem key={g.id}>
               <HoverLift>
@@ -195,7 +195,7 @@ export default async function Home() {
         </Stagger>
       </RevealSection>
       <RevealSection className="container-page page-section">
-        <div className="card p-10 md:p-14">
+        <div className="card public-responsive-card">
           <h2 className="section-title">{t("home.ready")}</h2>
           <p className="subtle mt-5 max-w-2xl">{contact?.address ?? t("home.findUs")}</p>
           <div className="mt-8 flex flex-wrap gap-3">
