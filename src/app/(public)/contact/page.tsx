@@ -14,7 +14,7 @@ export default async function Page() {
   return (
     <>
       <PageHero eyebrow={t("contact.eyebrow")} title={t("contact.title")} />
-      <Stagger className="container-page grid gap-5 md:grid-cols-2">
+      <Stagger className="container-page public-grid-two grid gap-5">
         <StaggerItem>
           <HoverLift className="h-full">
             <div className="card h-full p-8">

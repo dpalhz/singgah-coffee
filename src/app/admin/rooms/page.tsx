@@ -75,7 +75,7 @@ export default async function RoomsPage() {
               {rooms.length ? (
                 rooms.map((room) => (
                   <ClickableRow href={`/admin/rooms/${room.id}`} key={room.id}>
-                    <Td>
+                    <Td label="Ruangan">
                       <div className="flex min-w-64 gap-3">
                         <div className="border-line grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border bg-[color-mix(in_srgb,var(--surface)_72%,white)]">
                           {room.imageUrl || room.images[0]?.imageUrl ? (
@@ -104,13 +104,13 @@ export default async function RoomsPage() {
                         </div>
                       </div>
                     </Td>
-                    <Td>
+                    <Td label="Kapasitas">
                       <div className="flex items-center gap-1.5">
                         <Users className="h-3.5 w-3.5 text-[var(--muted)]" />
                         <span className="font-bold">{room.capacity || "-"}</span>
                       </div>
                     </Td>
-                    <Td>
+                    <Td label="Mode Booking">
                       <div className="flex flex-wrap gap-1.5">
                         {room.allowShared ? (
                           <StatusBadge variant="info">Sharing</StatusBadge>
@@ -120,15 +120,15 @@ export default async function RoomsPage() {
                         ) : null}
                       </div>
                     </Td>
-                    <Td>
+                    <Td label="Status">
                       <StatusBadge variant={room.isAvailable ? "success" : "danger"}>
                         {room.isAvailable ? "Tersedia" : "Tidak tersedia"}
                       </StatusBadge>
                     </Td>
-                    <Td>
+                    <Td label="Reservasi">
                       <span className="font-bold">{room._count.reservations}</span>
                     </Td>
-                    <Td>
+                    <Td label="Aksi">
                       <RowActions
                         actions={[
                           { label: "Detail", href: `/admin/rooms/${room.id}` },

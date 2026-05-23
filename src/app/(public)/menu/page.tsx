@@ -23,7 +23,7 @@ export default async function Page() {
         {cats.map((c) => (
           <Reveal key={c.id}>
             <h2 className="mb-5 text-3xl font-black">{c.name}</h2>
-            <Stagger className="grid gap-5 md:grid-cols-3">
+            <Stagger className="public-grid-three grid gap-5">
               {c.items.map((m) => (
                 <StaggerItem key={m.id}>
                   <HoverLift>

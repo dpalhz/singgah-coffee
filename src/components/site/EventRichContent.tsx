@@ -21,7 +21,7 @@ export function EventRichContent({ html }: { html: string }) {
   return (
     <>
       <article
-        className="prose-event card p-6 md:p-8"
+        className="prose-event card public-responsive-card"
         dangerouslySetInnerHTML={{ __html: html }}
         onClick={(event) => {
           const target = event.target as HTMLElement;

@@ -22,7 +22,7 @@ export default async function Page() {
         description={t("events.description")}
       />
       {data.length ? (
-        <Stagger className="container-page grid gap-5 pb-16 md:grid-cols-2 xl:grid-cols-3">
+        <Stagger className="container-page public-grid-three grid gap-5 pb-16">
           {data.map((event) => {
             const hero = getEventHeroImage(event);
             const timeLabel = formatEventTimeRange(event.startTime, event.endTime);
@@ -30,7 +30,10 @@ export default async function Page() {
             return (
               <StaggerItem key={event.id}>
                 <HoverLift>
-                  <Link className="card block h-full overflow-hidden" href={`/events/${event.slug}`}>
+                  <Link
+                    className="card block h-full overflow-hidden"
+                    href={`/events/${event.slug}`}
+                  >
                     <div className="relative h-64">
                       {hero ? (
                         <Image

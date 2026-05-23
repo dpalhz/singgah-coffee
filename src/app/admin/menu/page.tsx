@@ -51,8 +51,6 @@ function buildPageHref(page: number, filters: Record<string, string | string[] |
   return `/admin/menu?${params.toString()}`;
 }
 
-
-
 export default async function Page({
   searchParams,
 }: {
@@ -298,7 +296,9 @@ function CategoryBadges({ categories }: { categories: CategoryWithCount[] }) {
                 <span className="subtle text-xs">{category._count.items} menu</span>
                 <form action={deleteCategory.bind(null, category.id)}>
                   <button
-                    aria-label={formatText("admin.menu.deleteCategoryLabel", { name: category.name })}
+                    aria-label={formatText("admin.menu.deleteCategoryLabel", {
+                      name: category.name,
+                    })}
                     className={
                       hasItems
                         ? "grid h-7 w-7 cursor-not-allowed place-items-center rounded-full text-[var(--muted)] opacity-40"
@@ -349,7 +349,7 @@ function MenuPrice({
     <div className={align === "right" ? "text-right" : undefined}>
       <div className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,#dc2626_12%,white)] px-2.5 py-1 text-[11px] font-black text-[#991b1b]">
         <BadgePercent className="h-3.5 w-3.5" />
-          {formatText("admin.menu.discountBadge", { value: String(discount) })}
+        {formatText("admin.menu.discountBadge", { value: String(discount) })}
       </div>
       <div className="mt-1 flex flex-wrap items-baseline gap-2">
         <span className="text-lg font-black text-[#991b1b]">
@@ -417,7 +417,7 @@ function MenuTable({ items }: { items: MenuItemWithCategory[] }) {
         {items.length ? (
           items.map((item) => (
             <ClickableRow href={`/admin/menu/${item.id}`} key={item.id}>
-              <Td className="w-12">
+              <Td className="w-12" label="Pilih">
                 <input
                   aria-label={`Pilih ${item.name}`}
                   name="menuIds"
@@ -425,7 +425,7 @@ function MenuTable({ items }: { items: MenuItemWithCategory[] }) {
                   value={item.id}
                 />
               </Td>
-              <Td>
+              <Td label={t("table.name")}>
                 <div className="flex min-w-80 gap-3">
                   <MenuImage item={item} />
                   <div>
@@ -439,18 +439,18 @@ function MenuTable({ items }: { items: MenuItemWithCategory[] }) {
                   </div>
                 </div>
               </Td>
-              <Td>
+              <Td label={t("table.category")}>
                 <StatusBadge variant="neutral">{item.category.name}</StatusBadge>
               </Td>
-              <Td>
+              <Td label={t("table.price")}>
                 <MenuPrice item={item} />
               </Td>
-              <Td>
+              <Td label={t("table.status")}>
                 <StatusBadge variant={item.isAvailable ? "success" : "danger"}>
                   {item.isAvailable ? t("admin.menu.available") : t("admin.menu.soldOut")}
                 </StatusBadge>
               </Td>
-              <Td>
+              <Td label={t("table.action")}>
                 <RowActions
                   actions={[
                     {
@@ -468,7 +468,7 @@ function MenuTable({ items }: { items: MenuItemWithCategory[] }) {
           ))
         ) : (
           <Tr>
-            <Td colSpan={7}>{t("admin.menu.empty")}</Td>
+            <Td colSpan={6}>{t("admin.menu.empty")}</Td>
           </Tr>
         )}
       </TBody>
@@ -485,9 +485,7 @@ function MenuCardGrid({ items }: { items: MenuItemWithCategory[] }) {
             <Coffee className="h-7 w-7" />
           </span>
           <h3 className="mt-4 text-xl font-black">{t("admin.menu.empty")}</h3>
-          <p className="subtle mt-2 max-w-sm text-sm">
-            {t("admin.menu.emptyHint")}
-          </p>
+          <p className="subtle mt-2 max-w-sm text-sm">{t("admin.menu.emptyHint")}</p>
         </div>
       </div>
     );
@@ -496,7 +494,11 @@ function MenuCardGrid({ items }: { items: MenuItemWithCategory[] }) {
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
-        <a key={item.id} className="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg" href={`/admin/menu/${item.id}`}>
+        <a
+          key={item.id}
+          className="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
+          href={`/admin/menu/${item.id}`}
+        >
           <div className="grid aspect-[4/3] place-items-center bg-[color-mix(in_srgb,var(--surface)_72%,white)]">
             {item.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element

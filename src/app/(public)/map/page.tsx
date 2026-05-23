@@ -28,7 +28,7 @@ export default async function Page() {
               <iframe
                 title={map?.title ?? t("map.title")}
                 src={embedUrl}
-                className="h-[420px] w-full rounded-lg md:h-[620px]"
+                className="public-map-frame w-full rounded-lg"
                 loading="lazy"
                 allowFullScreen
                 referrerPolicy="no-referrer-when-downgrade"
@@ -50,7 +50,7 @@ export default async function Page() {
               href={googleMapsUrl || "#"}
               target={googleMapsUrl ? "_blank" : undefined}
               rel={googleMapsUrl ? "noreferrer" : undefined}
-              className="relative block h-[420px] overflow-hidden rounded-lg md:h-[620px]"
+              className="public-map-frame relative block overflow-hidden rounded-lg"
               aria-disabled={!googleMapsUrl}
             >
               {map?.thumbnailUrl && (

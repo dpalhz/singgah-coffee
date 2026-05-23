@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
+import { ChevronDown } from "lucide-react";
 
 export default async function Page() {
   const data = await db.faq.findMany({
@@ -11,12 +12,21 @@ export default async function Page() {
   return (
     <>
       <PageHero eyebrow={t("faq.eyebrow")} title={t("faq.title")} />
-      <Stagger className="container-page grid gap-4">
+      <Stagger className="container-page grid max-w-4xl gap-4">
         {data.map((f) => (
           <StaggerItem key={f.id}>
-            <details className="card p-6">
-              <summary className="cursor-pointer text-xl font-black">{f.question}</summary>
-              <p className="subtle mt-4 leading-7">{f.answer}</p>
+            <details className="card group overflow-hidden">
+              <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-4 p-5 marker:hidden sm:p-6 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 text-lg leading-7 font-black sm:text-xl">
+                  {f.question}
+                </span>
+                <span className="border-line grid h-10 w-10 shrink-0 place-items-center rounded-full border bg-[color-mix(in_srgb,var(--surface)_72%,white)] text-[var(--accent)] transition group-open:rotate-180 group-open:bg-[color-mix(in_srgb,var(--accent)_12%,white)]">
+                  <ChevronDown className="h-5 w-5" />
+                </span>
+              </summary>
+              <div className="border-line border-t px-5 py-5 sm:px-6">
+                <p className="subtle max-w-3xl leading-7">{f.answer}</p>
+              </div>
             </details>
           </StaggerItem>
         ))}

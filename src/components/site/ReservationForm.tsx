@@ -16,6 +16,18 @@ const INITIAL_STATE: ReservationFormState = {
   message: "",
 };
 
+function getFallbackBookingMode(canShared: boolean, canPrivate: boolean) {
+  if (canShared) return "SHARED";
+  if (canPrivate) return "PRIVATE";
+  return "CUSTOM";
+}
+
+function isBookingModeAvailable(mode: string, canShared: boolean, canPrivate: boolean) {
+  if (mode === "SHARED") return canShared;
+  if (mode === "PRIVATE") return canPrivate;
+  return mode === "CUSTOM";
+}
+
 type ReservationRoom = {
   id: string;
   name: string;
@@ -53,17 +65,11 @@ export function ReservationForm({
   const canPrivate = !selectedRoom || selectedRoom.allowPrivate;
   // Default booking mode: pick first available
   const [bookingMode, setBookingMode] = useState<string>(
-    values.bookingMode || (canShared ? "SHARED" : canPrivate ? "PRIVATE" : "CUSTOM")
+    values.bookingMode || getFallbackBookingMode(canShared, canPrivate),
   );
-
-  // Reset booking mode when room changes and current mode is no longer valid
-  useEffect(() => {
-    if (bookingMode === "SHARED" && !canShared) {
-      setBookingMode(canPrivate ? "PRIVATE" : "CUSTOM");
-    } else if (bookingMode === "PRIVATE" && !canPrivate) {
-      setBookingMode(canShared ? "SHARED" : "CUSTOM");
-    }
-  }, [selectedRoomId, canShared, canPrivate, bookingMode]);
+  const selectedBookingMode = isBookingModeAvailable(bookingMode, canShared, canPrivate)
+    ? bookingMode
+    : getFallbackBookingMode(canShared, canPrivate);
 
   useEffect(() => {
     if (!state.message) return;
@@ -134,7 +140,7 @@ export function ReservationForm({
         </div>
       ) : null}
 
-      <form action={formAction} className="card grid gap-5 p-5 md:p-8">
+      <form action={formAction} className="card public-responsive-card grid gap-5">
         <div>
           <p className="text-sm font-black text-[var(--primary)]">Data pelanggan</p>
           <p className="subtle mt-1 text-sm leading-6">
@@ -150,7 +156,7 @@ export function ReservationForm({
           </label>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="public-form-grid-two grid gap-4">
           <Field error={state.fieldErrors?.customerName} label="Nama lengkap">
             <input
               autoComplete="name"
@@ -271,10 +277,10 @@ export function ReservationForm({
           helper="Mode booking tergantung area yang kamu pilih. Custom = admin akan bantu atur."
           label="Mode reservasi"
         >
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="public-form-grid-three grid gap-3">
             {canShared ? (
               <BookingModeOption
-                checked={bookingMode === "SHARED"}
+                checked={selectedBookingMode === "SHARED"}
                 description="Booking sejumlah seat. Area masih bisa dipakai pelanggan lain selama kapasitas cukup."
                 label="Sharing seat"
                 onChange={() => setBookingMode("SHARED")}
@@ -283,7 +289,7 @@ export function ReservationForm({
             ) : null}
             {canPrivate ? (
               <BookingModeOption
-                checked={bookingMode === "PRIVATE"}
+                checked={selectedBookingMode === "PRIVATE"}
                 description="Booking full area/ruangan untuk rombongan kamu. Tidak sharing dengan booking lain."
                 label="Full privat"
                 onChange={() => setBookingMode("PRIVATE")}
@@ -291,7 +297,7 @@ export function ReservationForm({
               />
             ) : null}
             <BookingModeOption
-              checked={bookingMode === "CUSTOM"}
+              checked={selectedBookingMode === "CUSTOM"}
               description="Untuk request fleksibel, over capacity, atau kombinasi beberapa area. Admin akan follow up."
               label="Custom admin"
               onChange={() => setBookingMode("CUSTOM")}
@@ -300,7 +306,7 @@ export function ReservationForm({
           </div>
         </Field>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="public-form-grid-three grid gap-x-5 gap-y-4">
           <Field error={state.fieldErrors?.reservationDate} label="Tanggal">
             <input
               className="input"
@@ -365,12 +371,17 @@ export function ReservationForm({
 }
 
 function Field({ children, error, helper, label }: FieldProps) {
+  const helperText = error || helper;
+
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 [grid-template-rows:auto_auto_minmax(1.25rem,auto)] content-start gap-2">
       <span className="text-sm font-black text-[var(--primary)]">{label}</span>
       {children}
-      <span className={clsx("text-xs leading-5", error ? "text-red-700" : "subtle")}>
-        {error || helper || ""}
+      <span
+        aria-live={error ? "polite" : undefined}
+        className={clsx("block min-h-5 text-xs leading-5", error ? "text-red-700" : "subtle")}
+      >
+        {helperText || "\u00a0"}
       </span>
     </div>
   );

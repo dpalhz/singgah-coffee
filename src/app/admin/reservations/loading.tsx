@@ -1,6 +1,5 @@
-import { AdminTablePageSkeleton } from "@/components/admin/AdminLoadingSkeletons";
-import { t } from "@/lib/i18n";
+import { AdminReservationsSkeleton } from "@/components/admin/AdminLoadingSkeletons";
 
 export default function Loading() {
-  return <AdminTablePageSkeleton title={t("admin.reservations.title")} />;
+  return <AdminReservationsSkeleton />;
 }

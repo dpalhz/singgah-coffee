@@ -14,7 +14,7 @@ export default async function Page() {
         description={about?.content}
       />
       <RevealSection className="container-page">
-        <div className="card relative h-[320px] overflow-hidden sm:h-[440px] md:h-[520px]">
+        <div className="card public-media-tall relative overflow-hidden">
           {about?.imageUrl && (
             <Image src={about.imageUrl} alt={about.title} fill className="object-cover" />
           )}
