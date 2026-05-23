@@ -68,7 +68,8 @@ export const liveMusicTranslations = {
   "admin.music.form.featured": "Unggulan di publik",
   "admin.music.form.media": "Media",
   "admin.music.form.posterTitle": "Poster live music",
-  "admin.music.form.posterSubtitle": "Upload poster utama. URL poster tetap tersedia sebagai fallback.",
+  "admin.music.form.posterSubtitle":
+    "Upload poster utama. URL poster tetap tersedia sebagai fallback.",
   "admin.music.form.currentPoster": "Poster saat ini",
   "admin.music.form.uploadPoster": "Upload poster",
   "admin.music.form.posterFormat": "JPG, PNG, atau WEBP.",
@@ -81,9 +82,11 @@ export const liveMusicTranslations = {
   "admin.music.form.weekday": "Hari rutin",
   "admin.music.form.routineDays": "Hari rutin mingguan",
   "admin.music.form.routineDaysHint": "Pilih satu atau lebih hari untuk jadwal rutin.",
-  "admin.music.form.editRoutineHint": "Untuk edit banyak hari rutin sekaligus, buat jadwal baru dengan tipe rutin.",
+  "admin.music.form.editRoutineHint":
+    "Untuk edit banyak hari rutin sekaligus, buat jadwal baru dengan tipe rutin.",
   "admin.music.form.repeatWeekly": "Ulang mingguan",
-  "admin.music.form.repeatSubtitle": "Pilih hari tampil. Sistem akan membuat jadwal pada hari-hari itu sampai tanggal selesai.",
+  "admin.music.form.repeatSubtitle":
+    "Pilih hari tampil. Sistem akan membuat jadwal pada hari-hari itu sampai tanggal selesai.",
   "admin.music.form.enable": "Aktifkan",
   "admin.music.form.repeatUntil": "Ulang sampai",
   "admin.music.form.updateHint": "Perubahan langsung diterapkan ke halaman live music publik.",
@@ -92,9 +95,12 @@ export const liveMusicTranslations = {
   "admin.music.toast.invalid": "Lengkapi performer, tanggal, dan jam mulai-selesai yang valid.",
   "admin.music.toast.conflict": "Bentrok dengan {performer} pada {date} {start}-{end}.",
   "admin.music.toast.invalidRoutine": "Pilih minimal satu hari untuk jadwal rutin.",
-  "admin.music.toast.routineConflict": "Jadwal rutin bentrok dengan {performer} di hari {day} {start}-{end}.",
+  "admin.music.toast.routineConflict":
+    "Jadwal rutin bentrok dengan {performer} di hari {day} {start}-{end}.",
   "admin.music.toast.created": "{count} jadwal berhasil dibuat.",
   "admin.music.toast.saved": "Jadwal berhasil disimpan.",
-  "admin.music.toast.restoreConflict": "Tidak bisa diaktifkan karena bentrok dengan {performer} pada {date} {start}-{end}.",
-  "admin.music.toast.restoreRoutineConflict": "Tidak bisa diaktifkan karena bentrok dengan {performer} di hari {day} {start}-{end}.",
+  "admin.music.toast.restoreConflict":
+    "Tidak bisa diaktifkan karena bentrok dengan {performer} pada {date} {start}-{end}.",
+  "admin.music.toast.restoreRoutineConflict":
+    "Tidak bisa diaktifkan karena bentrok dengan {performer} di hari {day} {start}-{end}.",
 } as const;

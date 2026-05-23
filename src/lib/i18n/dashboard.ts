@@ -1,4 +1,11 @@
 export const dashboardTranslations = {
+  "admin.dashboard.title": "Dashboard",
+  "admin.dashboard.menuItems": "Item Menu",
+  "admin.dashboard.soldOut": "Habis",
+  "admin.dashboard.upcomingMusic": "Jadwal Musik",
+  "admin.dashboard.upcomingEvents": "Acara Terdekat",
+  "admin.dashboard.newReservations": "Reservasi Baru",
+  "admin.dashboard.activePromos": "Promo Aktif",
   "admin.dashboard.commandCenter": "Pusat Kontrol Admin",
   "admin.dashboard.headline": "Hari ini, agenda, reservasi, dan operasi cafe dalam satu layar.",
   "admin.dashboard.description":

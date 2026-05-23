@@ -6,6 +6,7 @@ import { signOut } from "next-auth/react";
 import {
   CalendarDays,
   ChartNoAxesColumn,
+  CircleHelp,
   DoorOpen,
   LayoutGrid,
   LogOut,
@@ -27,6 +28,7 @@ const items = [
   { label: t("nav.events"), href: "/admin/events", icon: CalendarDays },
   { label: t("nav.reservation"), href: "/admin/reservations", icon: ChartNoAxesColumn },
   { label: "Ruangan", href: "/admin/rooms", icon: DoorOpen },
+  { label: t("faq.eyebrow"), href: "/admin/faq", icon: CircleHelp },
   { label: t("nav.settings"), href: "/admin/settings", icon: Settings },
 ] as const;
 
@@ -77,7 +79,9 @@ export function AdminNav({
               <span
                 className={clsx(
                   "min-w-0 overflow-hidden text-sm font-black whitespace-nowrap transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  collapsed ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0" : "max-w-44 translate-x-0 opacity-100",
+                  collapsed
+                    ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0"
+                    : "max-w-44 translate-x-0 opacity-100",
                 )}
               >
                 {t("brand.admin")}
@@ -95,7 +99,13 @@ export function AdminNav({
             <Button
               aria-label={collapsed ? "Lebarkan sidebar" : "Kecilkan sidebar"}
               onClick={onToggle}
-              prefix={collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+              prefix={
+                collapsed ? (
+                  <PanelLeftOpen className="h-4 w-4" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4" />
+                )
+              }
               size="icon"
               variant="ghost"
               className="hidden shrink-0 text-[#4d4740] hover:bg-black/[0.06] lg:inline-flex lg:h-8 lg:w-8"
@@ -129,7 +139,9 @@ export function AdminNav({
                   <span
                     className={clsx(
                       "min-w-0 flex-1 overflow-hidden whitespace-nowrap transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                      collapsed ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0" : "max-w-44 translate-x-0 opacity-100",
+                      collapsed
+                        ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0"
+                        : "max-w-44 translate-x-0 opacity-100",
                     )}
                   >
                     {label}
@@ -157,7 +169,9 @@ export function AdminNav({
               <span
                 className={clsx(
                   "min-w-0 overflow-hidden whitespace-nowrap transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  collapsed ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0" : "max-w-32 translate-x-0 opacity-100",
+                  collapsed
+                    ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0"
+                    : "max-w-32 translate-x-0 opacity-100",
                 )}
               >
                 {t("nav.logout")}

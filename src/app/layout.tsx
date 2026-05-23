@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { t } from "@/lib/i18n";
+import { Suspense } from "react";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { Toaster } from "@/components/ui/Toaster";
+import { t } from "@/lib/i18n";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,8 +13,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="id" data-scroll-behavior="smooth">
       <body>
-        {children}
-        <Toaster />
+        <I18nProvider>
+          {children}
+          <Suspense fallback={null}>
+            <Toaster />
+          </Suspense>
+        </I18nProvider>
       </body>
     </html>
   );
