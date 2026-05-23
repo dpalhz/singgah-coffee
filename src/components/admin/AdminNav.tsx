@@ -8,6 +8,7 @@ import {
   ChartNoAxesColumn,
   CircleHelp,
   DoorOpen,
+  Images,
   LayoutGrid,
   LogOut,
   Music4,
@@ -28,6 +29,7 @@ const items = [
   { label: t("nav.events"), href: "/admin/events", icon: CalendarDays },
   { label: t("nav.reservation"), href: "/admin/reservations", icon: ChartNoAxesColumn },
   { label: "Ruangan", href: "/admin/rooms", icon: DoorOpen },
+  { label: t("gallery.eyebrow"), href: "/admin/gallery", icon: Images },
   { label: t("faq.eyebrow"), href: "/admin/faq", icon: CircleHelp },
   { label: t("nav.settings"), href: "/admin/settings", icon: Settings },
 ] as const;
