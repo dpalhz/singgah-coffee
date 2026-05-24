@@ -84,8 +84,9 @@ export async function deleteFaq(id: string) {
   redirect(toastUrl("/admin/faq", t("admin.faq.toast.deleted")));
 }
 
-export async function toggleFaqActive(id: string, isActive: boolean) {
+export async function toggleFaqActive(id: string, _isActive?: boolean) {
   await requireAdmin();
-  await db.faq.update({ where: { id }, data: { isActive: !isActive } });
+  const faq = await db.faq.findUniqueOrThrow({ where: { id }, select: { isActive: true } });
+  await db.faq.update({ where: { id }, data: { isActive: !faq.isActive } });
   revalidateFaq(id);
 }

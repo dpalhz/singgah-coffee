@@ -118,8 +118,9 @@ export async function deleteGalleryItem(id: string) {
   redirect(toastUrl("/admin/gallery", t("admin.gallery.toast.deleted")));
 }
 
-export async function toggleGalleryItemActive(id: string, isActive: boolean) {
+export async function toggleGalleryItemActive(id: string, _isActive?: boolean) {
   await requireAdmin();
-  await db.galleryItem.update({ where: { id }, data: { isActive: !isActive } });
+  const item = await db.galleryItem.findUniqueOrThrow({ where: { id }, select: { isActive: true } });
+  await db.galleryItem.update({ where: { id }, data: { isActive: !item.isActive } });
   revalidateGallery(id);
 }

@@ -111,9 +111,10 @@ export async function updateMenuItem(id: string, formData: FormData) {
   redirect(menuToastUrl(t("admin.menu.toast.saved")));
 }
 
-export async function toggleMenuItem(id: string, isAvailable: boolean) {
+export async function toggleMenuItem(id: string, _isAvailable?: boolean) {
   await requireAdmin();
-  await db.menuItem.update({ where: { id }, data: { isAvailable: !isAvailable } });
+  const item = await db.menuItem.findUniqueOrThrow({ where: { id }, select: { isAvailable: true } });
+  await db.menuItem.update({ where: { id }, data: { isAvailable: !item.isAvailable } });
   revalidatePath("/admin/menu");
   revalidatePath("/menu");
 }

@@ -227,9 +227,10 @@ export async function deleteRoom(id: string) {
   redirect(toastUrl("/admin/rooms", "Ruangan berhasil dihapus."));
 }
 
-export async function toggleRoomAvailability(id: string, isAvailable: boolean) {
+export async function toggleRoomAvailability(id: string, _isAvailable?: boolean) {
   await requireAdmin();
-  await db.room.update({ where: { id }, data: { isAvailable: !isAvailable } });
+  const room = await db.room.findUniqueOrThrow({ where: { id }, select: { isAvailable: true } });
+  await db.room.update({ where: { id }, data: { isAvailable: !room.isAvailable } });
   revalidateRooms(id);
 }
 
