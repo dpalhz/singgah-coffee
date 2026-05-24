@@ -66,7 +66,10 @@ export async function checkReservationCapacity(
     (reservation) => reservation.bookingMode === "PRIVATE",
   ).length;
   const confirmedSharedSeats = confirmed
-    .filter((reservation) => reservation.bookingMode === "SHARED")
+    .filter(
+      (reservation) =>
+        reservation.bookingMode === "SHARED" || reservation.bookingMode === "CUSTOM",
+    )
     .reduce((total, reservation) => total + reservation.peopleCount, 0);
   const remainingSeats =
     room.capacity == null ? null : Math.max(room.capacity - confirmedSharedSeats, 0);
@@ -139,7 +142,11 @@ export function getRoomAvailabilitySummary(
     (reservation) => reservation.bookingMode === ReservationBookingMode.PRIVATE,
   );
   const confirmedSharedSeats = confirmed
-    .filter((reservation) => reservation.bookingMode === ReservationBookingMode.SHARED)
+    .filter(
+      (reservation) =>
+        reservation.bookingMode === ReservationBookingMode.SHARED ||
+        reservation.bookingMode === ReservationBookingMode.CUSTOM,
+    )
     .reduce((total, reservation) => total + reservation.peopleCount, 0);
   const remainingSeats =
     room.capacity == null ? null : Math.max(room.capacity - confirmedSharedSeats, 0);
