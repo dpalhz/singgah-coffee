@@ -114,12 +114,18 @@ function buildEventPayload(formData: FormData, publicationStatus: PublicationSta
   const plainBody = stripHtml(body);
   const excerpt = excerptInput || description || plainBody.slice(0, 180);
 
+  const eventDateStr = String(formData.get("eventDate") || "").trim();
+  const eventDate = eventDateStr ? new Date(eventDateStr) : null;
+  if (!eventDate || Number.isNaN(eventDate.getTime())) {
+    throw new Error("Invalid event date");
+  }
+
   return {
     title,
     description: description || excerpt || null,
     excerpt: excerpt || null,
     body,
-    eventDate: new Date(String(formData.get("eventDate"))),
+    eventDate,
     startTime: String(formData.get("startTime") || "").trim() || null,
     endTime: String(formData.get("endTime") || "").trim() || null,
     location: String(formData.get("location") || "Singgah Coffee").trim(),
