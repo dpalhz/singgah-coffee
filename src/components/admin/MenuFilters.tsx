@@ -5,6 +5,7 @@ import type { MenuCategory } from "@prisma/client";
 import { Grid2X2, ListFilter, Search, Table2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { FieldTrigger, Input } from "@/components/ui/Field";
 import { formatText, t } from "@/lib/i18n";
 
 const SEARCH_DEBOUNCE_MS = 450;
@@ -129,15 +130,14 @@ export function MenuFilters({
         <label className="text-xs font-bold tracking-[0.16em] uppercase" htmlFor="menu-q">
           {t("admin.menu.filter.search")}
         </label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-          <input
-            className="input min-h-10 rounded-lg py-2 pr-3 text-sm"
+        <div>
+          <Input
+            inputClassName="!h-10 rounded-lg py-2 pr-3 text-sm"
             id="menu-q"
             name="q"
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("admin.menu.filter.searchPlaceholder")}
-            style={{ paddingLeft: "2.75rem" }}
+            prefix={<Search className="h-4 w-4" />}
             value={query}
           />
         </div>
@@ -283,15 +283,14 @@ function FilterDropdown({
     <div className="grid min-w-[180px] flex-1 gap-1.5">
       <label className="text-xs font-bold tracking-[0.16em] uppercase">{label}</label>
       <div className="relative">
-        <button
+        <FieldTrigger
           aria-expanded={open}
-          className="input flex min-h-10 cursor-pointer items-center justify-between rounded-lg py-2 text-left text-sm"
+          className="rounded-lg text-sm"
           onClick={setOpen}
-          type="button"
+          suffix={<ListFilter className="h-4 w-4" />}
         >
-          <span className="truncate">{value}</span>
-          <ListFilter className="h-4 w-4 shrink-0 text-[var(--muted)]" />
-        </button>
+          {value}
+        </FieldTrigger>
         {open ? (
           <div className="card absolute top-[calc(100%+0.5rem)] left-0 z-20 grid min-w-full gap-2 p-3">
             {children}

@@ -2,8 +2,9 @@
 
 import type { MenuCategory, MenuItem } from "@prisma/client";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ImagePlus, Link2, Trash2 } from "lucide-react";
+import { ImagePlus, Link2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { t } from "@/lib/i18n";
 
 export function MenuEditorFields({
@@ -77,25 +78,17 @@ export function MenuEditorFields({
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="grid gap-2">
-            <label className="text-sm font-bold" htmlFor="name">
-              {t("admin.menu.menuName")}
-            </label>
-            <input
-              className="input"
+          <Field htmlFor="name" label={t("admin.menu.menuName")} required>
+            <Input
               defaultValue={menu?.name ?? ""}
               id="name"
               name="name"
               placeholder={t("admin.menu.form.namePlaceholder")}
               required
             />
-          </div>
-          <div className="grid gap-2">
-            <label className="text-sm font-bold" htmlFor="price">
-              {t("admin.menu.price")}
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field htmlFor="price" label={t("admin.menu.price")} required>
+            <Input
               defaultValue={menu?.price.toString() ?? ""}
               id="price"
               min="0"
@@ -104,56 +97,42 @@ export function MenuEditorFields({
               required
               type="number"
             />
-          </div>
+          </Field>
         </div>
 
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="description">
-            {t("admin.menu.description")}
-          </label>
-          <textarea
-            className="input min-h-28"
+        <Field htmlFor="description" label={t("admin.menu.description")}>
+          <Textarea
+            className="min-h-28"
             defaultValue={menu?.description ?? ""}
             id="description"
             name="description"
             placeholder={t("admin.menu.form.descriptionPlaceholder")}
           />
-        </div>
+        </Field>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="grid gap-2">
-            <label className="text-sm font-bold" htmlFor="categoryId">
-              {t("table.category")}
-            </label>
-            <div className="relative">
-              <select
-                className="input appearance-none pr-10"
-                defaultValue={menu?.categoryId ?? categories[0]?.id}
-                disabled={!categories.length}
-                id="categoryId"
-                name="categoryId"
-                required
-              >
-                {categories.length ? (
-                  categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))
-                ) : (
-                  <option value="">{t("admin.menu.form.createCategoryFirst")}</option>
-                )}
-              </select>
-              <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-            </div>
-          </div>
+          <Field htmlFor="categoryId" label={t("table.category")} required>
+            <Select
+              defaultValue={menu?.categoryId ?? categories[0]?.id}
+              disabled={!categories.length}
+              id="categoryId"
+              name="categoryId"
+              required
+            >
+              {categories.length ? (
+                categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))
+              ) : (
+                <option value="">{t("admin.menu.form.createCategoryFirst")}</option>
+              )}
+            </Select>
+          </Field>
 
-          <div className="grid gap-2">
-            <label className="text-sm font-bold" htmlFor="discountPercent">
-              {t("admin.menu.form.discountPercent")}
-            </label>
-            <input
-              className="input"
+          <Field htmlFor="discountPercent" label={t("admin.menu.form.discountPercent")}>
+            <Input
               defaultValue={menu?.discountPercent ?? 0}
               id="discountPercent"
               max="100"
@@ -162,7 +141,7 @@ export function MenuEditorFields({
               placeholder="0"
               type="number"
             />
-          </div>
+          </Field>
         </div>
 
         <div className="grid gap-2">
@@ -277,23 +256,24 @@ export function MenuEditorFields({
           </div>
         </div>
 
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="imageUrl">
+        <Field
+          description={t("admin.menu.form.imageUrlHint")}
+          htmlFor="imageUrl"
+          label={
             <span className="inline-flex items-center gap-2">
               <Link2 className="h-4 w-4 text-[var(--muted)]" />
               {t("admin.menu.imageUrl")}
             </span>
-          </label>
-          <input
-            className="input"
+          }
+        >
+          <Input
             id="imageUrl"
             name="imageUrl"
             onChange={handleFallbackUrlChange}
             placeholder="https://"
             value={fallbackUrl}
           />
-          <p className="subtle text-xs">{t("admin.menu.form.imageUrlHint")}</p>
-        </div>
+        </Field>
       </section>
 
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4 md:p-5">

@@ -4,10 +4,12 @@ import { db } from "@/lib/db";
 import { getEventHeroAlt, getEventHeroImage } from "@/lib/events";
 import { formatDate, formatEventTimeRange } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { requirePublicPanel } from "@/lib/public-panels";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
 
 export default async function Page() {
+  await requirePublicPanel("events");
   const data = await db.event.findMany({
     where: { publicationStatus: "PUBLISHED" },
     include: { images: { orderBy: { displayOrder: "asc" } } },

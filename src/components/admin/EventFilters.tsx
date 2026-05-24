@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { CalendarDays, Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { FieldTrigger, Input } from "@/components/ui/Field";
 import { formatText, t } from "@/lib/i18n";
 
 const SEARCH_DEBOUNCE_MS = 450;
@@ -124,14 +125,14 @@ export function EventFilters({ q, dateFrom, dateTo, status, publicationStatus }:
         <label className="text-xs font-bold tracking-[0.16em] uppercase" htmlFor="q">
           {t("admin.events.filter.search")}
         </label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-          <input
-            className="input input-with-leading-icon min-h-10 rounded-lg py-2 pr-3 text-sm"
+        <div>
+          <Input
+            inputClassName="!h-10 rounded-lg py-2 pr-3 text-sm"
             id="q"
             name="q"
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("admin.events.filter.searchPlaceholder")}
+            prefix={<Search className="h-4 w-4" />}
             value={query}
           />
         </div>
@@ -142,23 +143,22 @@ export function EventFilters({ q, dateFrom, dateTo, status, publicationStatus }:
           {t("admin.events.filter.dateRange")}
         </label>
         <div className="relative">
-          <button
+          <FieldTrigger
             aria-expanded={openDropdown === "date"}
-            className="input flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-lg py-2 text-left text-sm"
+            className="rounded-lg text-sm"
             onClick={() => setOpenDropdown((current) => (current === "date" ? null : "date"))}
-            type="button"
+            suffix={<CalendarDays className="h-4 w-4" />}
           >
-            <span className="truncate">{getDateRangeLabel(dateFrom, dateTo)}</span>
-            <CalendarDays className="h-4 w-4 shrink-0 text-[var(--muted)]" />
-          </button>
+            {getDateRangeLabel(dateFrom, dateTo)}
+          </FieldTrigger>
           {openDropdown === "date" ? (
             <div className="card absolute top-[calc(100%+0.5rem)] left-0 z-20 grid w-[min(22rem,calc(100vw-2rem))] gap-3 p-3">
               <div className="grid gap-1.5">
                 <label className="text-xs font-bold tracking-[0.16em] uppercase" htmlFor="dateFrom">
                   {t("admin.events.filter.dateFrom")}
                 </label>
-                <input
-                  className="input min-h-10 rounded-lg py-2 text-sm"
+                <Input
+                  className="!h-10 rounded-lg py-2 text-sm"
                   id="dateFrom"
                   onChange={(event) => setPendingDateFrom(event.target.value)}
                   type="date"
@@ -169,8 +169,8 @@ export function EventFilters({ q, dateFrom, dateTo, status, publicationStatus }:
                 <label className="text-xs font-bold tracking-[0.16em] uppercase" htmlFor="dateTo">
                   {t("admin.events.filter.dateTo")}
                 </label>
-                <input
-                  className="input min-h-10 rounded-lg py-2 text-sm"
+                <Input
+                  className="!h-10 rounded-lg py-2 text-sm"
                   id="dateTo"
                   onChange={(event) => setPendingDateTo(event.target.value)}
                   type="date"
@@ -210,17 +210,18 @@ export function EventFilters({ q, dateFrom, dateTo, status, publicationStatus }:
           {t("admin.events.eventStatus")}
         </label>
         <div className="relative">
-          <button
+          <FieldTrigger
             aria-expanded={openDropdown === "status"}
-            className="input flex min-h-10 cursor-pointer items-center justify-between rounded-lg py-2 text-left text-sm"
+            className="rounded-lg text-sm"
             onClick={() => setOpenDropdown((current) => (current === "status" ? null : "status"))}
-            type="button"
+            suffix={
+              <span className={openDropdown === "status" ? "rotate-180 text-xs transition" : "text-xs transition"}>
+                ▾
+              </span>
+            }
           >
-            <span>{getMultiSelectLabel(selectedStatus, EVENT_STATUS_OPTIONS)}</span>
-            <span className={openDropdown === "status" ? "subtle rotate-180 text-xs transition" : "subtle text-xs transition"}>
-              ▾
-            </span>
-          </button>
+            {getMultiSelectLabel(selectedStatus, EVENT_STATUS_OPTIONS)}
+          </FieldTrigger>
           {openDropdown === "status" ? (
             <div className="card absolute top-[calc(100%+0.5rem)] left-0 z-20 grid min-w-full gap-2 p-3">
               {EVENT_STATUS_OPTIONS.map((option) => (
@@ -249,21 +250,22 @@ export function EventFilters({ q, dateFrom, dateTo, status, publicationStatus }:
           {t("admin.events.publicationStatus")}
         </label>
         <div className="relative">
-          <button
+          <FieldTrigger
             aria-expanded={openDropdown === "publicationStatus"}
-            className="input flex min-h-10 cursor-pointer items-center justify-between rounded-lg py-2 text-left text-sm"
+            className="rounded-lg text-sm"
             onClick={() => setOpenDropdown((current) => (current === "publicationStatus" ? null : "publicationStatus"))}
-            type="button"
+            suffix={
+              <span
+                className={
+                  openDropdown === "publicationStatus" ? "rotate-180 text-xs transition" : "text-xs transition"
+                }
+              >
+                ▾
+              </span>
+            }
           >
-            <span>{getMultiSelectLabel(selectedPublicationStatus, PUBLICATION_STATUS_OPTIONS)}</span>
-            <span
-              className={
-                openDropdown === "publicationStatus" ? "subtle rotate-180 text-xs transition" : "subtle text-xs transition"
-              }
-            >
-              ▾
-            </span>
-          </button>
+            {getMultiSelectLabel(selectedPublicationStatus, PUBLICATION_STATUS_OPTIONS)}
+          </FieldTrigger>
           {openDropdown === "publicationStatus" ? (
             <div className="card absolute top-[calc(100%+0.5rem)] left-0 z-20 grid min-w-full gap-2 p-3">
               {PUBLICATION_STATUS_OPTIONS.map((option) => (

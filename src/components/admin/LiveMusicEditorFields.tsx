@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import type { LiveMusicSchedule, LiveMusicScheduleType } from "@prisma/client";
-import { ChevronDown, ImagePlus, Mic2, Plus, Trash2 } from "lucide-react";
+import { ImagePlus, Mic2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, Select } from "@/components/ui/Field";
 import { t } from "@/lib/i18n";
 
 const WEEKDAY_OPTIONS = [
@@ -49,31 +50,23 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="grid gap-2">
-            <label className="text-sm font-bold" htmlFor="performerName">
-              {t("admin.music.performer")}
-            </label>
-            <input
-              className="input"
+          <Field htmlFor="performerName" label={t("admin.music.performer")} required>
+            <Input
               defaultValue={schedule?.performerName ?? ""}
               id="performerName"
               name="performerName"
               placeholder={t("admin.music.form.performerPlaceholder")}
               required
             />
-          </div>
-          <div className="grid gap-2">
-            <label className="text-sm font-bold" htmlFor="genre">
-              {t("admin.music.genre")}
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field htmlFor="genre" label={t("admin.music.genre")}>
+            <Input
               defaultValue={schedule?.genre ?? ""}
               id="genre"
               name="genre"
               placeholder={t("admin.music.form.genrePlaceholder")}
             />
-          </div>
+          </Field>
         </div>
 
         <label className="border-line flex min-h-12 items-center gap-3 rounded-xl border bg-[var(--input)] px-4 text-sm font-bold">
@@ -128,10 +121,11 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
           </>
         ) : null}
 
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="poster">
-            {t("admin.music.form.uploadPoster")}
-          </label>
+        <Field
+          description={t("admin.music.form.posterFormat")}
+          htmlFor="poster"
+          label={t("admin.music.form.uploadPoster")}
+        >
           <label
             className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-sm font-bold transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
             htmlFor="poster"
@@ -139,9 +133,8 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
             <ImagePlus size={16} />
             {t("admin.music.form.uploadPoster")}
           </label>
-          <p className="subtle text-xs">{t("admin.music.form.posterFormat")}</p>
           <input accept="image/*" className="sr-only" id="poster" name="poster" type="file" />
-        </div>
+        </Field>
 
       </section>
 
@@ -153,24 +146,17 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
           <h2 className="mt-2 text-xl font-black">{t("admin.music.form.scheduleTitle")}</h2>
         </div>
 
-        <div className="grid gap-2 md:max-w-xs">
-          <label className="text-sm font-bold" htmlFor="scheduleType">
-            {t("admin.music.form.scheduleType")}
-          </label>
-          <div className="relative">
-            <select
-              className="input appearance-none pr-10"
-              id="scheduleType"
-              name="scheduleType"
-              onChange={(event) => setScheduleType(event.target.value as LiveMusicScheduleType)}
-              value={scheduleType}
-            >
-              <option value="SPECIAL">{t("admin.music.type.special")}</option>
-              <option value="ROUTINE">{t("admin.music.type.routine")}</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-          </div>
-        </div>
+        <Field className="md:max-w-xs" htmlFor="scheduleType" label={t("admin.music.form.scheduleType")}>
+          <Select
+            id="scheduleType"
+            name="scheduleType"
+            onChange={(event) => setScheduleType(event.target.value as LiveMusicScheduleType)}
+            value={scheduleType}
+          >
+            <option value="SPECIAL">{t("admin.music.type.special")}</option>
+            <option value="ROUTINE">{t("admin.music.type.routine")}</option>
+          </Select>
+        </Field>
 
         <div
           className={
@@ -180,72 +166,61 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
           }
         >
           {scheduleType === "SPECIAL" ? (
-            <div className="grid gap-2">
-              <label className="text-sm font-bold" htmlFor="scheduleDate">
-                {t("admin.music.form.specialDate")}
-              </label>
-              <input
-                className="input"
+            <Field
+              htmlFor="scheduleDate"
+              label={t("admin.music.form.specialDate")}
+              required={scheduleType === "SPECIAL"}
+            >
+              <Input
                 defaultValue={scheduleDateValue}
                 id="scheduleDate"
                 name="scheduleDate"
                 required={scheduleType === "SPECIAL"}
                 type="date"
               />
-            </div>
+            </Field>
           ) : null}
 
           {scheduleType === "ROUTINE" && isEditing ? (
-            <div className="grid gap-2">
-              <label className="text-sm font-bold" htmlFor="weekday">
-                {t("admin.music.form.weekday")}
-              </label>
-              <div className="relative">
-                <select
-                  className="input appearance-none pr-10"
-                  defaultValue={routineWeekdayValue}
-                  id="weekday"
-                  name="weekday"
-                  required={scheduleType === "ROUTINE"}
-                >
-                  <option value="">-</option>
-                  {WEEKDAY_OPTIONS.map((day) => (
-                    <option key={day.value} value={day.value}>
-                      {t(day.key)}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-              </div>
-            </div>
+            <Field
+              htmlFor="weekday"
+              label={t("admin.music.form.weekday")}
+              required={scheduleType === "ROUTINE"}
+            >
+              <Select
+                defaultValue={routineWeekdayValue}
+                id="weekday"
+                name="weekday"
+                required={scheduleType === "ROUTINE"}
+              >
+                <option value="">-</option>
+                {WEEKDAY_OPTIONS.map((day) => (
+                  <option key={day.value} value={day.value}>
+                    {t(day.key)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
           ) : null}
 
-          <div className="grid gap-2">
-            <label className="text-sm font-bold" htmlFor="startTime">
-              {t("admin.events.startTime")}
-            </label>
-            <input
-              className="input"
+          <Field htmlFor="startTime" label={t("admin.events.startTime")} required>
+            <Input
               defaultValue={schedule?.startTime ?? ""}
               id="startTime"
               name="startTime"
               placeholder="20:00"
               required
             />
-          </div>
-          <div className="grid gap-2">
-            <label className="text-sm font-bold" htmlFor="endTime">
-              {t("admin.events.endTime")}
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field htmlFor="endTime" label={t("admin.events.endTime")} required>
+            <Input
               defaultValue={schedule?.endTime ?? ""}
               id="endTime"
               name="endTime"
               placeholder="23:00"
               required
             />
-          </div>
+          </Field>
         </div>
 
         {scheduleType === "ROUTINE" && isEditing ? (

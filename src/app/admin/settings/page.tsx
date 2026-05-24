@@ -1,9 +1,12 @@
-import { Globe, Mail, MapPin, MessageCircle, Settings2 } from "lucide-react";
+import { Eye, Globe, MapPin, MessageCircle, Settings2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { PublicPanelGroupManager } from "@/components/admin/PublicPanelGroupManager";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { getPublicPanels } from "@/lib/public-panels";
 import { updateSettings } from "./actions";
 
 function SectionHeader({
@@ -28,30 +31,16 @@ function SectionHeader({
   );
 }
 
-function FormField({
-  label,
-  children,
-  hint,
-}: {
-  label: string;
-  children: React.ReactNode;
-  hint?: string;
-}) {
-  return (
-    <div className="grid gap-1.5 self-start">
-      <label className="text-sm font-bold text-[var(--primary)]">{label}</label>
-      {children}
-      {hint ? <p className="subtle text-xs">{hint}</p> : null}
-    </div>
-  );
-}
-
 export default async function Page() {
-  const [s, c, m] = await Promise.all([
+  const [s, c, m, panels] = await Promise.all([
     db.siteSetting.findFirst(),
     db.contactInfo.findFirst(),
     db.mapEmbed.findFirst(),
+    getPublicPanels(),
   ]);
+  const panelGroupOptions = Array.from(
+    new Set(["Jelajah", "Bantuan", ...panels.map((panel) => panel.navGroup).filter(Boolean)]),
+  );
 
   return (
     <AdminShell title={t("admin.settings.title")}>
@@ -68,50 +57,62 @@ export default async function Page() {
 
               <div className="grid gap-4">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <FormField label={t("admin.settings.siteName")}>
-                    <input
-                      className="input"
+                  <Field htmlFor="siteName" label={t("admin.settings.siteName")}>
+                    <Input
                       defaultValue={s?.siteName ?? ""}
+                      id="siteName"
                       name="siteName"
                       placeholder="Singgah Coffee & Eatery"
                     />
-                  </FormField>
-                  <FormField label={t("admin.settings.seoTitle")}>
-                    <input
-                      className="input"
+                  </Field>
+                  <Field htmlFor="seoTitle" label={t("admin.settings.seoTitle")}>
+                    <Input
                       defaultValue={s?.seoTitle ?? ""}
+                      id="seoTitle"
                       name="seoTitle"
                       placeholder="Singgah Coffee — Kopi, Kerja, Komunitas"
                     />
-                  </FormField>
+                  </Field>
                 </div>
 
-                <FormField hint="Muncul di hasil pencarian Google." label={t("admin.settings.seoDescription")}>
-                  <textarea
-                    className="input min-h-20 resize-y"
+                <Field
+                  description="Muncul di hasil pencarian Google."
+                  htmlFor="seoDescription"
+                  label={t("admin.settings.seoDescription")}
+                >
+                  <Textarea
                     defaultValue={s?.seoDescription ?? ""}
+                    id="seoDescription"
                     name="seoDescription"
                     placeholder="Kopi, makanan, ruang kerja, live music, dan ruang komunitas di Padang."
                   />
-                </FormField>
+                </Field>
 
-                <FormField hint="Ditampilkan di bagian bawah setiap halaman." label={t("admin.settings.footerText")}>
-                  <textarea
-                    className="input min-h-20 resize-y"
+                <Field
+                  description="Ditampilkan di bagian bawah setiap halaman."
+                  htmlFor="footerText"
+                  label={t("admin.settings.footerText")}
+                >
+                  <Textarea
                     defaultValue={s?.footerText ?? ""}
+                    id="footerText"
                     name="footerText"
                     placeholder="© 2026 Singgah Coffee & Eatery. All rights reserved."
                   />
-                </FormField>
+                </Field>
 
-                <FormField hint="Nomor WhatsApp default untuk tombol kontak global." label={t("admin.settings.defaultWhatsapp")}>
-                  <input
-                    className="input"
+                <Field
+                  description="Nomor WhatsApp default untuk tombol kontak global."
+                  htmlFor="defaultWhatsapp"
+                  label={t("admin.settings.defaultWhatsapp")}
+                >
+                  <Input
                     defaultValue={s?.defaultWhatsapp ?? ""}
+                    id="defaultWhatsapp"
                     name="defaultWhatsapp"
                     placeholder="6281234567890"
                   />
-                </FormField>
+                </Field>
               </div>
             </section>
           </StaggerItem>
@@ -127,53 +128,176 @@ export default async function Page() {
 
               <div className="grid gap-4">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <FormField label={t("admin.settings.contactEmail")}>
-                    <input
-                      className="input"
+                  <Field htmlFor="contactEmail" label={t("admin.settings.contactEmail")}>
+                    <Input
                       defaultValue={c?.email ?? ""}
+                      id="contactEmail"
                       name="contactEmail"
                       placeholder="hello@singgah.coffee"
                       type="email"
                     />
-                  </FormField>
-                  <FormField label={t("admin.settings.contactWhatsapp")}>
-                    <input
-                      className="input"
+                  </Field>
+                  <Field htmlFor="contactWhatsapp" label={t("admin.settings.contactWhatsapp")}>
+                    <Input
                       defaultValue={c?.whatsapp ?? ""}
+                      id="contactWhatsapp"
                       name="contactWhatsapp"
                       placeholder="6281234567890"
                     />
-                  </FormField>
+                  </Field>
                 </div>
 
-                <FormField label={t("admin.settings.address")}>
-                  <textarea
-                    className="input min-h-20 resize-y"
+                <Field htmlFor="address" label={t("admin.settings.address")}>
+                  <Textarea
                     defaultValue={c?.address ?? ""}
+                    id="address"
                     name="address"
                     placeholder="Jl. Contoh No. 1, Padang, Sumatera Barat"
                   />
-                </FormField>
+                </Field>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                  <FormField hint="Format: 08:00 - 23:00" label={t("admin.settings.openingHours")}>
-                    <input
-                      className="input"
+                  <Field
+                    description="Format: 08:00 - 23:00"
+                    htmlFor="openingHours"
+                    label={t("admin.settings.openingHours")}
+                  >
+                    <Input
                       defaultValue={c?.openingHours ?? ""}
+                      id="openingHours"
                       name="openingHours"
                       placeholder="08:00 - 23:00"
                     />
-                  </FormField>
-                  <FormField hint="Link tombol 'Buka di Maps'." label={t("admin.settings.googleMapsUrl")}>
-                    <input
-                      className="input"
+                  </Field>
+                  <Field
+                    description="Link tombol 'Buka di Maps'."
+                    htmlFor="googleMapsUrl"
+                    label={t("admin.settings.googleMapsUrl")}
+                  >
+                    <Input
                       defaultValue={c?.googleMapsUrl ?? ""}
+                      id="googleMapsUrl"
                       name="googleMapsUrl"
                       placeholder="https://maps.google.com/..."
                       type="url"
                     />
-                  </FormField>
+                  </Field>
                 </div>
+              </div>
+            </section>
+          </StaggerItem>
+
+          {/* Public Panels */}
+          <StaggerItem>
+            <section className="card grid gap-6 p-6">
+              <SectionHeader
+                description={t("admin.panels.settingsDescription")}
+                icon={Eye}
+                title={t("admin.panels.title")}
+              />
+
+              <PublicPanelGroupManager
+                embedded
+                groups={panelGroupOptions}
+              />
+
+              <div className="grid gap-5">
+                {panels.map((panel, index) => (
+                  <div
+                    className="grid gap-6 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 xl:grid-cols-[minmax(0,1fr)_minmax(30rem,42rem)_10rem] xl:items-start"
+                    key={panel.key}
+                  >
+                    <div className="min-w-0">
+                      <p className="font-black">{panel.label}</p>
+                      <p className="subtle mt-1 text-sm">
+                        {panel.href} · {panel.navGroup || t("admin.panels.directNav")}
+                      </p>
+                    </div>
+
+                    <div className="border-line grid gap-5 rounded-xl border bg-[var(--page)] p-4 md:grid-cols-[minmax(14rem,1fr)_9rem_9rem] md:grid-rows-[auto_auto_auto] md:items-start md:gap-x-5 md:gap-y-2.5">
+                      <Field
+                        className="md:contents"
+                        description={t("admin.panels.groupHelp")}
+                        descriptionClassName="md:col-start-1 md:row-start-3"
+                        htmlFor={`settings_panel_group_${panel.key}`}
+                        label={t("admin.panels.group")}
+                        labelClassName="md:col-start-1 md:row-start-1"
+                      >
+                        <Input
+                          className="md:col-start-1 md:row-start-2"
+                          defaultValue={panel.navGroup}
+                          id={`settings_panel_group_${panel.key}`}
+                          name={`panel_group_${panel.key}`}
+                          placeholder={t("admin.panels.groupPlaceholder")}
+                        />
+                      </Field>
+
+                      <Field
+                        className="md:contents"
+                        htmlFor={`settings_panel_nav_order_${panel.key}`}
+                        label={t("admin.panels.navOrder")}
+                        labelClassName="md:col-start-2 md:row-start-1"
+                      >
+                        <Select
+                          className="md:col-start-2 md:row-start-2"
+                          defaultValue={String(panel.navGroupOrder || index + 1)}
+                          id={`settings_panel_nav_order_${panel.key}`}
+                          name={`panel_nav_order_${panel.key}`}
+                        >
+                          {panels.map((item, orderIndex) => (
+                            <option key={item.key} value={orderIndex + 1}>
+                              {orderIndex + 1}
+                            </option>
+                          ))}
+                        </Select>
+                        <span className="hidden md:col-start-2 md:row-start-3 md:block" />
+                      </Field>
+
+                      <Field
+                        className="md:contents"
+                        htmlFor={`settings_panel_order_${panel.key}`}
+                        label={t("admin.panels.itemOrder")}
+                        labelClassName="md:col-start-3 md:row-start-1"
+                      >
+                        <Select
+                          className="md:col-start-3 md:row-start-2"
+                          defaultValue={String(panel.displayOrder || index + 1)}
+                          id={`settings_panel_order_${panel.key}`}
+                          name={`panel_order_${panel.key}`}
+                        >
+                          {panels.map((item, orderIndex) => (
+                            <option key={item.key} value={orderIndex + 1}>
+                              {orderIndex + 1}
+                            </option>
+                          ))}
+                        </Select>
+                        <span className="hidden md:col-start-3 md:row-start-3 md:block" />
+                      </Field>
+                    </div>
+
+                    <div className="border-line grid gap-3 rounded-xl border bg-[var(--page)] p-4">
+                      <label className="flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm font-bold hover:bg-[var(--surface)]">
+                        <input
+                          className="accent-[var(--accent)]"
+                          defaultChecked={panel.isEnabled}
+                          name={`panel_enabled_${panel.key}`}
+                          type="checkbox"
+                        />
+                        {t("admin.panels.active")}
+                      </label>
+
+                      <label className="flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm font-bold hover:bg-[var(--surface)]">
+                        <input
+                          className="accent-[var(--accent)]"
+                          defaultChecked={panel.showInNavbar}
+                          name={`panel_nav_${panel.key}`}
+                          type="checkbox"
+                        />
+                        {t("admin.panels.showInNav")}
+                      </label>
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
           </StaggerItem>
@@ -189,43 +313,51 @@ export default async function Page() {
 
               <div className="grid gap-4">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <FormField label={t("admin.settings.mapTitle")}>
-                    <input
-                      className="input"
+                  <Field htmlFor="mapTitle" label={t("admin.settings.mapTitle")}>
+                    <Input
                       defaultValue={m?.title ?? ""}
+                      id="mapTitle"
                       name="mapTitle"
                       placeholder="Lokasi Singgah Coffee"
                     />
-                  </FormField>
-                  <FormField label={t("admin.settings.mapThumbnailUrl")} hint="URL gambar thumbnail peta.">
-                    <input
-                      className="input"
+                  </Field>
+                  <Field
+                    description="URL gambar thumbnail peta."
+                    htmlFor="mapThumbnailUrl"
+                    label={t("admin.settings.mapThumbnailUrl")}
+                  >
+                    <Input
                       defaultValue={m?.thumbnailUrl ?? ""}
+                      id="mapThumbnailUrl"
                       name="mapThumbnailUrl"
                       placeholder="https://..."
                       type="url"
                     />
-                  </FormField>
+                  </Field>
                 </div>
 
-                <FormField label={t("admin.settings.mapDescription")}>
-                  <textarea
-                    className="input min-h-20 resize-y"
+                <Field htmlFor="mapDescription" label={t("admin.settings.mapDescription")}>
+                  <Textarea
                     defaultValue={m?.description ?? ""}
+                    id="mapDescription"
                     name="mapDescription"
                     placeholder="Deskripsi singkat tentang lokasi."
                   />
-                </FormField>
+                </Field>
 
-                <FormField hint="URL iframe embed dari Google Maps. Paste dari Google Maps > Share > Embed." label={t("admin.settings.mapEmbedUrl")}>
-                  <input
-                    className="input"
+                <Field
+                  description="URL iframe embed dari Google Maps. Paste dari Google Maps > Share > Embed."
+                  htmlFor="mapEmbedUrl"
+                  label={t("admin.settings.mapEmbedUrl")}
+                >
+                  <Input
                     defaultValue={m?.embedUrl ?? ""}
+                    id="mapEmbedUrl"
                     name="mapEmbedUrl"
                     placeholder="https://www.google.com/maps/embed?pb=..."
                     type="url"
                   />
-                </FormField>
+                </Field>
               </div>
             </section>
           </StaggerItem>
@@ -247,4 +379,3 @@ export default async function Page() {
     </AdminShell>
   );
 }
-

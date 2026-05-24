@@ -362,3 +362,19 @@ model MediaAsset {
 
   @@map("media_assets")
 }
+
+model PublicPanel {
+  id           String   @id @default(cuid()) @map("id")
+  key          String   @unique
+  label        String
+  href         String
+  navGroup     String   @map("nav_group")
+  displayOrder Int      @default(0) @map("display_order")
+  navGroupOrder Int     @default(0) @map("nav_group_order")
+  isEnabled    Boolean  @default(true) @map("is_enabled")
+  showInNavbar Boolean  @default(true) @map("show_in_navbar")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("public_panels")
+}

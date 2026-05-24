@@ -1,10 +1,12 @@
 import Image from "next/image";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { requirePublicPanel } from "@/lib/public-panels";
 import { RevealSection } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
 
 export default async function Page() {
+  await requirePublicPanel("about");
   const about = await db.aboutContent.findFirst({ where: { isActive: true } });
   return (
     <>

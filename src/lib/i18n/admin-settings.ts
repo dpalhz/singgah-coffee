@@ -1,0 +1,23 @@
+export const adminSettingsTranslations = {
+  "admin.settings.title": "Pengaturan Website",
+  "admin.settings.siteName": "Nama website",
+  "admin.settings.seoTitle": "Judul SEO",
+  "admin.settings.seoDescription": "Deskripsi SEO",
+  "admin.settings.footerText": "Teks footer",
+  "admin.settings.defaultWhatsapp": "WhatsApp default",
+  "admin.settings.contactTitle": "Kontak & Lokasi",
+  "admin.settings.contactEmail": "Email kontak",
+  "admin.settings.contactWhatsapp": "WhatsApp kontak",
+  "admin.settings.address": "Alamat",
+  "admin.settings.openingHours": "Jam buka",
+  "admin.settings.googleMapsUrl": "URL Google Maps",
+  "admin.settings.mapTitle": "Judul peta",
+  "admin.settings.mapDescription": "Deskripsi peta",
+  "admin.settings.mapEmbedUrl": "URL embed Google Maps",
+  "admin.settings.mapThumbnailUrl": "URL thumbnail peta",
+  "admin.settings.siteTitle": "SEO & Website",
+  "admin.settings.save": "Simpan Pengaturan",
+  "admin.settings.toast.saved": "Pengaturan berhasil disimpan.",
+  "admin.settings.toast.panelMigrationRequired":
+    "Pengaturan berhasil disimpan, tapi panel publik belum tersimpan karena migration belum dijalankan.",
+} as const;

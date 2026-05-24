@@ -8,6 +8,7 @@ import type { DashboardCalendarEvent, DashboardCalendarPayload } from "@/lib/das
 import { formatEventTimeRange } from "@/lib/format";
 import { formatText, t } from "@/lib/i18n";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { Input } from "@/components/ui/Field";
 
 const WEEKDAY_COLUMNS = [
   { label: t("admin.dashboard.weekday.monShort"), value: 1 },
@@ -112,8 +113,8 @@ export function DashboardEventCalendar({ initialData }: DashboardEventCalendarPr
             <span className="text-xs font-black text-[var(--muted)] uppercase">
               {t("admin.dashboard.calendar.monthYear")}
             </span>
-            <input
-              className="input min-h-10 w-40 py-2 text-sm"
+            <Input
+              className="!h-10 !w-40 py-2 text-sm"
               onChange={(event) => handleMonthChange(event.target.value)}
               type="month"
               value={data.month}

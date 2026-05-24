@@ -281,6 +281,18 @@ export function AdminTablePageSkeleton({ title }: { title: string }) {
   );
 }
 
+export function AdminStatsTableSkeleton({ title }: { title: string }) {
+  return (
+    <AdminShell title={title}>
+      <AdminStatsCardsSkeleton count={3} className="grid gap-4 md:grid-cols-3" />
+      <div className="mt-6 grid gap-6">
+        <AdminActionHeaderSkeleton />
+        <AdminTableSkeleton />
+      </div>
+    </AdminShell>
+  );
+}
+
 export function AdminRoomsSkeleton() {
   return (
     <AdminShell title="Manajemen Ruangan">

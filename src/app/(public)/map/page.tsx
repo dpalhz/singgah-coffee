@@ -2,11 +2,13 @@ import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { requirePublicPanel } from "@/lib/public-panels";
 import { RevealSection } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
 import { Button, buttonVariants } from "@/components/ui/Button";
 
 export default async function Page() {
+  await requirePublicPanel("map");
   const [map, contact] = await Promise.all([
     db.mapEmbed.findFirst({ where: { isActive: true } }),
     db.contactInfo.findFirst(),

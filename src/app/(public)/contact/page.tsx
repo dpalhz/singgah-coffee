@@ -1,11 +1,13 @@
 import { MapPin } from "lucide-react";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { requirePublicPanel } from "@/lib/public-panels";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/Button";
 
 export default async function Page() {
+  await requirePublicPanel("contact");
   const c = await db.contactInfo.findFirst();
   const admins = await db.adminContact.findMany({
     where: { isActive: true },
