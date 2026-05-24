@@ -26,7 +26,7 @@ export function FaqForm({ action, faq }: FaqFormProps) {
           size="sm"
           variant="ghost"
         >
-          Kembali
+          {t("common.back")}
         </Button>
         <h1 className="text-xl font-black">
           {isEditing ? t("admin.faq.edit") : t("admin.faq.add")}

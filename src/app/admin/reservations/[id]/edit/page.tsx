@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { db } from "@/lib/db";
 import { formatDate, waLink } from "@/lib/format";
-import { formatText, reservationTypeLabel, statusLabel } from "@/lib/i18n";
+import { formatText, reservationTypeLabel, statusLabel, t } from "@/lib/i18n";
 import { bookingModeLabel, checkReservationCapacity } from "@/lib/reservations";
 import { deleteReservation, updateReservationDetails, updateStatus } from "../../actions";
 
@@ -42,7 +42,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             prefix={<ArrowLeft className="h-4 w-4" />}
             variant="secondary"
           >
-            Kembali
+            {t("common.back")}
           </Button>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -161,23 +161,24 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
           <form action={updateReservationDetails.bind(null, reservation.id)} className="grid gap-4">
             <div className="grid gap-4 md:grid-cols-3">
-              <Field label="Mode booking">
-                <Select defaultValue={reservation.bookingMode} name="bookingMode">
+              <Field htmlFor="bookingMode" label="Mode booking">
+                <Select defaultValue={reservation.bookingMode} id="bookingMode" name="bookingMode">
                   <option value="SHARED">Sharing seat</option>
                   <option value="PRIVATE">Full privat</option>
                   <option value="CUSTOM">Custom admin</option>
                 </Select>
               </Field>
-              <Field label="Jumlah orang final">
+              <Field htmlFor="peopleCount" label="Jumlah orang final">
                 <Input
                   defaultValue={reservation.peopleCount}
+                  id="peopleCount"
                   min="1"
                   name="peopleCount"
                   type="number"
                 />
               </Field>
-              <Field label="Area / ruangan final">
-                <Select defaultValue={reservation.roomId ?? ""} name="roomId">
+              <Field htmlFor="roomId" label="Area / ruangan final">
+                <Select defaultValue={reservation.roomId ?? ""} id="roomId" name="roomId">
                   <option value="">Fleksibel / custom</option>
                   {rooms.map((room) => (
                     <option key={room.id} value={room.id}>
@@ -188,10 +189,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 </Select>
               </Field>
             </div>
-            <Field label="Catatan admin / kesepakatan final">
+            <Field htmlFor="adminNotes" label="Catatan admin / kesepakatan final">
               <Textarea
                 className="min-h-36"
                 defaultValue={reservation.adminNotes ?? ""}
+                id="adminNotes"
                 name="adminNotes"
                 placeholder="Contoh: pelanggan setuju full privat, min spend Rp250.000, tambah 2 kursi indoor bila tersedia."
               />

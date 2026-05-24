@@ -152,12 +152,14 @@ export function ReservationForm({
         <div className="public-form-grid-two grid gap-4">
           <Field
             error={state.fieldErrors?.customerName}
+            htmlFor="customerName"
             label="Nama lengkap"
             reserveDescriptionSpace
           >
             <Input
               autoComplete="name"
               defaultValue={values.customerName}
+              id="customerName"
               name="customerName"
               placeholder="Contoh: Dilla Putri"
               required
@@ -166,12 +168,14 @@ export function ReservationForm({
           <Field
             error={state.fieldErrors?.customerPhone}
             description="Gunakan nomor WhatsApp aktif."
+            htmlFor="customerPhone"
             label="Nomor WhatsApp"
             reserveDescriptionSpace
           >
             <Input
               autoComplete="tel"
               defaultValue={values.customerPhone}
+              id="customerPhone"
               inputMode="tel"
               name="customerPhone"
               placeholder="Contoh: 0812 3456 7890"
@@ -180,9 +184,14 @@ export function ReservationForm({
           </Field>
         </div>
 
-        <Field error={state.fieldErrors?.reservationType} label="Jenis reservasi">
+        <Field
+          error={state.fieldErrors?.reservationType}
+          htmlFor="reservationType"
+          label="Jenis reservasi"
+        >
           <Select
             defaultValue={values.reservationType ?? "Table Booking"}
+            id="reservationType"
             name="reservationType"
           >
             <option value="Table Booking">{t("reservation.type.table")}</option>
@@ -302,9 +311,15 @@ export function ReservationForm({
         </Field>
 
         <div className="public-form-grid-three grid gap-x-5 gap-y-4">
-          <Field error={state.fieldErrors?.reservationDate} label="Tanggal" reserveDescriptionSpace>
+          <Field
+            error={state.fieldErrors?.reservationDate}
+            htmlFor="reservationDate"
+            label="Tanggal"
+            reserveDescriptionSpace
+          >
             <Input
               defaultValue={values.reservationDate}
+              id="reservationDate"
               min={today}
               name="reservationDate"
               required
@@ -314,20 +329,28 @@ export function ReservationForm({
           <Field
             error={state.fieldErrors?.reservationTime}
             description="Pakai format 24 jam."
+            htmlFor="reservationTime"
             label="Jam kedatangan"
             reserveDescriptionSpace
           >
             <Input
               defaultValue={values.reservationTime}
+              id="reservationTime"
               name="reservationTime"
               placeholder="19:00"
               required
               type="time"
             />
           </Field>
-          <Field error={state.fieldErrors?.peopleCount} label="Jumlah orang" reserveDescriptionSpace>
+          <Field
+            error={state.fieldErrors?.peopleCount}
+            htmlFor="peopleCount"
+            label="Jumlah orang"
+            reserveDescriptionSpace
+          >
             <Input
               defaultValue={values.peopleCount ?? "2"}
+              id="peopleCount"
               min="1"
               name="peopleCount"
               required
@@ -339,11 +362,13 @@ export function ReservationForm({
         <Field
           error={state.fieldErrors?.notes}
           description="Tulis kebutuhan custom, contoh: ingin ruang privat 8 orang + tambahan 4 seat indoor."
+          htmlFor="notes"
           label="Catatan tambahan"
         >
           <Textarea
             className="min-h-32"
             defaultValue={values.notes}
+            id="notes"
             name="notes"
             placeholder={t("reservation.notes")}
           />

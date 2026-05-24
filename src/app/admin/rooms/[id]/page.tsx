@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { getAdminReturnTo } from "@/lib/admin-navigation";
 import { db } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
-import { statusLabel } from "@/lib/i18n";
+import { statusLabel, t } from "@/lib/i18n";
 import { bookingModeLabel } from "@/lib/reservations";
 import { deleteRoom, toggleRoomAvailability } from "../actions";
 
@@ -95,7 +95,7 @@ export default async function RoomDetailPage({
               size="sm"
               variant="ghost"
             >
-              Kembali
+              {t("common.back")}
             </Button>
             <div>
               <h1 className="text-xl font-black">{room.name}</h1>

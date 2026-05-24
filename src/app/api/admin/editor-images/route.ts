@@ -5,25 +5,35 @@ import { NextResponse } from "next/server";
 
 const uploadDir = path.join(process.cwd(), "public", "uploads", "editor");
 
-function extensionFromFile(file: File) {
-  const fromName = file.name.split(".").pop()?.toLowerCase();
-  if (fromName && fromName.length <= 5) return fromName;
-  if (file.type === "image/png") return "png";
-  if (file.type === "image/webp") return "webp";
-  return "jpg";
+const ALLOWED_MIME_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+
+function extensionFromMime(mime: string): string | null {
+  return ALLOWED_MIME_TYPES[mime] ?? null;
 }
 
 export async function POST(request: Request) {
   const formData = await request.formData();
   const file = formData.get("file");
 
-  if (!(file instanceof File) || !file.size || !file.type.startsWith("image/")) {
+  if (!(file instanceof File) || !file.size) {
     return NextResponse.json({ error: "Invalid file" }, { status: 400 });
+  }
+
+  const ext = extensionFromMime(file.type);
+  if (!ext) {
+    return NextResponse.json(
+      { error: "Unsupported image type. Allowed: JPEG, PNG, WebP, GIF." },
+      { status: 400 },
+    );
   }
 
   await mkdir(uploadDir, { recursive: true });
 
-  const ext = extensionFromFile(file);
   const fileName = `editor-${Date.now()}-${randomUUID()}.${ext}`;
   const outputPath = path.join(uploadDir, fileName);
   const bytes = Buffer.from(await file.arrayBuffer());

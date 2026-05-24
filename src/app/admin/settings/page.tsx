@@ -57,41 +57,58 @@ export default async function Page() {
 
               <div className="grid gap-4">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Field label={t("admin.settings.siteName")}>
+                  <Field htmlFor="siteName" label={t("admin.settings.siteName")}>
                     <Input
                       defaultValue={s?.siteName ?? ""}
+                      id="siteName"
                       name="siteName"
                       placeholder="Singgah Coffee & Eatery"
                     />
                   </Field>
-                  <Field label={t("admin.settings.seoTitle")}>
+                  <Field htmlFor="seoTitle" label={t("admin.settings.seoTitle")}>
                     <Input
                       defaultValue={s?.seoTitle ?? ""}
+                      id="seoTitle"
                       name="seoTitle"
                       placeholder="Singgah Coffee — Kopi, Kerja, Komunitas"
                     />
                   </Field>
                 </div>
 
-                <Field description="Muncul di hasil pencarian Google." label={t("admin.settings.seoDescription")}>
+                <Field
+                  description="Muncul di hasil pencarian Google."
+                  htmlFor="seoDescription"
+                  label={t("admin.settings.seoDescription")}
+                >
                   <Textarea
                     defaultValue={s?.seoDescription ?? ""}
+                    id="seoDescription"
                     name="seoDescription"
                     placeholder="Kopi, makanan, ruang kerja, live music, dan ruang komunitas di Padang."
                   />
                 </Field>
 
-                <Field description="Ditampilkan di bagian bawah setiap halaman." label={t("admin.settings.footerText")}>
+                <Field
+                  description="Ditampilkan di bagian bawah setiap halaman."
+                  htmlFor="footerText"
+                  label={t("admin.settings.footerText")}
+                >
                   <Textarea
                     defaultValue={s?.footerText ?? ""}
+                    id="footerText"
                     name="footerText"
                     placeholder="© 2026 Singgah Coffee & Eatery. All rights reserved."
                   />
                 </Field>
 
-                <Field description="Nomor WhatsApp default untuk tombol kontak global." label={t("admin.settings.defaultWhatsapp")}>
+                <Field
+                  description="Nomor WhatsApp default untuk tombol kontak global."
+                  htmlFor="defaultWhatsapp"
+                  label={t("admin.settings.defaultWhatsapp")}
+                >
                   <Input
                     defaultValue={s?.defaultWhatsapp ?? ""}
+                    id="defaultWhatsapp"
                     name="defaultWhatsapp"
                     placeholder="6281234567890"
                   />
@@ -111,42 +128,55 @@ export default async function Page() {
 
               <div className="grid gap-4">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Field label={t("admin.settings.contactEmail")}>
+                  <Field htmlFor="contactEmail" label={t("admin.settings.contactEmail")}>
                     <Input
                       defaultValue={c?.email ?? ""}
+                      id="contactEmail"
                       name="contactEmail"
                       placeholder="hello@singgah.coffee"
                       type="email"
                     />
                   </Field>
-                  <Field label={t("admin.settings.contactWhatsapp")}>
+                  <Field htmlFor="contactWhatsapp" label={t("admin.settings.contactWhatsapp")}>
                     <Input
                       defaultValue={c?.whatsapp ?? ""}
+                      id="contactWhatsapp"
                       name="contactWhatsapp"
                       placeholder="6281234567890"
                     />
                   </Field>
                 </div>
 
-                <Field label={t("admin.settings.address")}>
+                <Field htmlFor="address" label={t("admin.settings.address")}>
                   <Textarea
                     defaultValue={c?.address ?? ""}
+                    id="address"
                     name="address"
                     placeholder="Jl. Contoh No. 1, Padang, Sumatera Barat"
                   />
                 </Field>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Field description="Format: 08:00 - 23:00" label={t("admin.settings.openingHours")}>
+                  <Field
+                    description="Format: 08:00 - 23:00"
+                    htmlFor="openingHours"
+                    label={t("admin.settings.openingHours")}
+                  >
                     <Input
                       defaultValue={c?.openingHours ?? ""}
+                      id="openingHours"
                       name="openingHours"
                       placeholder="08:00 - 23:00"
                     />
                   </Field>
-                  <Field description="Link tombol 'Buka di Maps'." label={t("admin.settings.googleMapsUrl")}>
+                  <Field
+                    description="Link tombol 'Buka di Maps'."
+                    htmlFor="googleMapsUrl"
+                    label={t("admin.settings.googleMapsUrl")}
+                  >
                     <Input
                       defaultValue={c?.googleMapsUrl ?? ""}
+                      id="googleMapsUrl"
                       name="googleMapsUrl"
                       placeholder="https://maps.google.com/..."
                       type="url"
@@ -283,16 +313,22 @@ export default async function Page() {
 
               <div className="grid gap-4">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Field label={t("admin.settings.mapTitle")}>
+                  <Field htmlFor="mapTitle" label={t("admin.settings.mapTitle")}>
                     <Input
                       defaultValue={m?.title ?? ""}
+                      id="mapTitle"
                       name="mapTitle"
                       placeholder="Lokasi Singgah Coffee"
                     />
                   </Field>
-                  <Field description="URL gambar thumbnail peta." label={t("admin.settings.mapThumbnailUrl")}>
+                  <Field
+                    description="URL gambar thumbnail peta."
+                    htmlFor="mapThumbnailUrl"
+                    label={t("admin.settings.mapThumbnailUrl")}
+                  >
                     <Input
                       defaultValue={m?.thumbnailUrl ?? ""}
+                      id="mapThumbnailUrl"
                       name="mapThumbnailUrl"
                       placeholder="https://..."
                       type="url"
@@ -300,9 +336,10 @@ export default async function Page() {
                   </Field>
                 </div>
 
-                <Field label={t("admin.settings.mapDescription")}>
+                <Field htmlFor="mapDescription" label={t("admin.settings.mapDescription")}>
                   <Textarea
                     defaultValue={m?.description ?? ""}
+                    id="mapDescription"
                     name="mapDescription"
                     placeholder="Deskripsi singkat tentang lokasi."
                   />
@@ -310,10 +347,12 @@ export default async function Page() {
 
                 <Field
                   description="URL iframe embed dari Google Maps. Paste dari Google Maps > Share > Embed."
+                  htmlFor="mapEmbedUrl"
                   label={t("admin.settings.mapEmbedUrl")}
                 >
                   <Input
                     defaultValue={m?.embedUrl ?? ""}
+                    id="mapEmbedUrl"
                     name="mapEmbedUrl"
                     placeholder="https://www.google.com/maps/embed?pb=..."
                     type="url"

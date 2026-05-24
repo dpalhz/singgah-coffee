@@ -42,17 +42,19 @@ export default function LoginPage() {
           </p>
           <h1 className="mt-3 text-4xl font-black">{t("admin.login.title")}</h1>
           <div className="mt-8 grid gap-4">
-            <Field label={t("admin.login.email")}>
+            <Field htmlFor="email" label={t("admin.login.email")}>
               <Input
                 defaultValue="admin@singgahcoffee.test"
+                id="email"
                 name="email"
                 placeholder={t("admin.login.email")}
                 type="email"
               />
             </Field>
-            <Field label={t("admin.login.password")}>
+            <Field htmlFor="password" label={t("admin.login.password")}>
               <Input
                 defaultValue="Password@123"
+                id="password"
                 name="password"
                 placeholder={t("admin.login.password")}
                 type="password"

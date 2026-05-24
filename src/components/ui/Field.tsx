@@ -31,18 +31,26 @@ export function Field({
   reserveDescriptionSpace,
 }: FieldProps) {
   const descriptionText = error || description;
+  const labelContent = label ? (
+    <>
+      {label}
+      {required ? (
+        <span aria-hidden="true" className="ml-1 text-red-600">
+          *
+        </span>
+      ) : null}
+    </>
+  ) : null;
 
   return (
     <div className={clsx("grid gap-2 text-sm font-bold", className)}>
-      {label ? (
+      {labelContent && htmlFor ? (
         <label className={clsx("subtle", labelClassName)} htmlFor={htmlFor}>
-          {label}
-          {required ? (
-            <span aria-hidden="true" className="ml-1 text-red-600">
-              *
-            </span>
-          ) : null}
+          {labelContent}
         </label>
+      ) : null}
+      {labelContent && !htmlFor ? (
+        <span className={clsx("subtle", labelClassName)}>{labelContent}</span>
       ) : null}
       {children}
       {descriptionText || reserveDescriptionSpace ? (
@@ -96,7 +104,12 @@ export function Input({ className, inputClassName, prefix, suffix, ...props }: I
     );
   }
 
-  return <input {...props} className={clsx(controlClasses, "h-11 w-full px-3", className)} />;
+  return (
+    <input
+      {...props}
+      className={clsx(controlClasses, "h-11 w-full px-3", className, inputClassName)}
+    />
+  );
 }
 
 type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>;

@@ -6,6 +6,7 @@ import { ArrowLeft, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { createRoom, updateRoom } from "./actions";
+import { t } from "@/lib/i18n";
 
 type OperatingHour = { weekday: number; openTime: string; closeTime: string };
 
@@ -133,7 +134,7 @@ export function RoomForm({ room }: RoomFormProps) {
           size="sm"
           variant="ghost"
         >
-          Kembali
+          {t("common.back")}
         </Button>
         <h1 className="text-xl font-black">{isEditing ? "Edit Ruangan" : "Tambah Ruangan"}</h1>
       </div>

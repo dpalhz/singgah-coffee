@@ -99,8 +99,9 @@ export function PublicPanelGroupManager({
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="border-line grid gap-3 rounded-xl border bg-[var(--surface)] p-4">
-          <Field label={t("admin.panels.newGroup")}>
+          <Field htmlFor="public-panel-new-group" label={t("admin.panels.newGroup")}>
             <Input
+              id="public-panel-new-group"
               onChange={(event) => setNewGroup(event.target.value)}
               placeholder={t("admin.panels.groupPlaceholder")}
               value={newGroup}
@@ -119,9 +120,10 @@ export function PublicPanelGroupManager({
 
         <div className="border-line grid gap-3 rounded-xl border bg-[var(--surface)] p-4">
           <div className="grid gap-3 md:grid-cols-2">
-            <Field label={t("admin.panels.oldGroup")}>
+            <Field htmlFor="public-panel-old-group" label={t("admin.panels.oldGroup")}>
               <Select
                 disabled={!sortedGroups.length}
+                id="public-panel-old-group"
                 onChange={(event) => setRenameFrom(event.target.value)}
                 value={renameFrom}
               >
@@ -132,8 +134,9 @@ export function PublicPanelGroupManager({
                 ))}
               </Select>
             </Field>
-            <Field label={t("admin.panels.newGroupName")}>
+            <Field htmlFor="public-panel-new-group-name" label={t("admin.panels.newGroupName")}>
               <Input
+                id="public-panel-new-group-name"
                 onChange={(event) => setRenameTo(event.target.value)}
                 placeholder={t("admin.panels.groupPlaceholder")}
                 value={renameTo}

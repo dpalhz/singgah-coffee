@@ -54,7 +54,7 @@ export const PUBLIC_PANEL_DEFINITIONS = [
   },
   {
     key: "workspace",
-    label: "Work Space",
+    label: t("workspace.eyebrow"),
     href: "/work-space",
     navGroup: "Jelajah",
     displayOrder: 2,
@@ -62,7 +62,7 @@ export const PUBLIC_PANEL_DEFINITIONS = [
   },
   {
     key: "promos",
-    label: "Promo",
+    label: t("promos.eyebrow"),
     href: "/promos",
     navGroup: "Jelajah",
     displayOrder: 3,
