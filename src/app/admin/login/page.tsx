@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
 import { Reveal } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
 import { t } from "@/lib/i18n";
 
 export default function LoginPage() {
@@ -41,20 +42,22 @@ export default function LoginPage() {
           </p>
           <h1 className="mt-3 text-4xl font-black">{t("admin.login.title")}</h1>
           <div className="mt-8 grid gap-4">
-            <input
-              className="input"
-              name="email"
-              type="email"
-              placeholder={t("admin.login.email")}
-              defaultValue="admin@singgahcoffee.test"
-            />
-            <input
-              className="input"
-              name="password"
-              type="password"
-              placeholder={t("admin.login.password")}
-              defaultValue="Password@123"
-            />
+            <Field label={t("admin.login.email")}>
+              <Input
+                defaultValue="admin@singgahcoffee.test"
+                name="email"
+                placeholder={t("admin.login.email")}
+                type="email"
+              />
+            </Field>
+            <Field label={t("admin.login.password")}>
+              <Input
+                defaultValue="Password@123"
+                name="password"
+                placeholder={t("admin.login.password")}
+                type="password"
+              />
+            </Field>
             {error && <p className="text-accent text-sm font-bold">{t("admin.login.error")}</p>}
             <Button disabled={isPending} fullWidth type="submit" variant="primary">
               {isPending ? t("admin.login.loading") : t("admin.login.title")}

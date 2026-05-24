@@ -3,6 +3,7 @@ import { ArrowLeft, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { db } from "@/lib/db";
 import { formatDate, waLink } from "@/lib/format";
 import { formatText, reservationTypeLabel, statusLabel } from "@/lib/i18n";
@@ -161,15 +162,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <form action={updateReservationDetails.bind(null, reservation.id)} className="grid gap-4">
             <div className="grid gap-4 md:grid-cols-3">
               <Field label="Mode booking">
-                <select className="input" defaultValue={reservation.bookingMode} name="bookingMode">
+                <Select defaultValue={reservation.bookingMode} name="bookingMode">
                   <option value="SHARED">Sharing seat</option>
                   <option value="PRIVATE">Full privat</option>
                   <option value="CUSTOM">Custom admin</option>
-                </select>
+                </Select>
               </Field>
               <Field label="Jumlah orang final">
-                <input
-                  className="input"
+                <Input
                   defaultValue={reservation.peopleCount}
                   min="1"
                   name="peopleCount"
@@ -177,7 +177,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 />
               </Field>
               <Field label="Area / ruangan final">
-                <select className="input" defaultValue={reservation.roomId ?? ""} name="roomId">
+                <Select defaultValue={reservation.roomId ?? ""} name="roomId">
                   <option value="">Fleksibel / custom</option>
                   {rooms.map((room) => (
                     <option key={room.id} value={room.id}>
@@ -185,12 +185,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                       {room.capacity ? ` · ${room.capacity} orang` : ""}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
             </div>
             <Field label="Catatan admin / kesepakatan final">
-              <textarea
-                className="input min-h-36 resize-y"
+              <Textarea
+                className="min-h-36"
                 defaultValue={reservation.adminNotes ?? ""}
                 name="adminNotes"
                 placeholder="Contoh: pelanggan setuju full privat, min spend Rp250.000, tambah 2 kursi indoor bila tersedia."
@@ -217,14 +217,5 @@ function Info({ label, value }: { label: string; value: React.ReactNode }) {
       <p className="subtle text-xs font-bold tracking-[0.12em] uppercase">{label}</p>
       <p className="mt-1 font-black">{value}</p>
     </div>
-  );
-}
-
-function Field({ children, label }: { children: React.ReactNode; label: string }) {
-  return (
-    <label className="grid gap-2">
-      <span className="text-sm font-black text-[var(--primary)]">{label}</span>
-      {children}
-    </label>
   );
 }

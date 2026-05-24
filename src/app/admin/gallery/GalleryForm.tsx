@@ -1,5 +1,6 @@
 import { ArrowLeft, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
 import { t } from "@/lib/i18n";
 
 type GalleryFormProps = {
@@ -37,31 +38,23 @@ export function GalleryForm({ action, item }: GalleryFormProps) {
         <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
           {t("admin.gallery.content")}
         </h2>
-        <div>
-          <label className="label" htmlFor="title">
-            {t("admin.gallery.titleRequired")}
-          </label>
-          <input
-            className="input"
+        <Field htmlFor="title" label={t("admin.gallery.titleRequired")} required>
+          <Input
             defaultValue={item?.title || ""}
             id="title"
             name="title"
             placeholder={t("admin.gallery.titlePlaceholder")}
             required
           />
-        </div>
-        <div>
-          <label className="label" htmlFor="category">
-            {t("admin.gallery.category")}
-          </label>
-          <input
-            className="input"
+        </Field>
+        <Field htmlFor="category" label={t("admin.gallery.category")}>
+          <Input
             defaultValue={item?.category || ""}
             id="category"
             name="category"
             placeholder={t("admin.gallery.categoryPlaceholder")}
           />
-        </div>
+        </Field>
       </div>
 
       <div className="card grid gap-4 p-6">
@@ -87,10 +80,7 @@ export function GalleryForm({ action, item }: GalleryFormProps) {
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="label" htmlFor="image">
-              {t("admin.gallery.imageFile")}
-            </label>
+          <Field htmlFor="image" label={t("admin.gallery.imageFile")}>
             <label
               className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-sm font-bold transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
               htmlFor="image"
@@ -99,19 +89,15 @@ export function GalleryForm({ action, item }: GalleryFormProps) {
               {t("admin.gallery.imageFile")}
             </label>
             <input accept="image/*" className="sr-only" id="image" name="image" type="file" />
-          </div>
-          <div>
-            <label className="label" htmlFor="imageUrl">
-              {t("admin.gallery.imageUrl")}
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field htmlFor="imageUrl" label={t("admin.gallery.imageUrl")}>
+            <Input
               defaultValue={item?.imageUrl || ""}
               id="imageUrl"
               name="imageUrl"
               placeholder={t("admin.gallery.imageUrlPlaceholder")}
             />
-          </div>
+          </Field>
         </div>
       </div>
 
@@ -120,18 +106,14 @@ export function GalleryForm({ action, item }: GalleryFormProps) {
           {t("admin.gallery.settings")}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="label" htmlFor="displayOrder">
-              {t("admin.gallery.displayOrder")}
-            </label>
-            <input
-              className="input"
+          <Field htmlFor="displayOrder" label={t("admin.gallery.displayOrder")}>
+            <Input
               defaultValue={item?.displayOrder ?? 0}
               id="displayOrder"
               name="displayOrder"
               type="number"
             />
-          </div>
+          </Field>
           <label className="flex items-center gap-3 self-end rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm">
             <input defaultChecked={item?.isActive ?? true} name="isActive" type="checkbox" />
             <span>

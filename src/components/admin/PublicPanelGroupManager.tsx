@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown, Plus, Replace } from "lucide-react";
+import { Plus, Replace } from "lucide-react";
 import { useMemo, useState } from "react";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, Select } from "@/components/ui/Field";
 
 type PublicPanelGroupManagerProps = {
   embedded?: boolean;
@@ -98,15 +99,13 @@ export function PublicPanelGroupManager({
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="border-line grid gap-3 rounded-xl border bg-[var(--surface)] p-4">
-          <label className="grid gap-2 text-sm font-bold">
-            <span className="subtle">{t("admin.panels.newGroup")}</span>
-            <input
-              className="border-line bg-page h-11 rounded-xl border px-3 text-sm font-bold outline-none transition focus:border-[var(--accent)]"
+          <Field label={t("admin.panels.newGroup")}>
+            <Input
               onChange={(event) => setNewGroup(event.target.value)}
               placeholder={t("admin.panels.groupPlaceholder")}
               value={newGroup}
             />
-          </label>
+          </Field>
           <Button
             disabled={!normalizeGroup(newGroup)}
             onClick={addGroup}
@@ -120,33 +119,26 @@ export function PublicPanelGroupManager({
 
         <div className="border-line grid gap-3 rounded-xl border bg-[var(--surface)] p-4">
           <div className="grid gap-3 md:grid-cols-2">
-            <label className="grid gap-2 text-sm font-bold">
-              <span className="subtle">{t("admin.panels.oldGroup")}</span>
-              <span className="relative">
-                <select
-                  className="border-line bg-page h-11 w-full appearance-none rounded-xl border px-3 pr-10 text-sm font-bold outline-none transition focus:border-[var(--accent)]"
-                  disabled={!sortedGroups.length}
-                  onChange={(event) => setRenameFrom(event.target.value)}
-                  value={renameFrom}
-                >
-                  {sortedGroups.map((group) => (
-                    <option key={group} value={group}>
-                      {group}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-              </span>
-            </label>
-            <label className="grid gap-2 text-sm font-bold">
-              <span className="subtle">{t("admin.panels.newGroupName")}</span>
-              <input
-                className="border-line bg-page h-11 rounded-xl border px-3 text-sm font-bold outline-none transition focus:border-[var(--accent)]"
+            <Field label={t("admin.panels.oldGroup")}>
+              <Select
+                disabled={!sortedGroups.length}
+                onChange={(event) => setRenameFrom(event.target.value)}
+                value={renameFrom}
+              >
+                {sortedGroups.map((group) => (
+                  <option key={group} value={group}>
+                    {group}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label={t("admin.panels.newGroupName")}>
+              <Input
                 onChange={(event) => setRenameTo(event.target.value)}
                 placeholder={t("admin.panels.groupPlaceholder")}
                 value={renameTo}
               />
-            </label>
+            </Field>
           </div>
           <Button
             disabled={!canRename}

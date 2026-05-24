@@ -2,9 +2,10 @@
 
 import type { EventImage, EventStatus, PublicationStatus } from "@prisma/client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ExternalLink, ImagePlus, Pencil, Trash2 } from "lucide-react";
+import { ExternalLink, ImagePlus, Pencil, Trash2 } from "lucide-react";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { formatText, statusLabel, t } from "@/lib/i18n";
 
 type EventFormData = {
@@ -342,17 +343,13 @@ export function EventEditorFields({ event }: { event?: EventFormData }) {
                           <Trash2 className="h-4 w-4" />
                         </label>
                       </div>
-                      <div className="grid gap-2">
-                        <label className="text-xs font-bold" htmlFor={`alt-${image.id}`}>
-                          {t("admin.events.altText")}
-                        </label>
-                        <input
-                          className="input"
+                      <Field htmlFor={`alt-${image.id}`} label={t("admin.events.altText")}>
+                        <Input
                           defaultValue={image.altText ?? ""}
                           id={`alt-${image.id}`}
                           name="existingImageAltText"
                         />
-                      </div>
+                      </Field>
                     </div>
                   </div>
                 );
@@ -416,56 +413,41 @@ export function EventEditorFields({ event }: { event?: EventFormData }) {
           )}
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="grid gap-2">
-            <label className="text-sm font-bold" htmlFor="title">
-              {t("common.title")}
-            </label>
-            <input
-              className="input"
+          <Field htmlFor="title" label={t("common.title")} required>
+            <Input
               defaultValue={event?.title ?? ""}
               id="title"
               name="title"
               placeholder={t("admin.events.eventTitle")}
               required
             />
-          </div>
-          <div className="grid gap-2">
-            <label className="text-sm font-bold" htmlFor="slug">
-              {t("admin.events.slug")}
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field htmlFor="slug" label={t("admin.events.slug")}>
+            <Input
               defaultValue={event?.slug ?? ""}
               id="slug"
               name="slug"
               placeholder="community-latte-night"
             />
-          </div>
+          </Field>
         </div>
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="description">
-            {t("common.description")}
-          </label>
-          <textarea
-            className="input min-h-28"
+        <Field htmlFor="description" label={t("common.description")}>
+          <Textarea
+            className="min-h-28"
             defaultValue={event?.description ?? ""}
             id="description"
             name="description"
             placeholder={t("common.description")}
           />
-        </div>
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="excerpt">
-            {t("admin.events.excerpt")}
-          </label>
-          <textarea
-            className="input min-h-24"
+        </Field>
+        <Field htmlFor="excerpt" label={t("admin.events.excerpt")}>
+          <Textarea
             defaultValue={event?.excerpt ?? ""}
             id="excerpt"
             name="excerpt"
             placeholder={t("admin.events.excerpt")}
           />
-        </div>
+        </Field>
       </section>
 
       <section className="card grid gap-5 p-6 md:grid-cols-2 md:p-7">
@@ -475,56 +457,40 @@ export function EventEditorFields({ event }: { event?: EventFormData }) {
           </p>
           <h2 className="mt-2 text-xl font-black">{t("admin.events.section.scheduleTitle")}</h2>
         </div>
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="eventDate">
-            {t("common.date")}
-          </label>
-          <input
-            className="input"
+        <Field htmlFor="eventDate" label={t("common.date")} required>
+          <Input
             defaultValue={eventDateValue}
             id="eventDate"
             name="eventDate"
             required
             type="date"
           />
-        </div>
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="location">
-            {t("common.location")}
-          </label>
-          <input
-            className="input"
+        </Field>
+        <Field htmlFor="location" label={t("common.location")} required>
+          <Input
             defaultValue={event?.location ?? "Singgah Coffee"}
             id="location"
             name="location"
             placeholder={t("admin.events.location")}
             required
           />
-        </div>
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="startTime">
-            {t("admin.events.startTime")}
-          </label>
-          <input
-            className="input"
+        </Field>
+        <Field htmlFor="startTime" label={t("admin.events.startTime")}>
+          <Input
             defaultValue={event?.startTime ?? ""}
             id="startTime"
             name="startTime"
             placeholder="19:00"
           />
-        </div>
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="endTime">
-            {t("admin.events.endTime")}
-          </label>
-          <input
-            className="input"
+        </Field>
+        <Field htmlFor="endTime" label={t("admin.events.endTime")}>
+          <Input
             defaultValue={event?.endTime ?? ""}
             id="endTime"
             name="endTime"
             placeholder="21:00"
           />
-        </div>
+        </Field>
       </section>
 
       <section className="card grid gap-5 p-6 md:grid-cols-2 md:p-7">
@@ -545,25 +511,14 @@ export function EventEditorFields({ event }: { event?: EventFormData }) {
           <p className="text-sm font-bold">{t("admin.events.publicationStatus")}</p>
           <p className="subtle text-sm">{t("admin.events.publishHint")}</p>
         </div>
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="status">
-            {t("admin.events.eventStatus")}
-          </label>
-          <div className="relative">
-            <select
-              className="input appearance-none pr-10"
-              defaultValue={event?.status ?? "UPCOMING"}
-              id="status"
-              name="status"
-            >
-              <option value="UPCOMING">{t("common.status.upcoming")}</option>
-              <option value="ONGOING">{t("common.status.ongoing")}</option>
-              <option value="FINISHED">{t("common.status.finished")}</option>
-              <option value="CANCELLED">{t("common.status.cancelled")}</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-          </div>
-        </div>
+        <Field htmlFor="status" label={t("admin.events.eventStatus")}>
+          <Select defaultValue={event?.status ?? "UPCOMING"} id="status" name="status">
+            <option value="UPCOMING">{t("common.status.upcoming")}</option>
+            <option value="ONGOING">{t("common.status.ongoing")}</option>
+            <option value="FINISHED">{t("common.status.finished")}</option>
+            <option value="CANCELLED">{t("common.status.cancelled")}</option>
+          </Select>
+        </Field>
       </section>
 
       <section className="card grid gap-5 p-6 md:p-7">
@@ -584,30 +539,22 @@ export function EventEditorFields({ event }: { event?: EventFormData }) {
           </p>
           <h2 className="mt-2 text-xl font-black">{t("admin.events.section.ctaTitle")}</h2>
         </div>
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="registrationUrl">
-            {t("admin.events.registrationUrl")}
-          </label>
-          <input
-            className="input"
+        <Field htmlFor="registrationUrl" label={t("admin.events.registrationUrl")}>
+          <Input
             defaultValue={event?.registrationUrl ?? ""}
             id="registrationUrl"
             name="registrationUrl"
             placeholder="https://"
           />
-        </div>
-        <div className="grid gap-2">
-          <label className="text-sm font-bold" htmlFor="whatsappContact">
-            {t("admin.events.whatsappContact")}
-          </label>
-          <input
-            className="input"
+        </Field>
+        <Field htmlFor="whatsappContact" label={t("admin.events.whatsappContact")}>
+          <Input
             defaultValue={event?.whatsappContact ?? ""}
             id="whatsappContact"
             name="whatsappContact"
             placeholder="62812xxxx"
           />
-        </div>
+        </Field>
       </section>
 
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4 md:p-5">

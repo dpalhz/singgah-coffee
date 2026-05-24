@@ -1,9 +1,10 @@
-import { ChevronDown, Eye, EyeOff, Navigation, Settings2 } from "lucide-react";
+import { Eye, EyeOff, Navigation, Settings2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { PublicPanelGroupManager } from "@/components/admin/PublicPanelGroupManager";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, Select } from "@/components/ui/Field";
 import { t } from "@/lib/i18n";
 import { getPublicPanels } from "@/lib/public-panels";
 import { updatePublicPanels } from "./actions";
@@ -77,74 +78,64 @@ export default async function PublicPanelsAdminPage() {
                   </div>
 
                   <div className="border-line grid gap-5 rounded-xl border bg-[var(--surface)] p-4 md:grid-cols-[minmax(14rem,1fr)_9rem_9rem] md:grid-rows-[auto_auto_auto] md:items-start md:gap-x-5 md:gap-y-2.5">
-                    <div className="grid gap-2.5 text-sm font-bold md:contents">
-                      <label
-                        className="subtle md:col-start-1 md:row-start-1"
-                        htmlFor={`panel_group_${panel.key}`}
-                      >
-                        {t("admin.panels.group")}
-                      </label>
-                      <input
-                        className="border-line bg-page h-11 rounded-xl border px-3 text-sm font-bold outline-none transition focus:border-[var(--accent)] md:col-start-1 md:row-start-2"
+                    <Field
+                      className="md:contents"
+                      description={t("admin.panels.groupHelp")}
+                      descriptionClassName="md:col-start-1 md:row-start-3"
+                      htmlFor={`panel_group_${panel.key}`}
+                      label={t("admin.panels.group")}
+                      labelClassName="md:col-start-1 md:row-start-1"
+                    >
+                      <Input
+                        className="md:col-start-1 md:row-start-2"
                         defaultValue={panel.navGroup}
                         id={`panel_group_${panel.key}`}
                         name={`panel_group_${panel.key}`}
                         placeholder={t("admin.panels.groupPlaceholder")}
                       />
-                      <span className="subtle text-xs font-semibold md:col-start-1 md:row-start-3">
-                        {t("admin.panels.groupHelp")}
-                      </span>
-                    </div>
+                    </Field>
 
-                    <div className="grid gap-2.5 text-sm font-bold md:contents">
-                      <label
-                        className="subtle md:col-start-2 md:row-start-1"
-                        htmlFor={`panel_nav_order_${panel.key}`}
+                    <Field
+                      className="md:contents"
+                      htmlFor={`panel_nav_order_${panel.key}`}
+                      label={t("admin.panels.navOrder")}
+                      labelClassName="md:col-start-2 md:row-start-1"
+                    >
+                      <Select
+                        className="md:col-start-2 md:row-start-2"
+                        defaultValue={String(panel.navGroupOrder || index + 1)}
+                        id={`panel_nav_order_${panel.key}`}
+                        name={`panel_nav_order_${panel.key}`}
                       >
-                        {t("admin.panels.navOrder")}
-                      </label>
-                      <div className="relative md:col-start-2 md:row-start-2">
-                        <select
-                          className="border-line bg-page h-11 w-full appearance-none rounded-xl border px-3 pr-10 text-sm font-bold outline-none transition focus:border-[var(--accent)]"
-                          defaultValue={String(panel.navGroupOrder || index + 1)}
-                          id={`panel_nav_order_${panel.key}`}
-                          name={`panel_nav_order_${panel.key}`}
-                        >
-                          {panels.map((item, orderIndex) => (
-                            <option key={item.key} value={orderIndex + 1}>
-                              {orderIndex + 1}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-                      </div>
+                        {panels.map((item, orderIndex) => (
+                          <option key={item.key} value={orderIndex + 1}>
+                            {orderIndex + 1}
+                          </option>
+                        ))}
+                      </Select>
                       <span className="hidden md:col-start-2 md:row-start-3 md:block" />
-                    </div>
+                    </Field>
 
-                    <div className="grid gap-2.5 text-sm font-bold md:contents">
-                      <label
-                        className="subtle md:col-start-3 md:row-start-1"
-                        htmlFor={`panel_order_${panel.key}`}
+                    <Field
+                      className="md:contents"
+                      htmlFor={`panel_order_${panel.key}`}
+                      label={t("admin.panels.itemOrder")}
+                      labelClassName="md:col-start-3 md:row-start-1"
+                    >
+                      <Select
+                        className="md:col-start-3 md:row-start-2"
+                        defaultValue={String(panel.displayOrder || index + 1)}
+                        id={`panel_order_${panel.key}`}
+                        name={`panel_order_${panel.key}`}
                       >
-                        {t("admin.panels.itemOrder")}
-                      </label>
-                      <div className="relative md:col-start-3 md:row-start-2">
-                        <select
-                          className="border-line bg-page h-11 w-full appearance-none rounded-xl border px-3 pr-10 text-sm font-bold outline-none transition focus:border-[var(--accent)]"
-                          defaultValue={String(panel.displayOrder || index + 1)}
-                          id={`panel_order_${panel.key}`}
-                          name={`panel_order_${panel.key}`}
-                        >
-                          {panels.map((item, orderIndex) => (
-                            <option key={item.key} value={orderIndex + 1}>
-                              {orderIndex + 1}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-                      </div>
+                        {panels.map((item, orderIndex) => (
+                          <option key={item.key} value={orderIndex + 1}>
+                            {orderIndex + 1}
+                          </option>
+                        ))}
+                      </Select>
                       <span className="hidden md:col-start-3 md:row-start-3 md:block" />
-                    </div>
+                    </Field>
                   </div>
 
                   <div className="border-line grid gap-3 rounded-xl border bg-[var(--surface)] p-4">

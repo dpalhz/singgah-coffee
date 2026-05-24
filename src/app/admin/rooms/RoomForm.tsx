@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { createRoom, updateRoom } from "./actions";
 
 type OperatingHour = { weekday: number; openTime: string; closeTime: string };
@@ -143,85 +144,58 @@ export function RoomForm({ room }: RoomFormProps) {
           Informasi Dasar
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <label className="label" htmlFor="name">
-              Nama Ruangan *
-            </label>
-            <input className="input" defaultValue={room?.name} id="name" name="name" required />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="label" htmlFor="slug">
-              Slug (URL)
-            </label>
-            <input
-              className="input"
+          <Field className="sm:col-span-2" htmlFor="name" label="Nama Ruangan" required>
+            <Input defaultValue={room?.name} id="name" name="name" required />
+          </Field>
+          <Field className="sm:col-span-2" htmlFor="slug" label="Slug (URL)">
+            <Input
               defaultValue={room?.slug}
               id="slug"
               name="slug"
               placeholder="auto-generated dari nama"
             />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="label" htmlFor="description">
-              Deskripsi
-            </label>
-            <textarea
-              className="input min-h-24 resize-y"
+          </Field>
+          <Field className="sm:col-span-2" htmlFor="description" label="Deskripsi">
+            <Textarea
               defaultValue={room?.description || ""}
               id="description"
               name="description"
               rows={3}
             />
-          </div>
-          <div>
-            <label className="label" htmlFor="capacity">
-              Kapasitas (orang)
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field htmlFor="capacity" label="Kapasitas (orang)">
+            <Input
               defaultValue={room?.capacity || ""}
               id="capacity"
               min={1}
               name="capacity"
               type="number"
             />
-          </div>
-          <div>
-            <label className="label" htmlFor="minimumOrder">
-              Minimum Order (Rp)
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field htmlFor="minimumOrder" label="Minimum Order (Rp)">
+            <Input
               defaultValue={room?.minimumOrder || ""}
               id="minimumOrder"
               name="minimumOrder"
               type="number"
             />
-          </div>
-          <div>
-            <label className="label" htmlFor="pricePerHour">
-              Harga per Jam (Rp)
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field htmlFor="pricePerHour" label="Harga per Jam (Rp)">
+            <Input
               defaultValue={room?.pricePerHour || ""}
               id="pricePerHour"
               name="pricePerHour"
               type="number"
             />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="label" htmlFor="facilities">
-              Fasilitas
-            </label>
-            <input
-              className="input"
+          </Field>
+          <Field className="sm:col-span-2" htmlFor="facilities" label="Fasilitas">
+            <Input
               defaultValue={room?.facilities || ""}
               id="facilities"
               name="facilities"
               placeholder="WiFi, Stop Kontak, AC, Proyektor..."
             />
-          </div>
+          </Field>
         </div>
       </div>
 
@@ -373,8 +347,9 @@ export function RoomForm({ room }: RoomFormProps) {
         <div className="grid gap-2">
           {hours.map((h, idx) => (
             <div key={idx} className="flex items-center gap-2">
-              <select
-                className="input w-28 text-sm"
+              <Select
+                className="!w-28"
+                selectClassName="text-sm"
                 onChange={(e) => updateHour(idx, "weekday", Number(e.target.value))}
                 value={h.weekday}
               >
@@ -383,16 +358,16 @@ export function RoomForm({ room }: RoomFormProps) {
                     {label}
                   </option>
                 ))}
-              </select>
-              <input
-                className="input w-24 text-sm"
+              </Select>
+              <Input
+                className="!w-24 text-sm"
                 onChange={(e) => updateHour(idx, "openTime", e.target.value)}
                 type="time"
                 value={h.openTime}
               />
               <span className="text-sm text-[var(--muted)]">—</span>
-              <input
-                className="input w-24 text-sm"
+              <Input
+                className="!w-24 text-sm"
                 onChange={(e) => updateHour(idx, "closeTime", e.target.value)}
                 type="time"
                 value={h.closeTime}

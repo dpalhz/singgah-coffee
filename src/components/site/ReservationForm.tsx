@@ -4,8 +4,8 @@ import Script from "next/script";
 import Image from "next/image";
 import { useActionState, useEffect, useState } from "react";
 import { CheckCircle2, MessageCircle } from "lucide-react";
-import clsx from "clsx";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { TOAST_EVENT } from "@/components/ui/Toaster";
 import { createReservation, type ReservationFormState } from "@/app/(public)/reservation/actions";
 import { formatPrice } from "@/lib/format";
@@ -38,13 +38,6 @@ type ReservationRoom = {
   minimumOrder: number | null;
   allowShared: boolean;
   allowPrivate: boolean;
-};
-
-type FieldProps = {
-  children: React.ReactNode;
-  error?: string;
-  helper?: string;
-  label: string;
 };
 
 export function ReservationForm({
@@ -157,10 +150,13 @@ export function ReservationForm({
         </div>
 
         <div className="public-form-grid-two grid gap-4">
-          <Field error={state.fieldErrors?.customerName} label="Nama lengkap">
-            <input
+          <Field
+            error={state.fieldErrors?.customerName}
+            label="Nama lengkap"
+            reserveDescriptionSpace
+          >
+            <Input
               autoComplete="name"
-              className="input"
               defaultValue={values.customerName}
               name="customerName"
               placeholder="Contoh: Dilla Putri"
@@ -169,12 +165,12 @@ export function ReservationForm({
           </Field>
           <Field
             error={state.fieldErrors?.customerPhone}
-            helper="Gunakan nomor WhatsApp aktif."
+            description="Gunakan nomor WhatsApp aktif."
             label="Nomor WhatsApp"
+            reserveDescriptionSpace
           >
-            <input
+            <Input
               autoComplete="tel"
-              className="input"
               defaultValue={values.customerPhone}
               inputMode="tel"
               name="customerPhone"
@@ -185,8 +181,7 @@ export function ReservationForm({
         </div>
 
         <Field error={state.fieldErrors?.reservationType} label="Jenis reservasi">
-          <select
-            className="input"
+          <Select
             defaultValue={values.reservationType ?? "Table Booking"}
             name="reservationType"
           >
@@ -194,12 +189,12 @@ export function ReservationForm({
             <option value="Room / Work Space">{t("reservation.type.room")}</option>
             <option value="Private Event">{t("reservation.type.event")}</option>
             <option value="General Inquiry">{t("reservation.type.general")}</option>
-          </select>
+          </Select>
         </Field>
 
         <Field
           error={state.fieldErrors?.roomId}
-          helper="Ketersediaan area bersifat indikatif. Admin akan konfirmasi lagi sesuai kondisi lapangan."
+          description="Ketersediaan area bersifat indikatif. Admin akan konfirmasi lagi sesuai kondisi lapangan."
           label="Pilihan area atau ruangan"
         >
           <div className="grid gap-3">
@@ -274,7 +269,7 @@ export function ReservationForm({
 
         <Field
           error={state.fieldErrors?.bookingMode}
-          helper="Mode booking tergantung area yang kamu pilih. Custom = admin akan bantu atur."
+          description="Mode booking tergantung area yang kamu pilih. Custom = admin akan bantu atur."
           label="Mode reservasi"
         >
           <div className="public-form-grid-three grid gap-3">
@@ -307,9 +302,8 @@ export function ReservationForm({
         </Field>
 
         <div className="public-form-grid-three grid gap-x-5 gap-y-4">
-          <Field error={state.fieldErrors?.reservationDate} label="Tanggal">
-            <input
-              className="input"
+          <Field error={state.fieldErrors?.reservationDate} label="Tanggal" reserveDescriptionSpace>
+            <Input
               defaultValue={values.reservationDate}
               min={today}
               name="reservationDate"
@@ -319,11 +313,11 @@ export function ReservationForm({
           </Field>
           <Field
             error={state.fieldErrors?.reservationTime}
-            helper="Pakai format 24 jam."
+            description="Pakai format 24 jam."
             label="Jam kedatangan"
+            reserveDescriptionSpace
           >
-            <input
-              className="input"
+            <Input
               defaultValue={values.reservationTime}
               name="reservationTime"
               placeholder="19:00"
@@ -331,9 +325,8 @@ export function ReservationForm({
               type="time"
             />
           </Field>
-          <Field error={state.fieldErrors?.peopleCount} label="Jumlah orang">
-            <input
-              className="input"
+          <Field error={state.fieldErrors?.peopleCount} label="Jumlah orang" reserveDescriptionSpace>
+            <Input
               defaultValue={values.peopleCount ?? "2"}
               min="1"
               name="peopleCount"
@@ -345,11 +338,11 @@ export function ReservationForm({
 
         <Field
           error={state.fieldErrors?.notes}
-          helper="Tulis kebutuhan custom, contoh: ingin ruang privat 8 orang + tambahan 4 seat indoor."
+          description="Tulis kebutuhan custom, contoh: ingin ruang privat 8 orang + tambahan 4 seat indoor."
           label="Catatan tambahan"
         >
-          <textarea
-            className="input min-h-32 resize-y"
+          <Textarea
+            className="min-h-32"
             defaultValue={values.notes}
             name="notes"
             placeholder={t("reservation.notes")}
@@ -366,23 +359,6 @@ export function ReservationForm({
           {isPending ? "Mengirim permintaan..." : "Kirim Permintaan Reservasi"}
         </Button>
       </form>
-    </div>
-  );
-}
-
-function Field({ children, error, helper, label }: FieldProps) {
-  const helperText = error || helper;
-
-  return (
-    <div className="grid min-w-0 [grid-template-rows:auto_auto_minmax(1.25rem,auto)] content-start gap-2">
-      <span className="text-sm font-black text-[var(--primary)]">{label}</span>
-      {children}
-      <span
-        aria-live={error ? "polite" : undefined}
-        className={clsx("block min-h-5 text-xs leading-5", error ? "text-red-700" : "subtle")}
-      >
-        {helperText || "\u00a0"}
-      </span>
     </div>
   );
 }

@@ -17,6 +17,7 @@ import { RowActions } from "@/components/admin/RowActions";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Field";
 import { Table, TBody, Td, THead, Th, Tr } from "@/components/ui/Table";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
@@ -161,8 +162,8 @@ export default async function Page({
             </div>
             <div className="flex flex-wrap gap-2">
               <form action={createCategory} className="grid gap-2 sm:grid-cols-[180px_auto]">
-                <input
-                  className="input min-h-10 rounded-lg py-2 text-sm"
+                <Input
+                  className="!h-10 rounded-lg py-2 text-sm"
                   name="name"
                   placeholder={t("admin.menu.categoryName")}
                 />

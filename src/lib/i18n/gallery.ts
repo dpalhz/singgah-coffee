@@ -20,7 +20,7 @@ export const galleryTranslations = {
   "admin.gallery.media": "Media",
   "admin.gallery.mediaHint": "Upload gambar galeri atau isi URL gambar sebagai fallback.",
   "admin.gallery.titleLabel": "Judul",
-  "admin.gallery.titleRequired": "Judul *",
+  "admin.gallery.titleRequired": "Judul",
   "admin.gallery.titlePlaceholder": "Contoh: Bar Kopi",
   "admin.gallery.category": "Kategori",
   "admin.gallery.categoryPlaceholder": "Interior, Makanan, Musik",

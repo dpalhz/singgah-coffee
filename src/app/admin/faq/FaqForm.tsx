@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, Textarea } from "@/components/ui/Field";
 import { t } from "@/lib/i18n";
 
 type FaqFormProps = {
@@ -36,25 +37,18 @@ export function FaqForm({ action, faq }: FaqFormProps) {
         <h2 className="text-sm font-black tracking-[0.12em] text-[var(--muted)] uppercase">
           {t("admin.faq.content")}
         </h2>
-        <div>
-          <label className="label" htmlFor="question">
-            {t("admin.faq.questionRequired")}
-          </label>
-          <input
-            className="input"
+        <Field htmlFor="question" label={t("admin.faq.questionRequired")} required>
+          <Input
             defaultValue={faq?.question || ""}
             id="question"
             name="question"
             placeholder={t("admin.faq.questionPlaceholder")}
             required
           />
-        </div>
-        <div>
-          <label className="label" htmlFor="answer">
-            {t("admin.faq.answerRequired")}
-          </label>
-          <textarea
-            className="input min-h-36 resize-y"
+        </Field>
+        <Field htmlFor="answer" label={t("admin.faq.answerRequired")} required>
+          <Textarea
+            className="min-h-36"
             defaultValue={faq?.answer || ""}
             id="answer"
             name="answer"
@@ -62,7 +56,7 @@ export function FaqForm({ action, faq }: FaqFormProps) {
             required
             rows={6}
           />
-        </div>
+        </Field>
       </div>
 
       <div className="card grid gap-4 p-6">
@@ -70,18 +64,14 @@ export function FaqForm({ action, faq }: FaqFormProps) {
           {t("admin.faq.settings")}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="label" htmlFor="displayOrder">
-              {t("admin.faq.displayOrder")}
-            </label>
-            <input
-              className="input"
+          <Field htmlFor="displayOrder" label={t("admin.faq.displayOrder")}>
+            <Input
               defaultValue={faq?.displayOrder ?? 0}
               id="displayOrder"
               name="displayOrder"
               type="number"
             />
-          </div>
+          </Field>
           <label className="flex items-center gap-3 self-end rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm">
             <input defaultChecked={faq?.isActive ?? true} name="isActive" type="checkbox" />
             <span>
