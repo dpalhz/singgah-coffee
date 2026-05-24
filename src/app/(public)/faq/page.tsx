@@ -1,10 +1,12 @@
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { requirePublicPanel } from "@/lib/public-panels";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
 import { ChevronDown } from "lucide-react";
 
 export default async function Page() {
+  await requirePublicPanel("faq");
   const data = await db.faq.findMany({
     where: { isActive: true },
     orderBy: { displayOrder: "asc" },

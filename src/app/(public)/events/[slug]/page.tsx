@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getEventCarouselImages, getEventHeroImage } from "@/lib/events";
 import { formatDate, formatEventTimeRange, waLink } from "@/lib/format";
 import { formatText, t } from "@/lib/i18n";
+import { requirePublicPanel } from "@/lib/public-panels";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { EventHeroCarousel } from "@/components/site/EventHeroCarousel";
 import { EventRichContent } from "@/components/site/EventRichContent";
@@ -26,6 +27,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  await requirePublicPanel("events");
   const event = await getEvent(slug);
 
   if (!event) {
@@ -47,6 +49,7 @@ export async function generateMetadata({
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  await requirePublicPanel("events");
   const { slug } = await params;
   const event = await getEvent(slug);
 

@@ -15,6 +15,14 @@ if (!i18next.isInitialized) {
       suffix: "}",
     },
   });
+} else {
+  i18next.addResourceBundle(
+    defaultLocale,
+    "translation",
+    resources[defaultLocale].translation,
+    true,
+    true,
+  );
 }
 
 export { i18next };

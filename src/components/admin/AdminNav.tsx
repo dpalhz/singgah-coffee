@@ -8,6 +8,7 @@ import {
   ChartNoAxesColumn,
   CircleHelp,
   DoorOpen,
+  Eye,
   Images,
   LayoutGrid,
   LogOut,
@@ -31,6 +32,7 @@ const items = [
   { label: "Ruangan", href: "/admin/rooms", icon: DoorOpen },
   { label: t("gallery.eyebrow"), href: "/admin/gallery", icon: Images },
   { label: t("faq.eyebrow"), href: "/admin/faq", icon: CircleHelp },
+  { label: t("admin.panels.navLabel"), href: "/admin/panels", icon: Eye },
   { label: t("nav.settings"), href: "/admin/settings", icon: Settings },
 ] as const;
 

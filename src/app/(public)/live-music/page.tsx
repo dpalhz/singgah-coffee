@@ -4,6 +4,7 @@ import { ImageIcon } from "lucide-react";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { statusLabel, t } from "@/lib/i18n";
+import { requirePublicPanel } from "@/lib/public-panels";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
 
@@ -65,6 +66,7 @@ function MusicCard({
 }
 
 export default async function Page() {
+  await requirePublicPanel("liveMusic");
   const now = new Date();
   const [specialSchedules, routineSchedules] = await Promise.all([
     db.liveMusicSchedule.findMany({

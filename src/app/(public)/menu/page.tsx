@@ -3,10 +3,12 @@ import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { formatText, t } from "@/lib/i18n";
 import { getMenuPricing } from "@/lib/menu";
+import { requirePublicPanel } from "@/lib/public-panels";
 import { HoverLift, Reveal, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
 
 export default async function Page() {
+  await requirePublicPanel("menu");
   const cats = await db.menuCategory.findMany({
     where: { isActive: true },
     include: { items: { where: { isAvailable: true }, orderBy: { displayOrder: "asc" } } },

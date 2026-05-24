@@ -1,9 +1,11 @@
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { requirePublicPanel } from "@/lib/public-panels";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
 
 export default async function Page() {
+  await requirePublicPanel("gallery");
   const data = await db.galleryItem.findMany({
     where: { isActive: true },
     orderBy: { displayOrder: "asc" },

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { getMenuPricing } from "@/lib/menu";
+import { getPublicPanels } from "@/lib/public-panels";
 import { HoverLift, RevealSection, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 
@@ -23,25 +24,40 @@ function weekdayLabel(weekday: number | null) {
 }
 
 export default async function Home() {
+  const panels = await getPublicPanels();
+  const panelEnabled = new Map(panels.map((panel) => [panel.key, panel.isEnabled]));
+  const menuEnabled = panelEnabled.get("menu") ?? true;
+  const musicEnabled = panelEnabled.get("liveMusic") ?? true;
+  const eventsEnabled = panelEnabled.get("events") ?? true;
+  const galleryEnabled = panelEnabled.get("gallery") ?? true;
+  const reservationEnabled = panelEnabled.get("reservation") ?? true;
+  const contactEnabled = panelEnabled.get("contact") ?? true;
+
   const [slides, menu, music, event, gallery, contact] = await Promise.all([
     db.heroSlide.findMany({ where: { isActive: true }, orderBy: { displayOrder: "asc" }, take: 2 }),
-    db.menuItem.findMany({
-      where: { isAvailable: true },
-      include: { category: true },
-      take: 5,
-      orderBy: [{ isBestSeller: "desc" }, { displayOrder: "asc" }],
-    }),
-    db.liveMusicSchedule.findFirst({
-      where: { status: "SCHEDULED" },
-      orderBy: [{ scheduleType: "desc" }, { scheduleDate: "asc" }, { weekday: "asc" }],
-    }),
-    db.event.findFirst({
-      where: { publicationStatus: "PUBLISHED", status: "UPCOMING" },
-      include: { images: { orderBy: { displayOrder: "asc" } } },
-      orderBy: { eventDate: "asc" },
-    }),
-    db.galleryItem.findMany({ where: { isActive: true }, take: 3 }),
-    db.contactInfo.findFirst(),
+    menuEnabled
+      ? db.menuItem.findMany({
+          where: { isAvailable: true },
+          include: { category: true },
+          take: 5,
+          orderBy: [{ isBestSeller: "desc" }, { displayOrder: "asc" }],
+        })
+      : Promise.resolve([]),
+    musicEnabled
+      ? db.liveMusicSchedule.findFirst({
+          where: { status: "SCHEDULED" },
+          orderBy: [{ scheduleType: "desc" }, { scheduleDate: "asc" }, { weekday: "asc" }],
+        })
+      : Promise.resolve(null),
+    eventsEnabled
+      ? db.event.findFirst({
+          where: { publicationStatus: "PUBLISHED", status: "UPCOMING" },
+          include: { images: { orderBy: { displayOrder: "asc" } } },
+          orderBy: { eventDate: "asc" },
+        })
+      : Promise.resolve(null),
+    galleryEnabled ? db.galleryItem.findMany({ where: { isActive: true }, take: 3 }) : Promise.resolve([]),
+    contactEnabled || reservationEnabled ? db.contactInfo.findFirst() : Promise.resolve(null),
   ]);
   const hero = slides[0];
   return (
@@ -58,12 +74,16 @@ export default async function Home() {
             {hero?.subtitle ?? t("home.subtitle")}
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Button href="/menu" variant="primary">
-              {t("home.cta.menu")}
-            </Button>
-            <Button href="/live-music" variant="secondary">
-              {t("home.cta.music")}
-            </Button>
+            {menuEnabled ? (
+              <Button href="/menu" variant="primary">
+                {t("home.cta.menu")}
+              </Button>
+            ) : null}
+            {musicEnabled ? (
+              <Button href="/live-music" variant="secondary">
+                {t("home.cta.music")}
+              </Button>
+            ) : null}
           </div>
         </div>
         <div className="card relative h-[360px] overflow-hidden p-2 sm:h-[460px] lg:h-[560px]">
@@ -93,121 +113,137 @@ export default async function Home() {
           ))}
         </Stagger>
       </RevealSection>
-      <RevealSection className="container-page page-section">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="section-title">{t("home.menuTitle")}</h2>
-          <Button href="/menu" variant="secondary">
-            {t("home.allMenu")}
-          </Button>
-        </div>
-        <Stagger className="public-grid-five grid gap-5">
-          {menu.map((m) => (
-            <StaggerItem key={m.id}>
-              <HoverLift>
-                <div className="card h-full overflow-hidden">
-                  <div className="relative h-40">
-                    {m.discountPercent > 0 ? (
-                      <span className="absolute top-3 right-3 z-10 rounded-full bg-[#991b1b] px-2.5 py-1 text-[11px] font-black text-white">
-                        -{m.discountPercent}%
-                      </span>
-                    ) : null}
-                    {m.imageUrl && (
-                      <Image src={m.imageUrl} alt={m.name} fill className="object-cover" />
+      {menuEnabled ? (
+        <RevealSection className="container-page page-section">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="section-title">{t("home.menuTitle")}</h2>
+            <Button href="/menu" variant="secondary">
+              {t("home.allMenu")}
+            </Button>
+          </div>
+          <Stagger className="public-grid-five grid gap-5">
+            {menu.map((m) => (
+              <StaggerItem key={m.id}>
+                <HoverLift>
+                  <div className="card h-full overflow-hidden">
+                    <div className="relative h-40">
+                      {m.discountPercent > 0 ? (
+                        <span className="absolute top-3 right-3 z-10 rounded-full bg-[#991b1b] px-2.5 py-1 text-[11px] font-black text-white">
+                          -{m.discountPercent}%
+                        </span>
+                      ) : null}
+                      {m.imageUrl && (
+                        <Image src={m.imageUrl} alt={m.name} fill className="object-cover" />
+                      )}
+                    </div>
+                    <div className="p-4">
+                      <p className="text-accent text-xs font-bold">{m.category.name}</p>
+                      <h3 className="mt-1 font-black">{m.name}</h3>
+                      <HomeMenuPrice price={m.price} discountPercent={m.discountPercent} />
+                    </div>
+                  </div>
+                </HoverLift>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </RevealSection>
+      ) : null}
+      {musicEnabled || eventsEnabled ? (
+        <RevealSection className="container-page page-section public-grid-two grid gap-5">
+          {musicEnabled ? (
+            <HoverLift>
+              <div className="card h-full p-8">
+                <p className="text-accent text-sm font-black tracking-[0.2em] uppercase">
+                  {t("home.tonight")}
+                </p>
+                <h2 className="mt-3 text-3xl font-black lg:text-4xl">
+                  {music?.performerName ?? t("home.musicFallback")}
+                </h2>
+                <p className="subtle mt-3">
+                  {music
+                    ? `${
+                        music.scheduleType === "SPECIAL" && music.scheduleDate
+                          ? formatDate(music.scheduleDate)
+                          : weekdayLabel(music.weekday)
+                      } · ${music.startTime}`
+                    : t("home.scheduleFallback")}
+                </p>
+                <Button className="mt-7" href="/live-music" variant="primary">
+                  {t("home.seeMusic")}
+                </Button>
+              </div>
+            </HoverLift>
+          ) : null}
+          {eventsEnabled ? (
+            <HoverLift>
+              <div className="card h-full p-8">
+                <p className="text-accent text-sm font-black tracking-[0.2em] uppercase">
+                  {t("home.upcomingEvent")}
+                </p>
+                <h2 className="mt-3 text-3xl font-black lg:text-4xl">
+                  {event?.title ?? t("home.eventFallback")}
+                </h2>
+                <p className="subtle mt-3">
+                  {event
+                    ? `${formatDate(event.eventDate)} · ${event.location ?? t("meta.title")}`
+                    : t("home.eventEmpty")}
+                </p>
+                <Button
+                  className="mt-7"
+                  href={event ? `/events/${event.slug}` : "/events"}
+                  variant="primary"
+                >
+                  {t("home.seeEvents")}
+                </Button>
+              </div>
+            </HoverLift>
+          ) : null}
+        </RevealSection>
+      ) : null}
+      {galleryEnabled ? (
+        <RevealSection className="container-page page-section">
+          <div className="mb-8">
+            <h2 className="section-title">{t("home.ambience")}</h2>
+            <p className="subtle mt-4">{t("home.ambienceText")}</p>
+          </div>
+          <Stagger className="public-grid-three grid gap-5">
+            {gallery.map((g) => (
+              <StaggerItem key={g.id}>
+                <HoverLift>
+                  <div className="card relative h-72 overflow-hidden">
+                    {g.imageUrl && (
+                      <Image src={g.imageUrl} alt={g.title} fill className="object-cover" />
                     )}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 p-5 text-white">
+                      <b>{g.title}</b>
+                    </div>
                   </div>
-                  <div className="p-4">
-                    <p className="text-accent text-xs font-bold">{m.category.name}</p>
-                    <h3 className="mt-1 font-black">{m.name}</h3>
-                    <HomeMenuPrice price={m.price} discountPercent={m.discountPercent} />
-                  </div>
-                </div>
-              </HoverLift>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </RevealSection>
-      <RevealSection className="container-page page-section public-grid-two grid gap-5">
-        <HoverLift>
-          <div className="card h-full p-8">
-            <p className="text-accent text-sm font-black tracking-[0.2em] uppercase">
-              {t("home.tonight")}
-            </p>
-            <h2 className="mt-3 text-3xl font-black lg:text-4xl">
-              {music?.performerName ?? t("home.musicFallback")}
-            </h2>
-            <p className="subtle mt-3">
-              {music
-                ? `${
-                    music.scheduleType === "SPECIAL" && music.scheduleDate
-                      ? formatDate(music.scheduleDate)
-                      : weekdayLabel(music.weekday)
-                  } · ${music.startTime}`
-                : t("home.scheduleFallback")}
-            </p>
-            <Button className="mt-7" href="/live-music" variant="primary">
-              {t("home.seeMusic")}
-            </Button>
+                </HoverLift>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </RevealSection>
+      ) : null}
+      {reservationEnabled || contactEnabled ? (
+        <RevealSection className="container-page page-section">
+          <div className="card public-responsive-card">
+            <h2 className="section-title">{t("home.ready")}</h2>
+            <p className="subtle mt-5 max-w-2xl">{contact?.address ?? t("home.findUs")}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {reservationEnabled ? (
+                <Button href="/reservation" variant="primary">
+                  {t("home.reserveWa")}
+                </Button>
+              ) : null}
+              {contactEnabled ? (
+                <Button href="/contact" variant="secondary">
+                  {t("home.contactLocation")}
+                </Button>
+              ) : null}
+            </div>
           </div>
-        </HoverLift>
-        <HoverLift>
-          <div className="card h-full p-8">
-            <p className="text-accent text-sm font-black tracking-[0.2em] uppercase">
-              {t("home.upcomingEvent")}
-            </p>
-            <h2 className="mt-3 text-3xl font-black lg:text-4xl">
-              {event?.title ?? t("home.eventFallback")}
-            </h2>
-            <p className="subtle mt-3">
-              {event
-                ? `${formatDate(event.eventDate)} · ${event.location ?? t("meta.title")}`
-                : t("home.eventEmpty")}
-            </p>
-            <Button
-              className="mt-7"
-              href={event ? `/events/${event.slug}` : "/events"}
-              variant="primary"
-            >
-              {t("home.seeEvents")}
-            </Button>
-          </div>
-        </HoverLift>
-      </RevealSection>
-      <RevealSection className="container-page page-section">
-        <div className="mb-8">
-          <h2 className="section-title">{t("home.ambience")}</h2>
-          <p className="subtle mt-4">{t("home.ambienceText")}</p>
-        </div>
-        <Stagger className="public-grid-three grid gap-5">
-          {gallery.map((g) => (
-            <StaggerItem key={g.id}>
-              <HoverLift>
-                <div className="card relative h-72 overflow-hidden">
-                  {g.imageUrl && (
-                    <Image src={g.imageUrl} alt={g.title} fill className="object-cover" />
-                  )}
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 p-5 text-white">
-                    <b>{g.title}</b>
-                  </div>
-                </div>
-              </HoverLift>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </RevealSection>
-      <RevealSection className="container-page page-section">
-        <div className="card public-responsive-card">
-          <h2 className="section-title">{t("home.ready")}</h2>
-          <p className="subtle mt-5 max-w-2xl">{contact?.address ?? t("home.findUs")}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/reservation" variant="primary">
-              {t("home.reserveWa")}
-            </Button>
-            <Button href="/contact" variant="secondary">
-              {t("home.contactLocation")}
-            </Button>
-          </div>
-        </div>
-      </RevealSection>
+        </RevealSection>
+      ) : null}
     </>
   );
 }

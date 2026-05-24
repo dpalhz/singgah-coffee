@@ -1,4 +1,5 @@
 export const navigationTranslations = {
+  "nav.home": "Beranda",
   "nav.menu": "Menu",
   "nav.liveMusic": "Live Music",
   "nav.events": "Acara",

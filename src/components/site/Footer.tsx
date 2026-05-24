@@ -1,16 +1,25 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { getPublicPanels } from "@/lib/public-panels";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 import { SocialIcon } from "./SocialIcon";
 
 export async function Footer() {
-  const setting = await db.siteSetting.findFirst();
-  const socials = await db.socialLink.findMany({
-    where: { isActive: true },
-    orderBy: { displayOrder: "asc" },
-  });
+  const [setting, socials, panels] = await Promise.all([
+    db.siteSetting.findFirst(),
+    db.socialLink.findMany({
+      where: { isActive: true },
+      orderBy: { displayOrder: "asc" },
+    }),
+    getPublicPanels(),
+  ]);
+  const footerLinks = panels
+    .filter((panel) => panel.isEnabled && panel.showInNavbar)
+    .filter((panel) => ["menu", "liveMusic", "reservation", "gallery"].includes(panel.key))
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
   return (
     <footer className="border-line mt-20 border-t py-10">
       <Stagger className="container-page public-footer-grid grid gap-8">
@@ -19,10 +28,11 @@ export async function Footer() {
           <p className="subtle mt-3 max-w-sm">{setting?.footerText ?? t("home.title")}</p>
         </StaggerItem>
         <StaggerItem className="grid gap-2 text-sm font-semibold">
-          <Link href="/menu">{t("nav.menu")}</Link>
-          <Link href="/live-music">{t("nav.liveMusic")}</Link>
-          <Link href="/reservation">{t("nav.reservation")}</Link>
-          <Link href="/gallery">{t("nav.gallery")}</Link>
+          {footerLinks.map((panel) => (
+            <Link href={panel.href} key={panel.key}>
+              {panel.label}
+            </Link>
+          ))}
         </StaggerItem>
         <StaggerItem className="flex flex-wrap gap-3 sm:justify-end">
           {socials.map((s) => (

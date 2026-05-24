@@ -17,4 +17,7 @@ export const adminSettingsTranslations = {
   "admin.settings.mapThumbnailUrl": "URL thumbnail peta",
   "admin.settings.siteTitle": "SEO & Website",
   "admin.settings.save": "Simpan Pengaturan",
+  "admin.settings.toast.saved": "Pengaturan berhasil disimpan.",
+  "admin.settings.toast.panelMigrationRequired":
+    "Pengaturan berhasil disimpan, tapi panel publik belum tersimpan karena migration belum dijalankan.",
 } as const;
