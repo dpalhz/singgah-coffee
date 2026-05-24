@@ -1,15 +1,11 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
-
-const uploadDir = path.join(process.cwd(), "public", "uploads", "gallery");
+import { saveUploadedImage } from "@/lib/upload";
 
 function toastUrl(pathname: string, message: string, type: "success" | "error" = "success") {
   const params = new URLSearchParams({ toast: message, toastType: type });
@@ -24,28 +20,11 @@ function slugify(text: string) {
     .replace(/^-|-$/g, "");
 }
 
-function extensionFromFile(file: File) {
-  const fromName = file.name.split(".").pop()?.toLowerCase();
-  if (fromName && fromName.length <= 5) return fromName;
-  if (file.type === "image/png") return "png";
-  if (file.type === "image/webp") return "webp";
-  return "jpg";
-}
-
 async function uploadGalleryImage(file: FormDataEntryValue | null, title: string) {
-  if (!(file instanceof File) || !file.size || !file.type.startsWith("image/")) return "";
-
-  await mkdir(uploadDir, { recursive: true });
-
-  const ext = extensionFromFile(file);
+  if (!(file instanceof File) || !file.size) return "";
   const safeName = slugify(title) || "gallery";
-  const fileName = `${safeName}-${Date.now()}-${randomUUID()}.${ext}`;
-  const outputPath = path.join(uploadDir, fileName);
-  const bytes = Buffer.from(await file.arrayBuffer());
-
-  await writeFile(outputPath, bytes);
-
-  return `/uploads/gallery/${fileName}`;
+  const result = await saveUploadedImage(file, "gallery", safeName);
+  return result.ok ? result.url : "";
 }
 
 function parseDisplayOrder(value: FormDataEntryValue | null) {

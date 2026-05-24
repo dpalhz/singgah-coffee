@@ -1,43 +1,20 @@
 "use server";
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { saveUploadedImage } from "@/lib/upload";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-const uploadDir = path.join(process.cwd(), "public", "uploads", "menu");
-
-function extensionFromFile(file: File) {
-  const fromName = file.name.split(".").pop()?.toLowerCase();
-  if (fromName && fromName.length <= 5) return fromName;
-  if (file.type === "image/png") return "png";
-  if (file.type === "image/webp") return "webp";
-  return "jpg";
-}
-
 async function uploadMenuImage(file: FormDataEntryValue | null, name: string) {
-  if (!(file instanceof File) || !file.size || !file.type.startsWith("image/")) {
-    return "";
-  }
-
-  await mkdir(uploadDir, { recursive: true });
-
-  const ext = extensionFromFile(file);
+  if (!(file instanceof File) || !file.size) return "";
   const safeName = name
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-  const fileName = `${safeName || "menu"}-${Date.now()}-${randomUUID()}.${ext}`;
-  const outputPath = path.join(uploadDir, fileName);
-  const bytes = Buffer.from(await file.arrayBuffer());
-
-  await writeFile(outputPath, bytes);
-
-  return `/uploads/menu/${fileName}`;
+  const result = await saveUploadedImage(file, "menu", safeName || "menu");
+  return result.ok ? result.url : "";
 }
 
 export async function createCategory(formData: FormData) {
