@@ -5,6 +5,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 
@@ -62,6 +63,7 @@ function revalidateGallery(id?: string) {
 }
 
 export async function createGalleryItem(formData: FormData) {
+  await requireAdmin();
   const title = String(formData.get("title") || "").trim();
   if (!title) {
     redirect(toastUrl("/admin/gallery/new", t("admin.gallery.toast.titleRequired"), "error"));
@@ -91,6 +93,7 @@ export async function createGalleryItem(formData: FormData) {
 }
 
 export async function updateGalleryItem(id: string, formData: FormData) {
+  await requireAdmin();
   const current = await db.galleryItem.findUnique({
     where: { id },
     select: { imageUrl: true },
@@ -130,12 +133,14 @@ export async function updateGalleryItem(id: string, formData: FormData) {
 }
 
 export async function deleteGalleryItem(id: string) {
+  await requireAdmin();
   await db.galleryItem.delete({ where: { id } });
   revalidateGallery(id);
   redirect(toastUrl("/admin/gallery", t("admin.gallery.toast.deleted")));
 }
 
 export async function toggleGalleryItemActive(id: string, isActive: boolean) {
+  await requireAdmin();
   await db.galleryItem.update({ where: { id }, data: { isActive: !isActive } });
   revalidateGallery(id);
 }

@@ -6,6 +6,7 @@ import path from "node:path";
 import type { EventStatus, PublicationStatus } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { normalizePublicationStatus, sanitizeRichTextHtml, slugify, stripHtml } from "@/lib/events";
 import { formatText, t } from "@/lib/i18n";
@@ -162,6 +163,7 @@ function eventToastUrl(pathname: string, message: string) {
 }
 
 export async function createEvent(formData: FormData) {
+  await requireAdmin();
   const publicationStatus = normalizePublicationStatus(formData.get("publicationStatus"));
   const payload = buildEventPayload(formData, publicationStatus);
   const slug = await ensureUniqueSlug(String(formData.get("slug") || payload.title));
@@ -195,6 +197,7 @@ export async function createEvent(formData: FormData) {
 }
 
 export async function updateEvent(id: string, formData: FormData) {
+  await requireAdmin();
   const current = await db.event.findUnique({
     where: { id },
     select: { slug: true, publishedAt: true },
@@ -255,6 +258,7 @@ export async function updateEvent(id: string, formData: FormData) {
 }
 
 export async function publishEvent(id: string) {
+  await requireAdmin();
   const event = await db.event.update({
     where: { id },
     data: {
@@ -269,6 +273,7 @@ export async function publishEvent(id: string) {
 }
 
 export async function unpublishEvent(id: string) {
+  await requireAdmin();
   const event = await db.event.update({
     where: { id },
     data: {
@@ -283,6 +288,7 @@ export async function unpublishEvent(id: string) {
 }
 
 export async function deleteEvent(id: string) {
+  await requireAdmin();
   const event = await db.event.delete({
     where: { id },
     select: { slug: true },
@@ -293,6 +299,7 @@ export async function deleteEvent(id: string) {
 }
 
 export async function deleteSelectedEvents(formData: FormData) {
+  await requireAdmin();
   const ids = formData.getAll("eventIds").map(String).filter(Boolean);
 
   if (!ids.length) {

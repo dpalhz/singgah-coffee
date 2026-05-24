@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 
@@ -25,6 +26,7 @@ function revalidateFaq(id?: string) {
 }
 
 export async function createFaq(formData: FormData) {
+  await requireAdmin();
   const question = String(formData.get("question") || "").trim();
   const answer = String(formData.get("answer") || "").trim();
 
@@ -47,6 +49,7 @@ export async function createFaq(formData: FormData) {
 }
 
 export async function updateFaq(id: string, formData: FormData) {
+  await requireAdmin();
   const current = await db.faq.findUnique({ where: { id }, select: { id: true } });
   if (!current) redirect("/admin/faq");
 
@@ -75,12 +78,14 @@ export async function updateFaq(id: string, formData: FormData) {
 }
 
 export async function deleteFaq(id: string) {
+  await requireAdmin();
   await db.faq.delete({ where: { id } });
   revalidateFaq(id);
   redirect(toastUrl("/admin/faq", t("admin.faq.toast.deleted")));
 }
 
 export async function toggleFaqActive(id: string, isActive: boolean) {
+  await requireAdmin();
   await db.faq.update({ where: { id }, data: { isActive: !isActive } });
   revalidateFaq(id);
 }

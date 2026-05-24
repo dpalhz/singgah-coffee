@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { PUBLIC_PANEL_DEFINITIONS, savePublicPanels } from "@/lib/public-panels";
 
@@ -11,6 +12,7 @@ function panelToastUrl(message: string, type: "success" | "error" = "success") {
 }
 
 export async function updatePublicPanels(formData: FormData) {
+  await requireAdmin();
   const saved = await savePublicPanels(formData);
 
   revalidatePath("/", "layout");

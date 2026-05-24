@@ -1,8 +1,21 @@
 import type { NextAuthOptions, User } from "next-auth";
+import { getServerSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
+
+/**
+ * Throws an error if the current request is not authenticated as an admin.
+ * Use at the top of every server action / API route that mutates admin data.
+ */
+export async function requireAdmin() {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    throw new Error("Unauthorized");
+  }
+  return session;
+}
 
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(8) });
 
