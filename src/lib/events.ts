@@ -1,3 +1,4 @@
+import sanitize from "sanitize-html";
 import type { EventImage, PublicationStatus } from "@prisma/client";
 
 export function slugify(value: string) {
@@ -18,16 +19,14 @@ export function stripHtml(html: string) {
 }
 
 export function sanitizeRichTextHtml(input: string) {
-  let html = input.trim();
-
-  html = html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "");
-  html = html.replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "");
-  html = html.replace(/\son\w+="[^"]*"/gi, "");
-  html = html.replace(/\son\w+='[^']*'/gi, "");
-  html = html.replace(/javascript:/gi, "");
-  html = html.replace(/<(?!\/?(p|br|strong|em|u|h2|h3|blockquote|ul|ol|li|a)\b)[^>]*>/gi, "");
-
-  return html;
+  return sanitize(input.trim(), {
+    allowedTags: ["p", "br", "strong", "em", "u", "h2", "h3", "blockquote", "ul", "ol", "li", "a"],
+    allowedAttributes: {
+      a: ["href", "target", "rel"],
+    },
+    allowedSchemes: ["http", "https", "mailto"],
+    disallowedTagsMode: "discard",
+  });
 }
 
 export function normalizePublicationStatus(value: FormDataEntryValue | null): PublicationStatus {

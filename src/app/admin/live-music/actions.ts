@@ -1,14 +1,12 @@
 "use server";
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import type { LiveMusicScheduleType } from "@prisma/client";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatText, t, type TranslationKey } from "@/lib/i18n";
+import { saveUploadedImage } from "@/lib/upload";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-const uploadDir = path.join(process.cwd(), "public", "uploads", "live-music");
 const VALID_WEEKDAYS = new Set([0, 1, 2, 3, 4, 5, 6]);
 const WEEKDAY_KEYS: Record<number, TranslationKey> = {
   0: "admin.music.weekday.0",
@@ -20,34 +18,15 @@ const WEEKDAY_KEYS: Record<number, TranslationKey> = {
   6: "admin.music.weekday.6",
 };
 
-function extensionFromFile(file: File) {
-  const fromName = file.name.split(".").pop()?.toLowerCase();
-  if (fromName && fromName.length <= 5) return fromName;
-  if (file.type === "image/png") return "png";
-  if (file.type === "image/webp") return "webp";
-  return "jpg";
-}
-
 async function uploadPoster(file: FormDataEntryValue | null, performerName: string) {
-  if (!(file instanceof File) || !file.size || !file.type.startsWith("image/")) {
-    return "";
-  }
-
-  await mkdir(uploadDir, { recursive: true });
-
-  const ext = extensionFromFile(file);
+  if (!(file instanceof File) || !file.size) return "";
   const safeName = performerName
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-  const fileName = `${safeName || "live-music"}-${Date.now()}-${randomUUID()}.${ext}`;
-  const outputPath = path.join(uploadDir, fileName);
-  const bytes = Buffer.from(await file.arrayBuffer());
-
-  await writeFile(outputPath, bytes);
-
-  return `/uploads/live-music/${fileName}`;
+  const result = await saveUploadedImage(file, "live-music", safeName || "live-music");
+  return result.ok ? result.url : "";
 }
 
 function revalidateLiveMusic() {
@@ -147,6 +126,7 @@ function buildSchedulePayload(formData: FormData, posterUrl: string) {
 }
 
 export async function createSchedule(formData: FormData) {
+  await requireAdmin();
   const performerName = String(formData.get("performerName") || "").trim();
   const scheduleType = getScheduleType(formData.get("scheduleType"));
   const uploadedPosterUrl = await uploadPoster(formData.get("poster"), performerName);
@@ -228,6 +208,7 @@ export async function createSchedule(formData: FormData) {
 }
 
 export async function updateSchedule(id: string, formData: FormData) {
+  await requireAdmin();
   const current = await db.liveMusicSchedule.findUnique({
     where: { id },
     select: { posterUrl: true, scheduleType: true },
@@ -320,16 +301,19 @@ export async function updateSchedule(id: string, formData: FormData) {
 }
 
 export async function cancelSchedule(id: string) {
+  await requireAdmin();
   await db.liveMusicSchedule.update({ where: { id }, data: { status: "CANCELLED" } });
   revalidateLiveMusic();
 }
 
 export async function finishSchedule(id: string) {
+  await requireAdmin();
   await db.liveMusicSchedule.update({ where: { id }, data: { status: "FINISHED" } });
   revalidateLiveMusic();
 }
 
 export async function restoreSchedule(id: string) {
+  await requireAdmin();
   const schedule = await db.liveMusicSchedule.findUnique({
     where: { id },
     select: { scheduleType: true, scheduleDate: true, weekday: true, startTime: true, endTime: true },

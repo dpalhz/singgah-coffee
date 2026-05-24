@@ -1,16 +1,13 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import type { EventStatus, PublicationStatus } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { normalizePublicationStatus, sanitizeRichTextHtml, slugify, stripHtml } from "@/lib/events";
 import { formatText, t } from "@/lib/i18n";
-
-const uploadDir = path.join(process.cwd(), "public", "uploads", "events");
+import { saveUploadedImage } from "@/lib/upload";
 
 function normalizeEventStatus(value: FormDataEntryValue | null): EventStatus {
   switch (value) {
@@ -23,35 +20,23 @@ function normalizeEventStatus(value: FormDataEntryValue | null): EventStatus {
   }
 }
 
-function extensionFromFile(file: File) {
-  const fromName = file.name.split(".").pop()?.toLowerCase();
-  if (fromName && fromName.length <= 5) return fromName;
-  if (file.type === "image/png") return "png";
-  if (file.type === "image/webp") return "webp";
-  return "jpg";
-}
-
 async function uploadImages(files: File[], slug: string) {
   if (!files.length) return [];
 
-  await mkdir(uploadDir, { recursive: true });
-
-  return Promise.all(
+  const results = await Promise.all(
     files
-      .filter((file) => file.size > 0 && file.type.startsWith("image/"))
+      .filter((file) => file.size > 0)
       .map(async (file, index) => {
-        const ext = extensionFromFile(file);
-        const fileName = `${slug}-${Date.now()}-${index}-${randomUUID()}.${ext}`;
-        const outputPath = path.join(uploadDir, fileName);
-        const bytes = Buffer.from(await file.arrayBuffer());
-        await writeFile(outputPath, bytes);
-
+        const result = await saveUploadedImage(file, "events", `${slug}-${index}`);
+        if (!result.ok) return null;
         return {
-          imageUrl: `/uploads/events/${fileName}`,
+          imageUrl: result.url,
           altText: file.name.replace(/\.[^.]+$/, ""),
         };
       }),
   );
+
+  return results.filter(Boolean) as { imageUrl: string; altText: string }[];
 }
 
 type EventImageDraft = {
@@ -115,7 +100,7 @@ function getExistingPosterUrl(formData: FormData) {
 
 async function uploadPosterImage(formData: FormData, slug: string) {
   const file = formData.get("posterImage");
-  if (!(file instanceof File) || !file.size || !file.type.startsWith("image/")) return null;
+  if (!(file instanceof File) || !file.size) return null;
 
   const [uploadedImage] = await uploadImages([file], `${slug}-poster`);
   return uploadedImage?.imageUrl ?? null;
@@ -129,12 +114,18 @@ function buildEventPayload(formData: FormData, publicationStatus: PublicationSta
   const plainBody = stripHtml(body);
   const excerpt = excerptInput || description || plainBody.slice(0, 180);
 
+  const eventDateStr = String(formData.get("eventDate") || "").trim();
+  const eventDate = eventDateStr ? new Date(eventDateStr) : null;
+  if (!eventDate || Number.isNaN(eventDate.getTime())) {
+    throw new Error("Invalid event date");
+  }
+
   return {
     title,
     description: description || excerpt || null,
     excerpt: excerpt || null,
     body,
-    eventDate: new Date(String(formData.get("eventDate"))),
+    eventDate,
     startTime: String(formData.get("startTime") || "").trim() || null,
     endTime: String(formData.get("endTime") || "").trim() || null,
     location: String(formData.get("location") || "Singgah Coffee").trim(),
@@ -162,6 +153,7 @@ function eventToastUrl(pathname: string, message: string) {
 }
 
 export async function createEvent(formData: FormData) {
+  await requireAdmin();
   const publicationStatus = normalizePublicationStatus(formData.get("publicationStatus"));
   const payload = buildEventPayload(formData, publicationStatus);
   const slug = await ensureUniqueSlug(String(formData.get("slug") || payload.title));
@@ -195,6 +187,7 @@ export async function createEvent(formData: FormData) {
 }
 
 export async function updateEvent(id: string, formData: FormData) {
+  await requireAdmin();
   const current = await db.event.findUnique({
     where: { id },
     select: { slug: true, publishedAt: true },
@@ -255,6 +248,7 @@ export async function updateEvent(id: string, formData: FormData) {
 }
 
 export async function publishEvent(id: string) {
+  await requireAdmin();
   const event = await db.event.update({
     where: { id },
     data: {
@@ -269,6 +263,7 @@ export async function publishEvent(id: string) {
 }
 
 export async function unpublishEvent(id: string) {
+  await requireAdmin();
   const event = await db.event.update({
     where: { id },
     data: {
@@ -283,6 +278,7 @@ export async function unpublishEvent(id: string) {
 }
 
 export async function deleteEvent(id: string) {
+  await requireAdmin();
   const event = await db.event.delete({
     where: { id },
     select: { slug: true },
@@ -293,6 +289,7 @@ export async function deleteEvent(id: string) {
 }
 
 export async function deleteSelectedEvents(formData: FormData) {
+  await requireAdmin();
   const ids = formData.getAll("eventIds").map(String).filter(Boolean);
 
   if (!ids.length) {

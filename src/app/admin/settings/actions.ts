@@ -1,4 +1,5 @@
 "use server";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { PUBLIC_PANEL_DEFINITIONS, savePublicPanels } from "@/lib/public-panels";
@@ -16,6 +17,7 @@ function settingsToastUrl(message: string, type: "success" | "error" = "success"
 }
 
 export async function updateSettings(formData: FormData) {
+  await requireAdmin();
   const [existingSite, existingContact, existingMap] = await Promise.all([
     db.siteSetting.findFirst(),
     db.contactInfo.findFirst(),

@@ -1,45 +1,24 @@
 "use server";
-import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { saveUploadedImage } from "@/lib/upload";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-const uploadDir = path.join(process.cwd(), "public", "uploads", "menu");
-
-function extensionFromFile(file: File) {
-  const fromName = file.name.split(".").pop()?.toLowerCase();
-  if (fromName && fromName.length <= 5) return fromName;
-  if (file.type === "image/png") return "png";
-  if (file.type === "image/webp") return "webp";
-  return "jpg";
-}
-
 async function uploadMenuImage(file: FormDataEntryValue | null, name: string) {
-  if (!(file instanceof File) || !file.size || !file.type.startsWith("image/")) {
-    return "";
-  }
-
-  await mkdir(uploadDir, { recursive: true });
-
-  const ext = extensionFromFile(file);
+  if (!(file instanceof File) || !file.size) return "";
   const safeName = name
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-  const fileName = `${safeName || "menu"}-${Date.now()}-${randomUUID()}.${ext}`;
-  const outputPath = path.join(uploadDir, fileName);
-  const bytes = Buffer.from(await file.arrayBuffer());
-
-  await writeFile(outputPath, bytes);
-
-  return `/uploads/menu/${fileName}`;
+  const result = await saveUploadedImage(file, "menu", safeName || "menu");
+  return result.ok ? result.url : "";
 }
 
 export async function createCategory(formData: FormData) {
+  await requireAdmin();
   const name = String(formData.get("name") || "");
   if (!name) return;
   await db.menuCategory.create({ data: { name, slug: name.toLowerCase().replaceAll(" ", "-") } });
@@ -57,6 +36,7 @@ function menuToastUrl(message: string, type: "success" | "error" = "success") {
 }
 
 export async function deleteCategory(id: string) {
+  await requireAdmin();
   const itemCount = await db.menuItem.count({ where: { categoryId: id } });
 
   if (itemCount > 0) {
@@ -70,6 +50,7 @@ export async function deleteCategory(id: string) {
 }
 
 export async function createMenuItem(formData: FormData) {
+  await requireAdmin();
   const name = String(formData.get("name") || "").trim();
   const uploadedImageUrl = await uploadMenuImage(formData.get("image"), name);
   const fallbackImageUrl = String(formData.get("imageUrl") || "").trim();
@@ -96,6 +77,7 @@ export async function createMenuItem(formData: FormData) {
 }
 
 export async function updateMenuItem(id: string, formData: FormData) {
+  await requireAdmin();
   const current = await db.menuItem.findUnique({ where: { id }, select: { imageUrl: true } });
 
   if (!current) {
@@ -129,8 +111,10 @@ export async function updateMenuItem(id: string, formData: FormData) {
   redirect(menuToastUrl(t("admin.menu.toast.saved")));
 }
 
-export async function toggleMenuItem(id: string, isAvailable: boolean) {
-  await db.menuItem.update({ where: { id }, data: { isAvailable: !isAvailable } });
+export async function toggleMenuItem(id: string, _isAvailable?: boolean) {
+  await requireAdmin();
+  const item = await db.menuItem.findUniqueOrThrow({ where: { id }, select: { isAvailable: true } });
+  await db.menuItem.update({ where: { id }, data: { isAvailable: !item.isAvailable } });
   revalidatePath("/admin/menu");
   revalidatePath("/menu");
 }
