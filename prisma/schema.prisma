@@ -196,7 +196,7 @@ model LiveMusicSchedule {
 model Room {
   id              String               @id @default(cuid()) @map("id")
   name            String
-  slug            String               @unique @default("")
+  slug            String               @unique
   description     String?
   capacity        Int?
   facilities      String?
