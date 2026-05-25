@@ -15,8 +15,8 @@ export default async function Page() {
         title={about?.title ?? t("about.title")}
         description={about?.content}
       />
-      <RevealSection className="container-page">
-        <div className="card public-media-tall relative overflow-hidden">
+      <RevealSection className="container-page pb-12">
+        <div className="card-premium public-media-tall relative overflow-hidden">
           {about?.imageUrl && (
             <Image src={about.imageUrl} alt={about.title} fill className="object-cover" />
           )}

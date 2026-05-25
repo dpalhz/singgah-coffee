@@ -567,6 +567,7 @@ async function main() {
     data: [
       {
         name: "Area Work Space",
+        slug: "area-work-space",
         description: "Area nyaman untuk kerja dan diskusi kecil.",
         capacity: 20,
         facilities: "WiFi, stop kontak, area indoor",
@@ -575,6 +576,7 @@ async function main() {
       },
       {
         name: "Ruang Privat",
+        slug: "ruang-privat",
         description: "Ruang privat untuk meeting, komunitas, dan acara kecil.",
         capacity: 12,
         facilities: "AC, WiFi, layar/proyektor sesuai permintaan",

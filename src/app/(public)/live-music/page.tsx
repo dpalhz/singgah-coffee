@@ -35,8 +35,8 @@ function MusicCard({
   return (
     <StaggerItem key={item.id}>
       <HoverLift>
-        <article className="card public-live-music-card grid overflow-hidden">
-          <div className="relative h-56">
+        <article className="card-premium public-live-music-card grid">
+          <div className="relative h-56 overflow-hidden">
             {item.posterUrl ? (
               <Image src={item.posterUrl} alt={item.performerName} fill className="object-cover" />
             ) : (
@@ -110,7 +110,7 @@ export default async function Page() {
               ))}
             </Stagger>
           ) : (
-            <div className="card p-8 text-center">
+            <div className="card-premium p-8 text-center">
               <p className="subtle">{t("music.empty.special")}</p>
             </div>
           )}
@@ -133,7 +133,7 @@ export default async function Page() {
               ))}
             </Stagger>
           ) : (
-            <div className="card p-8 text-center">
+            <div className="card-premium p-8 text-center">
               <p className="subtle">{t("music.empty.routine")}</p>
             </div>
           )}

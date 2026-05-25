@@ -21,45 +21,49 @@ export default async function Page() {
         title={t("menu.title")}
         description={t("menu.description")}
       />
-      <section className="container-page grid gap-12">
+      <section className="container-page grid gap-12 pb-12">
         {cats.map((c) => (
           <Reveal key={c.id}>
-            <h2 className="mb-5 text-3xl font-black">{c.name}</h2>
-            <Stagger className="public-grid-three grid gap-5">
+            <div className="mb-5 flex items-center gap-3">
+              <h2 className="text-2xl font-bold sm:text-3xl">{c.name}</h2>
+              <div className="h-px flex-1 bg-[var(--line)]" />
+            </div>
+            <Stagger className="public-grid-three grid gap-4 sm:gap-5">
               {c.items.map((m) => (
                 <StaggerItem key={m.id}>
                   <HoverLift>
                     <article
                       className={
                         m.discountPercent > 0
-                          ? "card relative h-full overflow-hidden border-[color-mix(in_srgb,#dc2626_34%,var(--line))] shadow-[0_24px_70px_rgba(153,27,27,0.14)]"
-                          : "card h-full overflow-hidden"
+                          ? "card-premium group relative h-full border-[color-mix(in_srgb,#b91c1c_20%,var(--line))]"
+                          : "card-premium group h-full"
                       }
                     >
                       {m.discountPercent > 0 ? (
-                        <span className="absolute top-4 right-4 z-10 rounded-full bg-[#991b1b] px-3 py-1.5 text-xs font-black text-white shadow-[0_14px_30px_rgba(153,27,27,0.28)]">
+                        <span className="absolute top-3 right-3 z-10 rounded-full bg-gradient-to-r from-red-700 to-red-600 px-2.5 py-1 text-[10px] font-bold text-white">
                           {formatText("menu.discountBadge", { value: String(m.discountPercent) })}
                         </span>
                       ) : null}
-                      <div className="relative h-56">
+                      <div className="relative h-44 overflow-hidden sm:h-48">
                         {m.imageUrl && (
-                          <Image src={m.imageUrl} alt={m.name} fill className="object-cover" />
+                          <Image src={m.imageUrl} alt={m.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
                         )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
                       </div>
-                      <div className="p-5">
-                        <div className="flex items-start justify-between gap-4">
-                          <h3 className="text-xl font-black">{m.name}</h3>
+                      <div className="p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <h3 className="text-base font-bold">{m.name}</h3>
                           <MenuPrice price={m.price} discountPercent={m.discountPercent} />
                         </div>
-                        <p className="subtle mt-2">{m.description}</p>
-                        <div className="mt-4 flex flex-wrap gap-2">
+                        <p className="subtle mt-1.5 text-sm leading-relaxed">{m.description}</p>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
                           {m.isBestSeller && (
-                            <span className="bg-accent/15 text-primary inline-flex rounded-lg px-3 py-1 text-xs font-black">
+                            <span className="badge-gold text-[9px]">
                               {t("menu.bestSeller")}
                             </span>
                           )}
                           {m.isPromo && (
-                            <span className="inline-flex rounded-lg bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
+                            <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[9px] font-bold text-emerald-700">
                               {t("menu.promo")}
                             </span>
                           )}

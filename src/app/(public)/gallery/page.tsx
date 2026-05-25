@@ -13,19 +13,20 @@ export default async function Page() {
   return (
     <>
       <PageHero eyebrow={t("gallery.eyebrow")} title={t("gallery.title")} />
-      <Stagger className="container-page public-grid-three grid gap-5">
+      <Stagger className="container-page public-grid-three grid gap-4 sm:gap-5 pb-12">
         {data.length ? (
           data.map((g) => (
             <StaggerItem key={g.id}>
               <HoverLift>
-                <div className="card relative h-80 overflow-hidden">
+                <div className="card-premium group relative h-80 overflow-hidden">
                   {g.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={g.imageUrl} alt={g.title} className="h-full w-full object-cover" />
+                    <img src={g.imageUrl} alt={g.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   )}
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 p-5 text-white">
-                    <b>{g.title}</b>
-                    {g.category ? <p>{g.category}</p> : null}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+                    <b className="text-lg">{g.title}</b>
+                    {g.category ? <p className="mt-1 text-sm text-white/70">{g.category}</p> : null}
                   </div>
                 </div>
               </HoverLift>
@@ -33,7 +34,7 @@ export default async function Page() {
           ))
         ) : (
           <StaggerItem>
-            <div className="card p-6 text-center">
+            <div className="card-premium p-6 text-center">
               <p className="font-black">{t("gallery.empty.title")}</p>
               <p className="subtle mt-2 text-sm">{t("gallery.empty.description")}</p>
             </div>

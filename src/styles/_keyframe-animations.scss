@@ -89,3 +89,12 @@
     transform: rotate(360deg);
   }
 }
+
+@keyframes scaleX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

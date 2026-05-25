@@ -16,21 +16,23 @@ export default async function Page() {
   return (
     <>
       <PageHero eyebrow={t("contact.eyebrow")} title={t("contact.title")} />
-      <Stagger className="container-page public-grid-two grid gap-5">
+      <Stagger className="container-page public-grid-two grid gap-4 sm:gap-5 pb-12">
         <StaggerItem>
           <HoverLift className="h-full">
-            <div className="card h-full p-8">
-              <h2 className="text-3xl font-black">{t("contact.location")}</h2>
-              <p className="subtle mt-3">{c?.address}</p>
-              <p className="mt-5">
-                <b>{t("contact.whatsapp")}:</b> {c?.whatsapp}
-              </p>
-              <p>
-                <b>{t("contact.email")}:</b> {c?.email}
-              </p>
-              <p>
-                <b>{t("contact.opening")}:</b> {c?.openingHours}
-              </p>
+            <div className="card-premium h-full p-6 sm:p-7">
+              <h2 className="text-2xl font-bold">{t("contact.location")}</h2>
+              <p className="subtle mt-2 text-sm">{c?.address}</p>
+              <div className="mt-4 grid gap-1.5 text-sm">
+                <p>
+                  <b>{t("contact.whatsapp")}:</b> {c?.whatsapp}
+                </p>
+                <p>
+                  <b>{t("contact.email")}:</b> {c?.email}
+                </p>
+                <p>
+                  <b>{t("contact.opening")}:</b> {c?.openingHours}
+                </p>
+              </div>
               {c?.googleMapsUrl && (
                 <Button
                   href={c.googleMapsUrl}
@@ -47,8 +49,8 @@ export default async function Page() {
         </StaggerItem>
         <StaggerItem>
           <HoverLift className="h-full">
-            <div className="card h-full p-8">
-              <h2 className="text-3xl font-black">{t("contact.admins")}</h2>
+            <div className="card-premium h-full p-6 sm:p-7">
+              <h2 className="text-2xl font-bold">{t("contact.admins")}</h2>
               {admins.length ? (
                 admins.map((a) => (
                   <div key={a.id} className="border-line mt-4 border-t pt-4">
