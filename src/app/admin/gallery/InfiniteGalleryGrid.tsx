@@ -7,13 +7,10 @@ const LOAD_BATCH = 15;
 
 export function InfiniteGalleryGrid({ children }: { children: React.ReactNode }) {
   const items = useMemo(() => Children.toArray(children), [children]);
-  const [visibleCount, setVisibleCount] = useState(Math.min(INITIAL_ITEMS, items.length));
+  const [visibleCount, setVisibleCount] = useState(INITIAL_ITEMS);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const visibleItems = items.slice(0, Math.min(visibleCount, items.length));
   const hasMore = visibleCount < items.length;
-
-  useEffect(() => {
-    setVisibleCount((current) => Math.min(Math.max(current, INITIAL_ITEMS), items.length));
-  }, [items.length]);
 
   useEffect(() => {
     if (!hasMore) return;
@@ -35,7 +32,7 @@ export function InfiniteGalleryGrid({ children }: { children: React.ReactNode })
   return (
     <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
-        {items.slice(0, visibleCount)}
+        {visibleItems}
       </div>
       {hasMore ? (
         <div
@@ -44,10 +41,7 @@ export function InfiniteGalleryGrid({ children }: { children: React.ReactNode })
           ref={sentinelRef}
         >
           {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              className="aspect-[3/4] animate-pulse rounded-xl bg-[var(--line)]"
-              key={index}
-            />
+            <div className="aspect-[3/4] animate-pulse rounded-xl bg-[var(--line)]" key={index} />
           ))}
         </div>
       ) : null}

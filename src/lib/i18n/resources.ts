@@ -1,5 +1,6 @@
 import { aboutTranslations } from "./about";
 import { adminAuthTranslations } from "./admin-auth";
+import { adminLandingTranslations } from "./admin-landing";
 import { adminPanelsTranslations } from "./admin-panels";
 import { adminSettingsTranslations } from "./admin-settings";
 import { brandTranslations } from "./brand";
@@ -36,6 +37,7 @@ export const idTranslations = {
   ...socialMediaTranslations,
   ...workspaceTranslations,
   ...adminAuthTranslations,
+  ...adminLandingTranslations,
   ...adminPanelsTranslations,
   ...adminSettingsTranslations,
   ...tableTranslations,

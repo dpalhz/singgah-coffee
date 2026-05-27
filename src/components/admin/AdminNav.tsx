@@ -10,6 +10,7 @@ import {
   DoorOpen,
   Eye,
   Images,
+  LayoutTemplate,
   LayoutGrid,
   LogOut,
   Music4,
@@ -32,6 +33,7 @@ const items = [
   { label: "Ruangan", href: "/admin/rooms", icon: DoorOpen },
   { label: t("gallery.eyebrow"), href: "/admin/gallery", icon: Images },
   { label: t("faq.eyebrow"), href: "/admin/faq", icon: CircleHelp },
+  { label: t("admin.landing.navLabel"), href: "/admin/landing", icon: LayoutTemplate },
   { label: t("admin.panels.navLabel"), href: "/admin/panels", icon: Eye },
   { label: t("nav.settings"), href: "/admin/settings", icon: Settings },
 ] as const;
