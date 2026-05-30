@@ -40,7 +40,7 @@ export default async function Page() {
         title={t("events.title")}
         description={t("events.description")}
       />
-      <EventsClient initialEvents={serialized as never} initialCursor={nextCursor} />
+      <EventsClient initialEvents={serialized} initialCursor={nextCursor} />
     </>
   );
 }
