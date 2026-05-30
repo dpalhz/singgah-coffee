@@ -427,26 +427,36 @@ Kontrol halaman mana saja yang tampil di navigasi website publik. Panel berfungs
     icon: Settings,
     content: `# Settings (Pengaturan)
 
-Konfigurasi global website: branding, warna, SEO, footer, dan kontak WhatsApp.
+Konfigurasi global website: branding, SEO, kontak, footer, dan embed peta.
+
+## Section
+
+### SEO & Website
+- **Nama Site** — Tampil di header dan title browser
+- **SEO Title & Description** — Untuk hasil pencarian Google
+- **Footer Text** — Teks copyright
+- **Default WhatsApp** — Nomor WA untuk redirect reservasi
+
+### Kontak
+- **Email, WhatsApp, Alamat** — Info kontak café
+- **Jam Buka** — Jam operasional
+- **Google Maps URL** — Link tombol "Buka di Maps"
+
+### Peta & Embed
+- **Judul & Deskripsi** — Heading section peta
+- **Embed URL** — URL iframe dari Google Maps
+- **Thumbnail** — Gambar preview peta
 
 ## Cara Menggunakan
 
 1. Buka **Admin → Settings**.
-2. Edit field:
-   - **Nama Site** — Tampil di header dan title browser
-   - **Logo URL** — Logo di navbar publik
-   - **Favicon URL** — Ikon tab browser
-   - **Warna Primer** — Warna accent seluruh site
-   - **Meta Title** — Title untuk SEO
-   - **Meta Description** — Deskripsi untuk SEO
-   - **Footer Text** — Teks copyright
-   - **Default WhatsApp** — Nomor WA untuk redirect reservasi
-3. Klik **Simpan**.
+2. Edit field pada masing-masing section.
+3. Klik **Simpan Pengaturan**.
 
 ## Catatan Penting
 
-- Perubahan warna primer langsung mempengaruhi seluruh website.
 - Meta title/description penting untuk SEO.
-- Nomor WhatsApp digunakan saat pelanggan submit reservasi — pastikan selalu benar.`,
+- Nomor WhatsApp digunakan saat submit reservasi — pastikan selalu benar.
+- Untuk mengatur navigasi publik, gunakan modul **Panels** (terpisah).`,
   },
 ];
