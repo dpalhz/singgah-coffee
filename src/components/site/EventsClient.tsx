@@ -34,7 +34,7 @@ export function EventsClient({ initialEvents, initialCursor }: { initialEvents: 
   const [loading, startTransition] = useTransition();
   const [isFetching, setIsFetching] = useState(false);
   const observerRef = useRef<HTMLDivElement | null>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchEvents = useCallback(async (query: string, cursorId?: string | null) => {
     const params = new URLSearchParams();
@@ -47,7 +47,7 @@ export function EventsClient({ initialEvents, initialCursor }: { initialEvents: 
   // Search handler with debounce
   const handleSearch = (value: string) => {
     setSearch(value);
-    clearTimeout(debounceRef.current);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       startTransition(async () => {
         const data = await fetchEvents(value);
@@ -67,11 +67,13 @@ export function EventsClient({ initialEvents, initialCursor }: { initialEvents: 
       (entries) => {
         if (entries[0].isIntersecting && cursor && !isFetching) {
           setIsFetching(true);
-          fetchEvents(search, cursor).then((data) => {
-            setEvents((prev) => [...prev, ...data.items]);
-            setCursor(data.nextCursor);
-            setIsFetching(false);
-          });
+          fetchEvents(search, cursor)
+            .then((data) => {
+              setEvents((prev) => [...prev, ...data.items]);
+              setCursor(data.nextCursor);
+            })
+            .catch(() => {})
+            .finally(() => setIsFetching(false));
         }
       },
       { rootMargin: "200px" },
