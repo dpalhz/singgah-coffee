@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
+  BookOpen,
   CalendarDays,
   ChartNoAxesColumn,
   CircleHelp,
@@ -36,6 +37,7 @@ const items = [
   { label: t("admin.landing.navLabel"), href: "/admin/landing", icon: LayoutTemplate },
   { label: t("admin.panels.navLabel"), href: "/admin/panels", icon: Eye },
   { label: t("nav.settings"), href: "/admin/settings", icon: Settings },
+  { label: "Panduan", href: "/admin/guide", icon: BookOpen },
 ] as const;
 
 export function AdminNav({
