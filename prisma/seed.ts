@@ -20,6 +20,64 @@ const address =
 const googleMapsUrl =
   "https://www.google.com/maps/place/Singgah+coffee+and+eatery/@-0.918951,100.3498744,17z/data=!3m1!4b1!4m6!3m5!1s0x2fd4b931dd49686b:0x5595455ac90e2106!8m2!3d-0.918951!4d100.3524493!16s%2Fg%2F11kk1t2rw3?entry=ttu";
 const googleMapsEmbedUrl = "https://www.google.com/maps?q=-0.918951,100.3524493&z=17&output=embed";
+const landingWidgets = [
+  {
+    key: "hero",
+    label: "Hero",
+    description: "Banner utama dengan headline, CTA menu/reservasi, dan gambar hero.",
+    displayOrder: 1,
+    templateKey: "classic",
+    isEnabled: true,
+  },
+  {
+    key: "categoryBar",
+    label: "Category Bar",
+    description: "Shortcut kategori untuk menu, live music, dan event di bawah hero.",
+    displayOrder: 2,
+    templateKey: "default",
+    isEnabled: true,
+  },
+  {
+    key: "highlights",
+    label: "Highlight Info",
+    description: "Kartu ringkas dari slide hero untuk menonjolkan pesan utama.",
+    displayOrder: 3,
+    templateKey: "default",
+    isEnabled: true,
+  },
+  {
+    key: "featuredMenu",
+    label: "Menu Pilihan",
+    description: "Produk menu unggulan, bestseller, dan promo dari data menu.",
+    displayOrder: 4,
+    templateKey: "default",
+    isEnabled: true,
+  },
+  {
+    key: "musicEvents",
+    label: "Live Music & Event",
+    description: "Ringkasan jadwal live music dan event terdekat.",
+    displayOrder: 5,
+    templateKey: "default",
+    isEnabled: true,
+  },
+  {
+    key: "gallery",
+    label: "Gallery",
+    description: "Foto suasana dari data galeri aktif.",
+    displayOrder: 6,
+    templateKey: "default",
+    isEnabled: true,
+  },
+  {
+    key: "reserveCta",
+    label: "Reservasi CTA",
+    description: "Ajakan reservasi dan tombol kontak/lokasi di akhir landing page.",
+    displayOrder: 7,
+    templateKey: "default",
+    isEnabled: true,
+  },
+];
 
 async function main() {
   const passwordHash = await bcrypt.hash("Password@123", 12);
@@ -43,6 +101,8 @@ async function main() {
       defaultWhatsapp: "6282114140822",
     },
   });
+  await prisma.landingWidget.deleteMany();
+  await prisma.landingWidget.createMany({ data: landingWidgets });
   await prisma.contactInfo.deleteMany();
   await prisma.contactInfo.create({
     data: {
@@ -567,6 +627,7 @@ async function main() {
     data: [
       {
         name: "Area Work Space",
+        slug: "area-work-space",
         description: "Area nyaman untuk kerja dan diskusi kecil.",
         capacity: 20,
         facilities: "WiFi, stop kontak, area indoor",
@@ -575,6 +636,7 @@ async function main() {
       },
       {
         name: "Ruang Privat",
+        slug: "ruang-privat",
         description: "Ruang privat untuk meeting, komunitas, dan acara kecil.",
         capacity: 12,
         facilities: "AC, WiFi, layar/proyektor sesuai permintaan",

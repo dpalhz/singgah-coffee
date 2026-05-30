@@ -57,7 +57,7 @@ export function Field({
         <p
           aria-live={error ? "polite" : undefined}
           className={clsx(
-            "text-xs font-semibold leading-5",
+            "text-xs leading-5 font-semibold",
             error ? "text-red-700" : "subtle",
             reserveDescriptionSpace && "min-h-5",
             descriptionClassName,
@@ -70,7 +70,7 @@ export function Field({
   );
 }
 
-type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
+type InputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "prefix"> & {
   inputClassName?: string;
   prefix?: React.ReactNode;
   suffix?: React.ReactNode;
@@ -132,11 +132,7 @@ export function Select({ children, className, selectClassName, ...props }: Selec
     <span className={clsx("relative block min-w-0", className)}>
       <select
         {...props}
-        className={clsx(
-          controlClasses,
-          "h-11 w-full appearance-none px-3 pr-10",
-          selectClassName,
-        )}
+        className={clsx(controlClasses, "h-11 w-full appearance-none px-3 pr-10", selectClassName)}
       >
         {children}
       </select>

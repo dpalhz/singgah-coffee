@@ -3,23 +3,23 @@ import { cva, type VariantProps } from "class-variance-authority";
 import clsx from "clsx";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-xl font-bold transition outline-none disabled:cursor-not-allowed disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
       variant: {
         primary:
-          "border border-primary bg-primary text-white [&_*]:text-white hover:-translate-y-0.5 hover:shadow-[0_16px_30px_color-mix(in_srgb,var(--primary)_22%,transparent)]",
+          "border border-transparent bg-[var(--primary)] text-white [&_*]:text-white hover:-translate-y-px hover:bg-[var(--primary-strong)] hover:shadow-[0_8px_20px_color-mix(in_srgb,var(--primary)_24%,transparent)]",
         secondary:
-          "border border-line bg-[color-mix(in_srgb,var(--card)_58%,transparent)] text-ink hover:-translate-y-0.5",
-        ghost: "text-ink hover:bg-[var(--surface)]",
+          "border border-[var(--line)] bg-white text-[var(--foreground)] hover:-translate-y-px hover:border-[color-mix(in_srgb,var(--accent)_25%,var(--line))] hover:shadow-[0_4px_16px_var(--shadow)]",
+        ghost: "text-[var(--foreground)] hover:bg-[var(--surface)]",
         danger:
-          "bg-red-600 text-white hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(220,38,38,0.24)]",
+          "bg-red-600 text-white hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(220,38,38,0.2)]",
       },
       size: {
-        sm: "min-h-9 px-3 py-2 text-sm",
-        md: "min-h-11 px-4 py-3 text-sm",
-        lg: "min-h-12 px-5 py-3.5 text-base",
-        icon: "h-10 w-10 p-0",
+        sm: "h-8 px-3 py-1.5 text-xs",
+        md: "h-10 px-4 py-2.5 text-sm",
+        lg: "h-11 px-6 py-3 text-sm",
+        icon: "h-9 w-9 p-0",
       },
       fullWidth: {
         true: "w-full",

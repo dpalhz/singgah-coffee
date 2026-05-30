@@ -1,2 +1,2 @@
--- AlterTable: remove default empty string from Room.slug
-ALTER TABLE "Room" ALTER COLUMN "slug" DROP DEFAULT;
+-- AlterTable: remove default empty string from rooms.slug
+ALTER TABLE "rooms" ALTER COLUMN "slug" DROP DEFAULT;

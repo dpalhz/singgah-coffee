@@ -12,15 +12,16 @@ export default async function Page() {
   return (
     <>
       <PageHero eyebrow={t("workspace.eyebrow")} title={t("workspace.title")} />
-      <Stagger className="container-page public-grid-two grid gap-5">
+      <Stagger className="container-page public-grid-two grid gap-4 sm:gap-5 pb-12">
         {data.map((r) => (
           <StaggerItem key={r.id}>
             <HoverLift>
-              <article className="card h-full overflow-hidden">
-                <div className="relative h-72">
+              <article className="card-premium group h-full">
+                <div className="relative h-72 overflow-hidden">
                   {r.imageUrl && (
-                    <Image src={r.imageUrl} alt={r.name} fill className="object-cover" />
+                    <Image src={r.imageUrl} alt={r.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
                   )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent" />
                 </div>
                 <div className="p-6">
                   <h2 className="text-3xl font-black">{r.name}</h2>

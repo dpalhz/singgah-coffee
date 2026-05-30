@@ -175,7 +175,7 @@ export function HeaderClient({
   }, [openGroup]);
 
   return (
-    <header className="border-line bg-page/90 sticky top-0 z-40 border-b backdrop-blur-xl">
+    <header className="bg-page/80 sticky top-0 z-40 border-b border-[var(--line)] backdrop-blur-2xl backdrop-saturate-150">
       <div className="container-page flex min-h-[4.5rem] items-center justify-between gap-4 py-3">
         <Link href="/" className="shrink-0 text-2xl font-black" onClick={() => setOpen(false)}>
           {t("brand.short")}
@@ -188,7 +188,12 @@ export function HeaderClient({
                 key={href}
                 aria-current={pathname === href ? "page" : undefined}
                 href={href}
-                className={clsx("hover:text-ink", pathname === href && "text-ink")}
+                className={clsx(
+                  "relative py-1 transition hover:text-[var(--foreground)]",
+                  pathname === href
+                    ? "text-[var(--accent)] after:absolute after:bottom-[-4px] after:left-0 after:h-[2px] after:w-full after:rounded-full after:bg-[var(--accent)] after:animate-[scaleX_0.3s_ease-out] after:origin-left"
+                    : "text-[var(--muted)]",
+                )}
               >
                 {label}
               </Link>

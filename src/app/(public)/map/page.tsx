@@ -23,8 +23,8 @@ export default async function Page() {
         title={map?.title ?? t("map.title")}
         description={map?.description ?? t("map.description")}
       />
-      <RevealSection className="container-page">
-        <div className="card overflow-hidden p-2 sm:p-3">
+      <RevealSection className="container-page pb-12">
+        <div className="card-premium overflow-hidden p-2 sm:p-3">
           {embedUrl ? (
             <div className="relative">
               <iframe

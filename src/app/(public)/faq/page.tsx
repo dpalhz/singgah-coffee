@@ -14,11 +14,11 @@ export default async function Page() {
   return (
     <>
       <PageHero eyebrow={t("faq.eyebrow")} title={t("faq.title")} />
-      <Stagger className="container-page grid max-w-4xl gap-4">
+      <Stagger className="container-page grid max-w-3xl gap-3 pb-12">
         {data.length ? (
           data.map((f) => (
             <StaggerItem key={f.id}>
-              <details className="card group overflow-hidden">
+              <details className="card-premium group">
                 <summary className="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-4 p-5 marker:hidden sm:p-6 [&::-webkit-details-marker]:hidden">
                   <span className="min-w-0 text-lg leading-7 font-black sm:text-xl">
                     {f.question}

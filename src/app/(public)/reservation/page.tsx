@@ -34,7 +34,7 @@ export default async function Page() {
         title={t("reservation.title")}
         description={t("reservation.description")}
       />
-      <Stagger className="container-page public-split grid gap-8">
+      <Stagger className="container-page public-split grid gap-5 sm:gap-6 pb-12">
         <StaggerItem>
           <ReservationForm
             rooms={reservationRooms}
@@ -42,7 +42,7 @@ export default async function Page() {
           />
         </StaggerItem>
         <StaggerItem>
-          <aside className="card h-fit p-8">
+          <aside className="card-premium h-fit p-6 sm:p-7">
             <h2 className="text-3xl font-black">{t("reservation.how")}</h2>
             <ol className="subtle mt-5 grid gap-4 leading-7">
               <li>{t("reservation.step1")}</li>

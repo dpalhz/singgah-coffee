@@ -194,23 +194,23 @@ model LiveMusicSchedule {
 }
 
 model Room {
-  id              String               @id @default(cuid()) @map("id")
-  name            String
-  slug            String               @unique
-  description     String?
-  capacity        Int?
-  facilities      String?
-  imageUrl        String?              @map("image_url")
-  minimumOrder    Decimal?             @map("minimum_order") @db.Decimal(12, 2)
-  isAvailable     Boolean              @default(true) @map("is_available")
-  allowShared     Boolean              @default(true) @map("allow_shared")
-  allowPrivate    Boolean              @default(true) @map("allow_private")
-  pricePerHour    Decimal?             @map("price_per_hour") @db.Decimal(12, 2)
-  createdAt       DateTime             @default(now()) @map("created_at")
-  updatedAt       DateTime             @updatedAt @map("updated_at")
-  reservations    ReservationRequest[]
-  images          RoomImage[]
-  operatingHours  RoomOperatingHour[]
+  id             String               @id @default(cuid()) @map("id")
+  name           String
+  slug           String               @unique
+  description    String?
+  capacity       Int?
+  facilities     String?
+  imageUrl       String?              @map("image_url")
+  minimumOrder   Decimal?             @map("minimum_order") @db.Decimal(12, 2)
+  isAvailable    Boolean              @default(true) @map("is_available")
+  allowShared    Boolean              @default(true) @map("allow_shared")
+  allowPrivate   Boolean              @default(true) @map("allow_private")
+  pricePerHour   Decimal?             @map("price_per_hour") @db.Decimal(12, 2)
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+  reservations   ReservationRequest[]
+  images         RoomImage[]
+  operatingHours RoomOperatingHour[]
 
   @@map("rooms")
 }
@@ -364,17 +364,31 @@ model MediaAsset {
 }
 
 model PublicPanel {
+  id            String   @id @default(cuid()) @map("id")
+  key           String   @unique
+  label         String
+  href          String
+  navGroup      String   @map("nav_group")
+  displayOrder  Int      @default(0) @map("display_order")
+  navGroupOrder Int      @default(0) @map("nav_group_order")
+  isEnabled     Boolean  @default(true) @map("is_enabled")
+  showInNavbar  Boolean  @default(true) @map("show_in_navbar")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("public_panels")
+}
+
+model LandingWidget {
   id           String   @id @default(cuid()) @map("id")
   key          String   @unique
   label        String
-  href         String
-  navGroup     String   @map("nav_group")
+  description  String?
   displayOrder Int      @default(0) @map("display_order")
-  navGroupOrder Int     @default(0) @map("nav_group_order")
+  templateKey  String   @default("default") @map("template_key")
   isEnabled    Boolean  @default(true) @map("is_enabled")
-  showInNavbar Boolean  @default(true) @map("show_in_navbar")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  @@map("public_panels")
+  @@map("landing_widgets")
 }

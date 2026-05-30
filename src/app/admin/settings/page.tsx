@@ -196,15 +196,12 @@ export default async function Page() {
                 title={t("admin.panels.title")}
               />
 
-              <PublicPanelGroupManager
-                embedded
-                groups={panelGroupOptions}
-              />
+              <PublicPanelGroupManager embedded groups={panelGroupOptions} />
 
               <div className="grid gap-5">
                 {panels.map((panel, index) => (
                   <div
-                    className="grid gap-6 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 xl:grid-cols-[minmax(0,1fr)_minmax(30rem,42rem)_10rem] xl:items-start"
+                    className="grid min-w-0 gap-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 2xl:grid-cols-[minmax(12rem,1fr)_minmax(28rem,38rem)_minmax(8.5rem,10rem)] 2xl:items-start"
                     key={panel.key}
                   >
                     <div className="min-w-0">
@@ -214,7 +211,7 @@ export default async function Page() {
                       </p>
                     </div>
 
-                    <div className="border-line grid gap-5 rounded-xl border bg-[var(--page)] p-4 md:grid-cols-[minmax(14rem,1fr)_9rem_9rem] md:grid-rows-[auto_auto_auto] md:items-start md:gap-x-5 md:gap-y-2.5">
+                    <div className="border-line grid min-w-0 gap-4 rounded-xl border bg-[var(--page)] p-3 sm:p-4 md:grid-cols-[minmax(0,1fr)_minmax(5.75rem,7rem)_minmax(5.75rem,7rem)] md:grid-rows-[auto_auto_auto] md:items-start md:gap-x-4 md:gap-y-2.5">
                       <Field
                         className="md:contents"
                         description={t("admin.panels.groupHelp")}
@@ -275,25 +272,25 @@ export default async function Page() {
                       </Field>
                     </div>
 
-                    <div className="border-line grid gap-3 rounded-xl border bg-[var(--page)] p-4">
-                      <label className="flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm font-bold hover:bg-[var(--surface)]">
+                    <div className="border-line grid min-w-0 gap-3 rounded-xl border bg-[var(--page)] p-3 sm:p-4">
+                      <label className="flex min-h-10 min-w-0 items-center gap-3 rounded-lg px-2 text-sm font-bold hover:bg-[var(--surface)]">
                         <input
-                          className="accent-[var(--accent)]"
+                          className="shrink-0 accent-[var(--accent)]"
                           defaultChecked={panel.isEnabled}
                           name={`panel_enabled_${panel.key}`}
                           type="checkbox"
                         />
-                        {t("admin.panels.active")}
+                        <span className="min-w-0 break-words">{t("admin.panels.active")}</span>
                       </label>
 
-                      <label className="flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm font-bold hover:bg-[var(--surface)]">
+                      <label className="flex min-h-10 min-w-0 items-center gap-3 rounded-lg px-2 text-sm font-bold hover:bg-[var(--surface)]">
                         <input
-                          className="accent-[var(--accent)]"
+                          className="shrink-0 accent-[var(--accent)]"
                           defaultChecked={panel.showInNavbar}
                           name={`panel_nav_${panel.key}`}
                           type="checkbox"
                         />
-                        {t("admin.panels.showInNav")}
+                        <span className="min-w-0 break-words">{t("admin.panels.showInNav")}</span>
                       </label>
                     </div>
                   </div>
@@ -365,11 +362,7 @@ export default async function Page() {
           {/* Submit */}
           <StaggerItem>
             <div className="flex justify-end">
-              <Button
-                prefix={<Settings2 className="h-4 w-4" />}
-                type="submit"
-                variant="primary"
-              >
+              <Button prefix={<Settings2 className="h-4 w-4" />} type="submit" variant="primary">
                 {t("admin.settings.save")}
               </Button>
             </div>
