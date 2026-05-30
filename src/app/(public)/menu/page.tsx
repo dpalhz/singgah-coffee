@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { formatText, t } from "@/lib/i18n";
@@ -46,7 +45,12 @@ export default async function Page() {
                       ) : null}
                       <div className="relative h-44 overflow-hidden sm:h-48">
                         {m.imageUrl && (
-                          <Image src={m.imageUrl} alt={m.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            alt={m.name}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            src={m.imageUrl}
+                          />
                         )}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
                       </div>

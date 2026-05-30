@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import clsx from "clsx";
+import { SinggahLogo } from "@/components/brand/SinggahLogo";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 
@@ -81,19 +82,18 @@ export function AdminNav({
                 collapsed && "lg:flex-none lg:gap-0 lg:px-0",
               )}
             >
-              <span className="bg-primary-strong grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm leading-none font-black text-white shadow-sm">
-                S
-              </span>
-              <span
-                className={clsx(
-                  "min-w-0 overflow-hidden text-sm font-black whitespace-nowrap transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              <SinggahLogo
+                className={clsx(collapsed && "lg:gap-0")}
+                markClassName="h-9 w-9 rounded-xl bg-[#181511] text-[#f8f2e9]"
+                text={t("brand.admin")}
+                textClassName={clsx(
+                  "text-sm text-[#24201b] transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
                   collapsed
                     ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0"
                     : "max-w-44 translate-x-0 opacity-100",
                 )}
-              >
-                {t("brand.admin")}
-              </span>
+                withDot={false}
+              />
             </Link>
 
             <Button

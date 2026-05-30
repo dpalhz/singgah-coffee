@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { HoverLift, RevealSection } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/i18n";
@@ -36,10 +35,10 @@ export function FeaturedMenuSpotlight({ data }: { data: HomeWidgetData }) {
                   </span>
                 ) : null}
                 {featured.imageUrl ? (
-                  <Image
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
                     alt={featured.name}
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    fill
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     src={featured.imageUrl}
                   />
                 ) : null}
@@ -66,7 +65,12 @@ export function FeaturedMenuSpotlight({ data }: { data: HomeWidgetData }) {
             >
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[var(--surface)]">
                 {item.imageUrl ? (
-                  <Image alt={item.name} className="object-cover" fill src={item.imageUrl} />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    alt={item.name}
+                    className="h-full w-full object-cover"
+                    src={item.imageUrl}
+                  />
                 ) : null}
               </div>
               <div className="min-w-0 flex-1">

@@ -15,6 +15,8 @@ if (existsSync(envFile)) {
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
 const img = (q: string) => `https://images.unsplash.com/${q}?auto=format&fit=crop&w=1400&q=80`;
+const wikimediaImage = (fileName: string) =>
+  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}?width=1400`;
 const address =
   "Jl. Belanti Bar. No.16, Lolong Belanti, Kec. Padang Utara, Kota Padang, Sumatera Barat, Indonesia";
 const googleMapsUrl =
@@ -145,199 +147,940 @@ async function main() {
   });
   await prisma.menuItem.deleteMany();
   await prisma.menuCategory.deleteMany();
-  const cats = await Promise.all(
-    ["Kopi", "Non-Kopi", "Makanan Berat", "Camilan", "Dessert"].map((name, i) =>
+
+  const menuCategories = [
+    { key: "mainCourse", name: "Main Course", slug: "main-course" },
+    { key: "friedRice", name: "Fried Rice", slug: "fried-rice" },
+    { key: "noodle", name: "Noodle", slug: "noodle" },
+    { key: "snack", name: "Snack", slug: "snack" },
+    { key: "kopiSusu", name: "Kopi Susu Variant", slug: "kopi-susu-variant" },
+    { key: "mocktail", name: "Mocktail", slug: "mocktail" },
+    { key: "tea", name: "Tea Variant", slug: "tea-variant" },
+    { key: "milkBased", name: "Milk Based", slug: "milk-based" },
+    { key: "coffee", name: "Coffee", slug: "coffee" },
+  ] as const;
+  type MenuCategoryKey = (typeof menuCategories)[number]["key"];
+  type MenuSeedItem = {
+    categoryKey: MenuCategoryKey;
+    name: string;
+    description: string;
+    price: number;
+    imageUrl: string;
+    isBestSeller?: boolean;
+    isPromo?: boolean;
+    discountPercent?: number;
+  };
+
+  const menuImage = {
+    ricePlate: wikimediaImage("Ayam Geprek Uyat.jpg"),
+    beefRice: wikimediaImage("Dendeng Batokok Lado Hijau.jpg"),
+    katsu: wikimediaImage("Chicken katsu.JPG"),
+    soup: wikimediaImage("Soto ayam.JPG"),
+    chickenCream: wikimediaImage(
+      "Chicken and asparagus and mashed potatoes served on a plate at a restaurant in Maryland.JPG",
+    ),
+    friedRice: wikimediaImage("Nasi Goreng Kampung.jpg"),
+    noodles: wikimediaImage("Mi Goreng GM.jpg"),
+    noodleSoup: wikimediaImage("Mi Goreng GM.jpg"),
+    snack: wikimediaImage("Chicken Popcorn.jpg"),
+    friedChicken: wikimediaImage("Chicken Popcorn.jpg"),
+    fries: wikimediaImage("Truffle oil french fries (33024792848).jpg"),
+    toast: wikimediaImage("Roti bakar kekinian.jpg"),
+    kopiSusu: wikimediaImage("Iced Coffee Cream Latte - CK Bistro 2024-06-23.jpg"),
+    latte: wikimediaImage("Caffe Latte at Pulse Cafe.jpg"),
+    blackCoffee: wikimediaImage("A small cup of coffee.JPG"),
+    icedCoffee: wikimediaImage("Iced Coffee Cream Latte - CK Bistro 2024-06-23.jpg"),
+    mocktail: wikimediaImage(
+      'Mocktails ("Virgin mojito" and "Fresh") - Le Moulin de la Galette, Bayeux 2025-03-25.jpg',
+    ),
+    tea: wikimediaImage("Iced Lemon Tea - MOGUMOGU 2024-08-16.jpg"),
+    milk: wikimediaImage("Chocolate Milkshake (51513436940).jpg"),
+    matcha: wikimediaImage("Matcha tea latte with rosetta latte art.jpg"),
+    dendeng: wikimediaImage("Dendeng Batokok Lado Hijau.jpg"),
+    ayamGeprek: wikimediaImage("Ayam Geprek Uyat.jpg"),
+    ayamRica: wikimediaImage("Ayam geprek pedas.jpg"),
+    ayamLalap: wikimediaImage("Ayam goreng lado hijau.JPG"),
+    ayamBumbu: wikimediaImage("Ayam lado hijau.jpg"),
+    ayamKrispiLadaHitam: wikimediaImage("Ayam geprek.jpg"),
+    ayamSausSinggah: wikimediaImage("Ayam Geprek Uyat.jpg"),
+    ayamSausPedas: wikimediaImage("Ayam geprek pedas.jpg"),
+    ayamSausKecap: wikimediaImage("Ayam goreng lado hijau.JPG"),
+    bistikUdang: wikimediaImage(
+      "Skrimp Shack fried shrimp dinner with french fries in styrofoam.jpg",
+    ),
+    chickenKatsuNasi: wikimediaImage("Chicken katsu.JPG"),
+    chickenKatsuKentang: wikimediaImage("Chicken katsu.JPG"),
+    bistikAyam: wikimediaImage(
+      "Chicken and asparagus and mashed potatoes served on a plate at a restaurant in Maryland.JPG",
+    ),
+    sopIga: wikimediaImage("Sop Iga.jpg"),
+    sotoAyam: wikimediaImage("Soto ayam.JPG"),
+    ayamLadoHijau: wikimediaImage("Ayam lado hijau.jpg"),
+    fuyunghai: wikimediaImage("Nasi Fuyong Hai.jpg"),
+    chickenMash: wikimediaImage(
+      "Chicken and asparagus and mashed potatoes served on a plate at a restaurant in Maryland.JPG",
+    ),
+    chickenMashSpicy: wikimediaImage(
+      "Pan Roasted Chicken Breasts, Garlic Mashed Potatoes, Fiddlehead Ferns and Sauce Supreme.jpg",
+    ),
+    friedRiceTeri: wikimediaImage("Nasi Goreng Ikan Asin.jpg"),
+    friedRiceGreen: wikimediaImage("Nasi Goreng Kampung.jpg"),
+    friedRiceKebuli: wikimediaImage("Nasi goreng, Gili Trawangan (island), Indonesia.jpg"),
+    friedRiceSeafood: wikimediaImage("Nasi Goreng Ikan Asin.jpg"),
+    friedRiceCurry: wikimediaImage("Nasi Goreng Telur Balado.jpg"),
+    kwetiaw: wikimediaImage("Kwetiau Goreng Kepiting.jpg"),
+    bihun: wikimediaImage("Mie goreng.jpg"),
+    chickenPopcorn: wikimediaImage("Chicken Popcorn.jpg"),
+    potatoBall: wikimediaImage("Fried Sweet Potato Balls, Mar 2026.jpg"),
+    cheeseRoll: wikimediaImage("Cheese rolls, Otago, New Zealand.jpg"),
+    dorayaki: wikimediaImage("Dorayaki 001 (2).jpg"),
+    lumpia: wikimediaImage("Lumpia Goreng Bali.jpg"),
+    bakwan: wikimediaImage("Bakwan Sayur.jpg"),
+    sausage: wikimediaImage("Chicken sausage, sauerkraut, and fried potatoes - Massachusetts.jpg"),
+    blueMocktail: wikimediaImage("BlueLagoon copier.jpg"),
+    greenAppleMocktail: wikimediaImage("Cucumber celery apple juice.jpg"),
+    strawberryMocktail: wikimediaImage("Fruit mocktail.jpg"),
+    mojito: wikimediaImage(
+      'Mocktails ("Virgin mojito" and "Fresh") - Le Moulin de la Galette, Bayeux 2025-03-25.jpg',
+    ),
+    lemonTea: wikimediaImage("Iced Lemon Tea - MOGUMOGU 2024-08-16.jpg"),
+    lycheeTea: wikimediaImage("Iced lychee tea and Es teh manis - Bali 2025-09-25.jpg"),
+    peachTea: wikimediaImage("Peach iced tea with orange slices.jpg"),
+    milkTea: wikimediaImage("Pearl Milk Tea in Chun Shui Tang.jpg"),
+    chocolateMilk: wikimediaImage("Chocolate Milkshake (51513436940).jpg"),
+    strawberryYogurt: wikimediaImage("Frozen yogurt (1).jpg"),
+    caramelMacchiato: wikimediaImage("Caramel Latte Macchiato.jpg"),
+  };
+
+  const resolveMenuImage = (
+    categoryKey: MenuCategoryKey,
+    name: string,
+    fallbackImageUrl: string,
+  ) => {
+    const lowerName = name.toLowerCase();
+
+    if (categoryKey === "mainCourse") {
+      if (lowerName.includes("dendeng")) return menuImage.dendeng;
+      if (lowerName.includes("geprek")) return menuImage.ayamGeprek;
+      if (lowerName.includes("rica")) return menuImage.ayamRica;
+      if (lowerName.includes("lalap")) return menuImage.ayamLalap;
+      if (lowerName.includes("bumbu")) return menuImage.ayamBumbu;
+      if (lowerName.includes("krispi")) return menuImage.ayamKrispiLadaHitam;
+      if (lowerName.includes("saus singgah")) return menuImage.ayamSausSinggah;
+      if (lowerName.includes("saus pedas")) return menuImage.ayamSausPedas;
+      if (lowerName.includes("saus kecap")) return menuImage.ayamSausKecap;
+      if (lowerName.includes("bistik udang")) return menuImage.bistikUdang;
+      if (lowerName.includes("katsu") && lowerName.includes("kentang")) {
+        return menuImage.chickenKatsuKentang;
+      }
+      if (lowerName.includes("katsu")) return menuImage.chickenKatsuNasi;
+      if (lowerName.includes("bistik ayam")) return menuImage.bistikAyam;
+      if (lowerName.includes("sop iga")) return menuImage.sopIga;
+      if (lowerName.includes("soto ayam")) return menuImage.sotoAyam;
+      if (lowerName.includes("lado hijau")) return menuImage.ayamLadoHijau;
+      if (lowerName.includes("fuyunghai")) return menuImage.fuyunghai;
+      if (lowerName.includes("chicken mash") && lowerName.includes("spicy")) {
+        return menuImage.chickenMashSpicy;
+      }
+      if (lowerName.includes("chicken mash")) return menuImage.chickenMash;
+      return fallbackImageUrl;
+    }
+
+    if (categoryKey === "friedRice") {
+      if (lowerName.includes("teri")) return menuImage.friedRiceTeri;
+      if (lowerName.includes("seafood")) return menuImage.friedRiceSeafood;
+      if (lowerName.includes("hijau")) return menuImage.friedRiceGreen;
+      if (lowerName.includes("kebuli")) return menuImage.friedRiceKebuli;
+      if (lowerName.includes("kari")) return menuImage.friedRiceCurry;
+      return menuImage.friedRice;
+    }
+
+    if (categoryKey === "noodle") {
+      if (lowerName.includes("kwetiaw")) return menuImage.kwetiaw;
+      if (lowerName.includes("bihun")) return menuImage.bihun;
+      if (lowerName.includes("kuah")) return menuImage.noodleSoup;
+      return menuImage.noodles;
+    }
+
+    if (categoryKey === "snack") {
+      if (lowerName.includes("pop corn") || lowerName.includes("nugget")) {
+        return menuImage.chickenPopcorn;
+      }
+      if (lowerName.includes("potato")) return menuImage.potatoBall;
+      if (lowerName.includes("cheese")) return menuImage.cheeseRoll;
+      if (lowerName.includes("dorayaki")) return menuImage.dorayaki;
+      if (lowerName.includes("kentang")) return menuImage.fries;
+      if (lowerName.includes("lumpia")) return menuImage.lumpia;
+      if (lowerName.includes("bala")) return menuImage.bakwan;
+      if (lowerName.includes("sosis")) return menuImage.sausage;
+      if (lowerName.includes("roti")) return menuImage.toast;
+      if (lowerName.includes("bucket")) return menuImage.snack;
+      return fallbackImageUrl;
+    }
+
+    if (categoryKey === "mocktail") {
+      if (lowerName.includes("blue")) return menuImage.blueMocktail;
+      if (lowerName.includes("green apple")) return menuImage.greenAppleMocktail;
+      if (lowerName.includes("mojito")) return menuImage.mojito;
+      if (lowerName.includes("strawberry")) return menuImage.strawberryMocktail;
+      return menuImage.mocktail;
+    }
+
+    if (categoryKey === "tea") {
+      if (lowerName.includes("lychee")) return menuImage.lycheeTea;
+      if (lowerName.includes("peach")) return menuImage.peachTea;
+      if (lowerName.includes("milk")) return menuImage.milkTea;
+      return menuImage.lemonTea;
+    }
+
+    if (categoryKey === "milkBased") {
+      if (lowerName.includes("matcha")) return menuImage.matcha;
+      if (lowerName.includes("strawberry") || lowerName.includes("blueberry")) {
+        return menuImage.strawberryYogurt;
+      }
+      if (lowerName.includes("chocolate")) return menuImage.chocolateMilk;
+      return menuImage.milk;
+    }
+
+    if (categoryKey === "coffee") {
+      if (
+        lowerName.includes("black") ||
+        lowerName.includes("long black") ||
+        lowerName.includes("v60")
+      ) {
+        return menuImage.blackCoffee;
+      }
+      if (lowerName.includes("caramel")) return menuImage.caramelMacchiato;
+      if (lowerName.includes("ice") || lowerName.includes("japanese")) return menuImage.icedCoffee;
+      return menuImage.latte;
+    }
+
+    if (categoryKey === "kopiSusu") return menuImage.kopiSusu;
+
+    return fallbackImageUrl;
+  };
+
+  const menuCategoryRecords = await Promise.all(
+    menuCategories.map((category, i) =>
       prisma.menuCategory.create({
-        data: { name, slug: name.toLowerCase().replaceAll(" ", "-"), displayOrder: i },
+        data: {
+          name: category.name,
+          slug: category.slug,
+          displayOrder: i,
+        },
       }),
     ),
   );
+  const categoryByKey = {} as Record<MenuCategoryKey, { id: string }>;
+  menuCategoryRecords.forEach((category, index) => {
+    categoryByKey[menuCategories[index].key] = category;
+  });
+
+  const menuItems: MenuSeedItem[] = [
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Dendeng Lado Merah / Hijau",
+      description:
+        "Nasi putih dengan dendeng sapi berbumbu lado merah atau hijau, dilengkapi sayuran segar dan sambal.",
+      price: 43000,
+      imageUrl: menuImage.beefRice,
+      isBestSeller: true,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Ayam Geprek",
+      description:
+        "Nasi putih dengan ayam geprek renyah, sambal pedas, lalapan segar, mentimun, dan tomat.",
+      price: 39000,
+      imageUrl: menuImage.ricePlate,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Ayam Rica-Rica",
+      description:
+        "Nasi putih dengan ayam rica-rica pedas gurih, disajikan bersama lalapan, mentimun, dan tomat.",
+      price: 40000,
+      imageUrl: menuImage.ricePlate,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Ayam Lalap",
+      description: "Nasi putih dengan ayam goreng, lalapan segar, mentimun, tomat, dan sambal.",
+      price: 39000,
+      imageUrl: menuImage.ricePlate,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Ayam Bumbu",
+      description:
+        "Nasi putih dengan ayam berbumbu rempah gurih, lalapan segar, mentimun, dan tomat.",
+      price: 40000,
+      imageUrl: menuImage.ricePlate,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Ayam Krispi Lada Hitam",
+      description:
+        "Nasi putih dengan ayam krispi saus lada hitam, dilengkapi lalapan segar dan tomat.",
+      price: 40000,
+      imageUrl: menuImage.ricePlate,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Ayam Saus Singgah",
+      description:
+        "Nasi putih dengan ayam saus khas Singgah yang gurih, disajikan dengan lalapan segar.",
+      price: 40000,
+      imageUrl: menuImage.ricePlate,
+      isBestSeller: true,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Ayam Saus Pedas",
+      description: "Nasi putih dengan ayam saus pedas, lalapan, mentimun, dan tomat segar.",
+      price: 41000,
+      imageUrl: menuImage.ricePlate,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Ayam Saus Kecap",
+      description: "Nasi putih dengan ayam saus kecap manis gurih, lalapan, mentimun, dan tomat.",
+      price: 36000,
+      imageUrl: menuImage.ricePlate,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Bistik Udang Nasi / Kentang",
+      description:
+        "Bistik udang dengan saus gurih manis, disajikan bersama pilihan nasi atau kentang dan salad segar.",
+      price: 47000,
+      imageUrl: menuImage.katsu,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Chicken Katsu Nasi",
+      description: "Chicken katsu renyah dengan nasi putih, lalapan segar, dan saus gurih.",
+      price: 43000,
+      imageUrl: menuImage.katsu,
+      isBestSeller: true,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Chicken Katsu Kentang",
+      description: "Chicken katsu renyah dengan kentang goreng, salad segar, dan saus gurih.",
+      price: 43000,
+      imageUrl: menuImage.katsu,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Bistik Ayam Nasi / Kentang",
+      description:
+        "Bistik ayam dengan saus gurih manis, disajikan bersama pilihan nasi atau kentang dan salad segar.",
+      price: 39000,
+      imageUrl: menuImage.katsu,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Sop Iga",
+      description:
+        "Nasi putih dengan sop iga berkuah hangat, sambal, dan perasan jeruk untuk rasa segar.",
+      price: 65000,
+      imageUrl: menuImage.soup,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Soto Ayam Singgah",
+      description: "Soto ayam Singgah dengan bihun, ayam suwir, telur, sayuran, dan nasi putih.",
+      price: 23000,
+      imageUrl: menuImage.soup,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Nasi Ayam Lado Hijau",
+      description: "Nasi putih dengan ayam dan sambal lado hijau, bawang, rempah, dan lalapan.",
+      price: 35000,
+      imageUrl: menuImage.ricePlate,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Fuyunghai",
+      description:
+        "Telur dadar tebal berisi sayuran dan ayam atau udang, disajikan dengan saus asam manis.",
+      price: 38000,
+      imageUrl: menuImage.ricePlate,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Chicken Mash Potatoes",
+      description: "Ayam lembut dengan mashed potato creamy, bumbu sederhana, dan saus gurih.",
+      price: 43000,
+      imageUrl: menuImage.chickenCream,
+    },
+    {
+      categoryKey: "mainCourse",
+      name: "Chicken Mash Potatoes Spicy",
+      description: "Ayam dan mashed potato creamy dengan sentuhan cabai dan saus pedas gurih.",
+      price: 43000,
+      imageUrl: menuImage.chickenCream,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Macau",
+      description:
+        "Nasi goreng dengan bawang, telur, sayuran, bumbu gurih, dan pilihan ayam atau seafood.",
+      price: 32000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Kari Sapi",
+      description:
+        "Nasi goreng bumbu kari aromatik dengan irisan sapi, bawang, telur, dan sayuran.",
+      price: 38000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Teri",
+      description: "Nasi goreng dengan teri renyah, bawang, cabai, telur, dan bumbu gurih.",
+      price: 33000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Lada Hitam Ayam",
+      description: "Nasi goreng saus lada hitam dengan ayam, bawang, telur, dan sayuran.",
+      price: 35000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Lada Hitam Sapi",
+      description: "Nasi goreng saus lada hitam dengan sapi, bawang, telur, dan sayuran.",
+      price: 38000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Oriental Ayam",
+      description: "Nasi goreng oriental dengan ayam, telur, sayuran, kecap gurih, dan bumbu Asia.",
+      price: 30000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Oriental Sapi",
+      description: "Nasi goreng oriental dengan sapi, telur, sayuran, kecap gurih, dan bumbu Asia.",
+      price: 35000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Oriental Seafood",
+      description:
+        "Nasi goreng oriental dengan seafood, telur, sayuran, kecap gurih, dan bumbu Asia.",
+      price: 40000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Special Singgah",
+      description:
+        "Nasi goreng spesial dengan telur, sayuran, pilihan protein, dan bumbu khas Singgah.",
+      price: 39000,
+      imageUrl: menuImage.friedRice,
+      isBestSeller: true,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Hijau",
+      description: "Nasi goreng hijau dengan bumbu cabai hijau, bawang, telur, dan sayuran.",
+      price: 30000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Kebuli",
+      description:
+        "Nasi goreng rempah ala kebuli dengan aroma Timur Tengah, daging, dan bumbu gurih.",
+      price: 32000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "friedRice",
+      name: "Nasi Goreng Kari Ayam",
+      description: "Nasi goreng bumbu kari aromatik dengan ayam, bawang, telur, dan sayuran.",
+      price: 30000,
+      imageUrl: menuImage.friedRice,
+    },
+    {
+      categoryKey: "noodle",
+      name: "Mie Goreng Kari Ayam",
+      description: "Mie goreng bumbu kari dengan ayam, bawang, sayuran, dan bumbu gurih.",
+      price: 30000,
+      imageUrl: menuImage.noodles,
+    },
+    {
+      categoryKey: "noodle",
+      name: "Mie Goreng Kari Sapi",
+      description: "Mie goreng bumbu kari dengan sapi, bawang, sayuran, dan bumbu gurih.",
+      price: 35000,
+      imageUrl: menuImage.noodles,
+    },
+    {
+      categoryKey: "noodle",
+      name: "Mie Goreng Special Singgah",
+      description: "Mie goreng spesial dengan telur, sayuran, pilihan protein, dan bumbu Singgah.",
+      price: 38000,
+      imageUrl: menuImage.noodles,
+      isBestSeller: true,
+    },
+    {
+      categoryKey: "noodle",
+      name: "Kwetiaw Goreng Special",
+      description: "Kwetiaw goreng dengan daging, telur, sayuran segar, bawang, dan bumbu gurih.",
+      price: 38000,
+      imageUrl: menuImage.noodles,
+    },
+    {
+      categoryKey: "noodle",
+      name: "Bihun Goreng Ayam",
+      description: "Bihun goreng dengan ayam, telur, sayuran, bawang, dan bumbu gurih ringan.",
+      price: 29000,
+      imageUrl: menuImage.noodles,
+    },
+    {
+      categoryKey: "noodle",
+      name: "Bihun Goreng Sapi",
+      description: "Bihun goreng dengan sapi, telur, sayuran, bawang, dan bumbu gurih.",
+      price: 34000,
+      imageUrl: menuImage.noodles,
+    },
+    {
+      categoryKey: "noodle",
+      name: "Mie Kuah Kari Ayam",
+      description: "Mie kuah kari hangat dengan ayam, telur, sayuran, bawang, dan rempah kari.",
+      price: 30000,
+      imageUrl: menuImage.noodleSoup,
+    },
+    {
+      categoryKey: "noodle",
+      name: "Mie Kuah Kari Sapi",
+      description: "Mie kuah kari hangat dengan sapi, telur, sayuran, bawang, dan rempah kari.",
+      price: 35000,
+      imageUrl: menuImage.noodleSoup,
+    },
+    {
+      categoryKey: "noodle",
+      name: "Indomie Kuah Bowl",
+      description: "Indomie kuah hangat dengan telur dan bumbu gurih sederhana.",
+      price: 18000,
+      imageUrl: menuImage.noodleSoup,
+    },
+    {
+      categoryKey: "noodle",
+      name: "Indomie Goreng Bowl",
+      description: "Indomie goreng dengan bumbu khas dan telur untuk rasa gurih familiar.",
+      price: 18000,
+      imageUrl: menuImage.noodles,
+    },
+    {
+      categoryKey: "snack",
+      name: "Chicken Pop Corn",
+      description: "Potongan ayam goreng renyah ukuran sekali gigit, cocok untuk camilan sharing.",
+      price: 30000,
+      imageUrl: menuImage.friedChicken,
+      isBestSeller: true,
+    },
+    {
+      categoryKey: "snack",
+      name: "Potato Ball",
+      description: "Bola kentang renyah dengan bagian dalam yang lembut dan gurih.",
+      price: 28000,
+      imageUrl: menuImage.snack,
+    },
+    {
+      categoryKey: "snack",
+      name: "Cheese Roll",
+      description: "Roll keju renyah dengan topping keju parut dan meses cokelat.",
+      price: 25000,
+      imageUrl: menuImage.snack,
+    },
+    {
+      categoryKey: "snack",
+      name: "Dorayaki",
+      description: "Pancake lembut ala Jepang dengan isian manis creamy.",
+      price: 24000,
+      imageUrl: menuImage.snack,
+    },
+    {
+      categoryKey: "snack",
+      name: "Nugget",
+      description: "Nugget ayam goreng renyah, ringan untuk teman ngobrol.",
+      price: 27000,
+      imageUrl: menuImage.friedChicken,
+    },
+    {
+      categoryKey: "snack",
+      name: "Kentang",
+      description: "Kentang goreng renyah dengan bumbu ringan.",
+      price: 24000,
+      imageUrl: menuImage.fries,
+    },
+    {
+      categoryKey: "snack",
+      name: "Lumpia Singgah",
+      description: "Lumpia goreng renyah dengan isian sayur berbumbu gurih.",
+      price: 18000,
+      imageUrl: menuImage.snack,
+    },
+    {
+      categoryKey: "snack",
+      name: "Bala-Bala",
+      description: "Gorengan sayur renyah dengan adonan gurih sederhana.",
+      price: 21000,
+      imageUrl: menuImage.snack,
+    },
+    {
+      categoryKey: "snack",
+      name: "Bucket Singgah",
+      description: "Campuran camilan goreng renyah untuk dinikmati bersama.",
+      price: 30000,
+      imageUrl: menuImage.snack,
+      isBestSeller: true,
+    },
+    {
+      categoryKey: "snack",
+      name: "Sosis",
+      description: "Sosis gurih yang digoreng atau dipanggang sampai juicy.",
+      price: 24000,
+      imageUrl: menuImage.snack,
+    },
+    {
+      categoryKey: "snack",
+      name: "Roti Bakar Singgah",
+      description: "Roti bakar hangat dengan isian butter dan topping manis atau gurih.",
+      price: 18000,
+      imageUrl: menuImage.toast,
+    },
+    {
+      categoryKey: "kopiSusu",
+      name: "Kopi Susu Singgah",
+      description: "Kopi susu khas Singgah dengan rasa creamy dan manis seimbang.",
+      price: 23000,
+      imageUrl: menuImage.kopiSusu,
+      isBestSeller: true,
+    },
+    {
+      categoryKey: "kopiSusu",
+      name: "Kopi Susu Singgah Strong",
+      description: "Kopi susu Singgah dengan karakter kopi yang lebih tebal.",
+      price: 25000,
+      imageUrl: menuImage.kopiSusu,
+    },
+    {
+      categoryKey: "kopiSusu",
+      name: "Kopi Susu Double Shot",
+      description: "Kopi susu dengan double shot espresso untuk rasa kopi lebih kuat.",
+      price: 30000,
+      imageUrl: menuImage.kopiSusu,
+    },
+    {
+      categoryKey: "kopiSusu",
+      name: "Kopi Susu Hazelnut",
+      description: "Kopi susu creamy dengan aroma hazelnut yang lembut.",
+      price: 28000,
+      imageUrl: menuImage.kopiSusu,
+    },
+    {
+      categoryKey: "kopiSusu",
+      name: "Kopi Susu Caramel",
+      description: "Kopi susu dengan sentuhan karamel manis dan creamy.",
+      price: 28000,
+      imageUrl: menuImage.kopiSusu,
+    },
+    {
+      categoryKey: "kopiSusu",
+      name: "Kopi Susu Vanila",
+      description: "Kopi susu dengan aroma vanila lembut.",
+      price: 28000,
+      imageUrl: menuImage.kopiSusu,
+    },
+    {
+      categoryKey: "kopiSusu",
+      name: "Kopi Susu Krim Strong",
+      description: "Kopi susu krim dengan rasa kopi lebih kuat dan tekstur creamy.",
+      price: 30000,
+      imageUrl: menuImage.kopiSusu,
+    },
+    {
+      categoryKey: "kopiSusu",
+      name: "Kopi Susu Krim Light",
+      description: "Kopi susu krim yang lebih ringan, tetap creamy dan segar.",
+      price: 30000,
+      imageUrl: menuImage.kopiSusu,
+    },
+    {
+      categoryKey: "mocktail",
+      name: "Blue Margarita",
+      description: "Mocktail biru segar dengan rasa citrus manis asam.",
+      price: 30000,
+      imageUrl: menuImage.mocktail,
+    },
+    {
+      categoryKey: "mocktail",
+      name: "Green Apple Pine",
+      description: "Mocktail apel hijau dan nanas dengan rasa segar tropis.",
+      price: 30000,
+      imageUrl: menuImage.mocktail,
+    },
+    {
+      categoryKey: "mocktail",
+      name: "Virgin Mojito",
+      description: "Mocktail mint dan lime yang ringan, dingin, dan menyegarkan.",
+      price: 30000,
+      imageUrl: menuImage.mocktail,
+    },
+    {
+      categoryKey: "mocktail",
+      name: "Strawberry Punch",
+      description: "Mocktail stroberi manis segar dengan karakter buah yang kuat.",
+      price: 32000,
+      imageUrl: menuImage.mocktail,
+    },
+    {
+      categoryKey: "tea",
+      name: "Lemon Tea Hot",
+      description: "Teh lemon hangat dengan rasa manis asam yang ringan.",
+      price: 18000,
+      imageUrl: menuImage.tea,
+    },
+    {
+      categoryKey: "tea",
+      name: "Lemon Tea Ice",
+      description: "Es teh lemon segar dengan rasa manis asam yang ringan.",
+      price: 18000,
+      imageUrl: menuImage.tea,
+    },
+    {
+      categoryKey: "tea",
+      name: "Lychee Tea",
+      description: "Es teh leci dengan aroma buah yang segar.",
+      price: 20000,
+      imageUrl: menuImage.tea,
+    },
+    {
+      categoryKey: "tea",
+      name: "Peach Tea Hot",
+      description: "Teh peach hangat dengan aroma buah yang lembut.",
+      price: 18000,
+      imageUrl: menuImage.tea,
+    },
+    {
+      categoryKey: "tea",
+      name: "Peach Tea Ice",
+      description: "Es teh peach segar dengan aroma buah yang lembut.",
+      price: 18000,
+      imageUrl: menuImage.tea,
+    },
+    {
+      categoryKey: "tea",
+      name: "Milk Cha",
+      description: "Teh susu dingin yang creamy dan manis lembut.",
+      price: 28000,
+      imageUrl: menuImage.tea,
+    },
+    {
+      categoryKey: "milkBased",
+      name: "Chocolate",
+      description: "Minuman cokelat creamy dengan rasa manis pekat.",
+      price: 23000,
+      imageUrl: menuImage.milk,
+    },
+    {
+      categoryKey: "milkBased",
+      name: "Matcha",
+      description: "Matcha creamy dengan rasa earthy dan lembut.",
+      price: 29000,
+      imageUrl: menuImage.matcha,
+      isBestSeller: true,
+    },
+    {
+      categoryKey: "milkBased",
+      name: "Taro",
+      description: "Minuman taro creamy dengan rasa manis lembut.",
+      price: 21000,
+      imageUrl: menuImage.milk,
+    },
+    {
+      categoryKey: "milkBased",
+      name: "Vanilla",
+      description: "Minuman vanilla creamy dengan aroma manis yang halus.",
+      price: 21000,
+      imageUrl: menuImage.milk,
+    },
+    {
+      categoryKey: "milkBased",
+      name: "Red Velvet",
+      description: "Minuman red velvet creamy dengan rasa manis khas.",
+      price: 24000,
+      imageUrl: menuImage.milk,
+    },
+    {
+      categoryKey: "milkBased",
+      name: "Strawberry Yoghurt",
+      description: "Minuman yoghurt stroberi yang creamy, manis, dan segar.",
+      price: 32000,
+      imageUrl: menuImage.milk,
+    },
+    {
+      categoryKey: "milkBased",
+      name: "Strawberry Short Cake",
+      description: "Minuman creamy rasa strawberry shortcake dengan aroma dessert.",
+      price: 32000,
+      imageUrl: menuImage.milk,
+    },
+    {
+      categoryKey: "milkBased",
+      name: "Blueberry Yoghurt",
+      description: "Minuman yoghurt blueberry yang creamy dan segar.",
+      price: 28000,
+      imageUrl: menuImage.milk,
+    },
+    {
+      categoryKey: "milkBased",
+      name: "Blueberry Short Cake",
+      description: "Minuman creamy rasa blueberry shortcake yang manis dan lembut.",
+      price: 30000,
+      imageUrl: menuImage.milk,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Guava Noir",
+      description: "Kopi dingin dengan karakter buah guava yang segar.",
+      price: 25000,
+      imageUrl: menuImage.icedCoffee,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Peamon Shoot",
+      description: "Kopi dingin dengan rasa segar dan karakter manis buah.",
+      price: 28000,
+      imageUrl: menuImage.icedCoffee,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Black Classic",
+      description: "Kopi hitam klasik dengan rasa clean dan ringan.",
+      price: 19000,
+      imageUrl: menuImage.blackCoffee,
+    },
+    {
+      categoryKey: "coffee",
+      name: "White Classic Hot",
+      description: "Kopi susu klasik versi panas dengan rasa lembut.",
+      price: 26000,
+      imageUrl: menuImage.latte,
+    },
+    {
+      categoryKey: "coffee",
+      name: "White Classic Ice",
+      description: "Kopi susu klasik versi dingin dengan rasa lembut.",
+      price: 20000,
+      imageUrl: menuImage.icedCoffee,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Cafe Latte Hot",
+      description: "Espresso dan susu panas dengan rasa creamy seimbang.",
+      price: 26000,
+      imageUrl: menuImage.latte,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Cafe Latte Ice",
+      description: "Espresso dan susu dingin dengan rasa creamy seimbang.",
+      price: 26000,
+      imageUrl: menuImage.icedCoffee,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Cappuccino Hot",
+      description: "Espresso panas dengan steamed milk dan foam lembut.",
+      price: 28000,
+      imageUrl: menuImage.latte,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Cappuccino Ice",
+      description: "Cappuccino dingin dengan rasa kopi dan susu yang creamy.",
+      price: 26000,
+      imageUrl: menuImage.icedCoffee,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Mocachino",
+      description: "Kopi susu dengan cokelat, creamy, manis, dan lembut.",
+      price: 28000,
+      imageUrl: menuImage.latte,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Long Black",
+      description: "Kopi hitam dengan rasa tegas dan clean.",
+      price: 18000,
+      imageUrl: menuImage.blackCoffee,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Caramel Macchiato",
+      description: "Kopi susu dengan sentuhan karamel manis.",
+      price: 28000,
+      imageUrl: menuImage.latte,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Butter Scotch Sea Salt Latte",
+      description: "Latte creamy dengan butterscotch dan sentuhan sea salt.",
+      price: 30000,
+      imageUrl: menuImage.latte,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Spanish Latte",
+      description: "Latte manis creamy dengan gaya Spanish latte.",
+      price: 25000,
+      imageUrl: menuImage.latte,
+    },
+    {
+      categoryKey: "coffee",
+      name: "V60",
+      description: "Manual brew V60 panas dengan karakter kopi yang clean.",
+      price: 28000,
+      imageUrl: menuImage.blackCoffee,
+    },
+    {
+      categoryKey: "coffee",
+      name: "Japanese",
+      description: "Manual brew Japanese iced coffee yang ringan dan menyegarkan.",
+      price: 29000,
+      imageUrl: menuImage.icedCoffee,
+    },
+  ];
+
+  const displayOrderByCategory: Partial<Record<MenuCategoryKey, number>> = {};
   await prisma.menuItem.createMany({
-    data: [
-      {
-        categoryId: cats[0].id,
-        name: "Singgah Latte",
-        description: "Espresso lembut dengan susu creamy.",
-        price: 28000,
-        discountPercent: 15,
-        imageUrl: img("photo-1509042239860-f550ce710b93"),
-        isBestSeller: true,
-        isPromo: true,
-      },
-      {
-        categoryId: cats[0].id,
-        name: "Manual Brew",
-        description: "Biji kopi pilihan yang diseduh segar.",
-        price: 32000,
-        imageUrl: img("photo-1442512595331-e89e73853f31"),
-      },
-      {
-        categoryId: cats[1].id,
-        name: "Chocolate Signature",
-        description: "Cokelat pekat untuk penikmat non-kopi.",
-        price: 30000,
-        imageUrl: img("photo-1542990253-0d0f5be5f0ed"),
-      },
-      {
-        categoryId: cats[2].id,
-        name: "Nasi Ayam Sambal Matah",
-        description: "Rice bowl nyaman dengan sambal matah segar.",
-        price: 42000,
-        imageUrl: img("photo-1603133872878-684f208fb84b"),
-        isBestSeller: true,
-      },
-      {
-        categoryId: cats[3].id,
-        name: "Singgah Platter",
-        description: "Camilan sharing untuk ramai-ramai.",
-        price: 45000,
-        discountPercent: 10,
-        imageUrl: img("photo-1541592106381-b31e9677c0e5"),
-        isPromo: true,
-      },
-      {
-        categoryId: cats[0].id,
-        name: "Kopi Gula Aren",
-        description: "Espresso, susu, dan gula aren khas Singgah.",
-        price: 30000,
-        imageUrl: img("photo-1498804103079-a6351b050096"),
-      },
-      {
-        categoryId: cats[0].id,
-        name: "Americano",
-        description: "Espresso dengan air panas, clean dan bold.",
-        price: 25000,
-        imageUrl: img("photo-1459755486867-b55449bb39ff"),
-      },
-      {
-        categoryId: cats[0].id,
-        name: "Cappuccino",
-        description: "Perpaduan espresso, steamed milk, dan foam.",
-        price: 29000,
-        imageUrl: img("photo-1461023058943-07fcbe16d735"),
-      },
-      {
-        categoryId: cats[0].id,
-        name: "Espresso Double",
-        description: "Shot espresso ganda untuk energi ekstra.",
-        price: 22000,
-        imageUrl: img("photo-1510591509098-f4fdc6d0ff04"),
-      },
-      {
-        categoryId: cats[1].id,
-        name: "Matcha Latte",
-        description: "Matcha creamy dengan rasa lembut.",
-        price: 32000,
-        imageUrl: img("photo-1536256263959-770b48d82b0a"),
-      },
-      {
-        categoryId: cats[1].id,
-        name: "Red Velvet",
-        description: "Minuman red velvet manis creamy.",
-        price: 32000,
-        imageUrl: img("photo-1544145945-f90425340c7e"),
-      },
-      {
-        categoryId: cats[1].id,
-        name: "Lychee Tea",
-        description: "Teh dingin segar dengan aroma leci.",
-        price: 27000,
-        imageUrl: img("photo-1513558161293-cdaf765ed2fd"),
-      },
-      {
-        categoryId: cats[1].id,
-        name: "Lemon Tea",
-        description: "Teh lemon segar untuk menemani siang.",
-        price: 25000,
-        imageUrl: img("photo-1556679343-c7306c1976bc"),
-      },
-      {
-        categoryId: cats[2].id,
-        name: "Nasi Goreng Kampung",
-        description: "Nasi goreng gurih dengan topping ayam suwir.",
-        price: 40000,
-        imageUrl: img("photo-1569058242253-92a9c755a0ec"),
-      },
-      {
-        categoryId: cats[2].id,
-        name: "Mie Goreng Jawa",
-        description: "Mie goreng manis gurih dengan telur.",
-        price: 38000,
-        imageUrl: img("photo-1612929633738-8fe44f7ec841"),
-      },
-      {
-        categoryId: cats[2].id,
-        name: "Chicken Katsu Rice",
-        description: "Ayam katsu crispy dengan saus spesial.",
-        price: 46000,
-        imageUrl: img("photo-1598515214211-89d3c73ae83b"),
-      },
-      {
-        categoryId: cats[2].id,
-        name: "Dori Sambal Kecombrang",
-        description: "Fillet dori crispy dengan sambal kecombrang.",
-        price: 48000,
-        discountPercent: 8,
-        imageUrl: img("photo-1551504734-5ee1c4a1479b"),
-        isPromo: true,
-      },
-      {
-        categoryId: cats[3].id,
-        name: "French Fries",
-        description: "Kentang goreng renyah dengan bumbu ringan.",
-        price: 26000,
-        imageUrl: img("photo-1518013431117-eb1465fa5752"),
-      },
-      {
-        categoryId: cats[3].id,
-        name: "Onion Rings",
-        description: "Cincin bawang crispy dengan mayo pedas.",
-        price: 28000,
-        imageUrl: img("photo-1608039755401-742074f0548d"),
-      },
-      {
-        categoryId: cats[3].id,
-        name: "Chicken Popcorn",
-        description: "Potongan ayam crispy cocok untuk sharing.",
-        price: 32000,
-        imageUrl: img("photo-1562967916-eb82221dfb92"),
-      },
-      {
-        categoryId: cats[3].id,
-        name: "Tahu Cabe Garam",
-        description: "Tahu crispy dengan taburan cabe garam.",
-        price: 24000,
-        imageUrl: img("photo-1541592106381-b31e9677c0e5"),
-      },
-      {
-        categoryId: cats[4].id,
-        name: "Brownies Hangat",
-        description: "Brownies cokelat hangat dengan saus vanilla.",
-        price: 30000,
-        imageUrl: img("photo-1606313564200-e75d5e30476c"),
-      },
-      {
-        categoryId: cats[4].id,
-        name: "Cheesecake Slice",
-        description: "Cheesecake lembut dengan crumble buttery.",
-        price: 34000,
-        imageUrl: img("photo-1533134242443-d4fd215305ad"),
-      },
-      {
-        categoryId: cats[4].id,
-        name: "Banana Fritter",
-        description: "Pisang goreng crispy dengan topping keju.",
-        price: 26000,
-        imageUrl: img("photo-1576618148400-f54bed99fcfd"),
-      },
-      {
-        categoryId: cats[4].id,
-        name: "Ice Cream Affogato",
-        description: "Es krim vanilla disiram espresso hangat.",
-        price: 33000,
-        imageUrl: img("photo-1563805042-7684c019e1cb"),
-      },
-    ],
+    data: menuItems.map(({ categoryKey, imageUrl, ...item }) => {
+      const displayOrder = displayOrderByCategory[categoryKey] ?? 0;
+      displayOrderByCategory[categoryKey] = displayOrder + 1;
+
+      return {
+        ...item,
+        imageUrl: resolveMenuImage(categoryKey, item.name, imageUrl),
+        categoryId: categoryByKey[categoryKey].id,
+        displayOrder,
+      };
+    }),
   });
   await prisma.liveMusicSchedule.deleteMany();
   await prisma.liveMusicSchedule.createMany({
