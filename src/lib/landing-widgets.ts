@@ -304,15 +304,34 @@ export async function saveLandingWidgets(formData: FormData) {
     if (!state.tableExists) return false;
 
     await Promise.all(
-      widgetRows.map((widget) =>
-        raw.$executeRawUnsafe(
-          `INSERT INTO "landing_widgets" ("id", "key", "label", "description", "display_order", "template_key", "is_enabled", "created_at", "updated_at")
-           VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      widgetRows.map((widget) => {
+        if (state.hasTemplateKey) {
+          return raw.$executeRawUnsafe(
+            `INSERT INTO "landing_widgets" ("id", "key", "label", "description", "display_order", "template_key", "is_enabled", "created_at", "updated_at")
+             VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+             ON CONFLICT ("key") DO UPDATE SET
+               "label" = EXCLUDED."label",
+               "description" = EXCLUDED."description",
+               "display_order" = EXCLUDED."display_order",
+               "template_key" = EXCLUDED."template_key",
+               "is_enabled" = EXCLUDED."is_enabled",
+               "updated_at" = CURRENT_TIMESTAMP`,
+            randomUUID(),
+            widget.key,
+            widget.label,
+            widget.description,
+            widget.displayOrder,
+            widget.templateKey,
+            widget.isEnabled,
+          );
+        }
+        return raw.$executeRawUnsafe(
+          `INSERT INTO "landing_widgets" ("id", "key", "label", "description", "display_order", "is_enabled", "created_at", "updated_at")
+           VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
            ON CONFLICT ("key") DO UPDATE SET
              "label" = EXCLUDED."label",
              "description" = EXCLUDED."description",
              "display_order" = EXCLUDED."display_order",
-             "template_key" = EXCLUDED."template_key",
              "is_enabled" = EXCLUDED."is_enabled",
              "updated_at" = CURRENT_TIMESTAMP`,
           randomUUID(),
@@ -320,10 +339,9 @@ export async function saveLandingWidgets(formData: FormData) {
           widget.label,
           widget.description,
           widget.displayOrder,
-          widget.templateKey,
           widget.isEnabled,
-        ),
-      ),
+        );
+      }),
     );
 
     return true;
