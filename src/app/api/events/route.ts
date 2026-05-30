@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   const events = await db.event.findMany({
     where,
     include: { images: { orderBy: { displayOrder: "asc" } } },
-    orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }],
+    orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }, { id: "desc" }],
     take: PAGE_SIZE + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
   });
