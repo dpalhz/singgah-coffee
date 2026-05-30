@@ -1,12 +1,10 @@
-import { Eye, Globe, MapPin, MessageCircle, Settings2 } from "lucide-react";
+import { Globe, MapPin, MessageCircle, Settings2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { PublicPanelGroupManager } from "@/components/admin/PublicPanelGroupManager";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
-import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { Field, Input, Textarea } from "@/components/ui/Field";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
-import { getPublicPanels } from "@/lib/public-panels";
 import { updateSettings } from "./actions";
 
 function SectionHeader({
@@ -32,15 +30,11 @@ function SectionHeader({
 }
 
 export default async function Page() {
-  const [s, c, m, panels] = await Promise.all([
+  const [s, c, m] = await Promise.all([
     db.siteSetting.findFirst(),
     db.contactInfo.findFirst(),
     db.mapEmbed.findFirst(),
-    getPublicPanels(),
   ]);
-  const panelGroupOptions = Array.from(
-    new Set(["Jelajah", "Bantuan", ...panels.map((panel) => panel.navGroup).filter(Boolean)]),
-  );
 
   return (
     <AdminShell title={t("admin.settings.title")}>
@@ -183,118 +177,6 @@ export default async function Page() {
                     />
                   </Field>
                 </div>
-              </div>
-            </section>
-          </StaggerItem>
-
-          {/* Public Panels */}
-          <StaggerItem>
-            <section className="card grid gap-6 p-6">
-              <SectionHeader
-                description={t("admin.panels.settingsDescription")}
-                icon={Eye}
-                title={t("admin.panels.title")}
-              />
-
-              <PublicPanelGroupManager embedded groups={panelGroupOptions} />
-
-              <div className="grid gap-5">
-                {panels.map((panel, index) => (
-                  <div
-                    className="grid min-w-0 gap-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5 2xl:grid-cols-[minmax(12rem,1fr)_minmax(28rem,38rem)_minmax(8.5rem,10rem)] 2xl:items-start"
-                    key={panel.key}
-                  >
-                    <div className="min-w-0">
-                      <p className="font-black">{panel.label}</p>
-                      <p className="subtle mt-1 text-sm">
-                        {panel.href} · {panel.navGroup || t("admin.panels.directNav")}
-                      </p>
-                    </div>
-
-                    <div className="border-line grid min-w-0 gap-4 rounded-xl border bg-[var(--page)] p-3 sm:p-4 md:grid-cols-[minmax(0,1fr)_minmax(5.75rem,7rem)_minmax(5.75rem,7rem)] md:grid-rows-[auto_auto_auto] md:items-start md:gap-x-4 md:gap-y-2.5">
-                      <Field
-                        className="md:contents"
-                        description={t("admin.panels.groupHelp")}
-                        descriptionClassName="md:col-start-1 md:row-start-3"
-                        htmlFor={`settings_panel_group_${panel.key}`}
-                        label={t("admin.panels.group")}
-                        labelClassName="md:col-start-1 md:row-start-1"
-                      >
-                        <Input
-                          className="md:col-start-1 md:row-start-2"
-                          defaultValue={panel.navGroup}
-                          id={`settings_panel_group_${panel.key}`}
-                          name={`panel_group_${panel.key}`}
-                          placeholder={t("admin.panels.groupPlaceholder")}
-                        />
-                      </Field>
-
-                      <Field
-                        className="md:contents"
-                        htmlFor={`settings_panel_nav_order_${panel.key}`}
-                        label={t("admin.panels.navOrder")}
-                        labelClassName="md:col-start-2 md:row-start-1"
-                      >
-                        <Select
-                          className="md:col-start-2 md:row-start-2"
-                          defaultValue={String(panel.navGroupOrder || index + 1)}
-                          id={`settings_panel_nav_order_${panel.key}`}
-                          name={`panel_nav_order_${panel.key}`}
-                        >
-                          {panels.map((item, orderIndex) => (
-                            <option key={item.key} value={orderIndex + 1}>
-                              {orderIndex + 1}
-                            </option>
-                          ))}
-                        </Select>
-                        <span className="hidden md:col-start-2 md:row-start-3 md:block" />
-                      </Field>
-
-                      <Field
-                        className="md:contents"
-                        htmlFor={`settings_panel_order_${panel.key}`}
-                        label={t("admin.panels.itemOrder")}
-                        labelClassName="md:col-start-3 md:row-start-1"
-                      >
-                        <Select
-                          className="md:col-start-3 md:row-start-2"
-                          defaultValue={String(panel.displayOrder || index + 1)}
-                          id={`settings_panel_order_${panel.key}`}
-                          name={`panel_order_${panel.key}`}
-                        >
-                          {panels.map((item, orderIndex) => (
-                            <option key={item.key} value={orderIndex + 1}>
-                              {orderIndex + 1}
-                            </option>
-                          ))}
-                        </Select>
-                        <span className="hidden md:col-start-3 md:row-start-3 md:block" />
-                      </Field>
-                    </div>
-
-                    <div className="border-line grid min-w-0 gap-3 rounded-xl border bg-[var(--page)] p-3 sm:p-4">
-                      <label className="flex min-h-10 min-w-0 items-center gap-3 rounded-lg px-2 text-sm font-bold hover:bg-[var(--surface)]">
-                        <input
-                          className="shrink-0 accent-[var(--accent)]"
-                          defaultChecked={panel.isEnabled}
-                          name={`panel_enabled_${panel.key}`}
-                          type="checkbox"
-                        />
-                        <span className="min-w-0 break-words">{t("admin.panels.active")}</span>
-                      </label>
-
-                      <label className="flex min-h-10 min-w-0 items-center gap-3 rounded-lg px-2 text-sm font-bold hover:bg-[var(--surface)]">
-                        <input
-                          className="shrink-0 accent-[var(--accent)]"
-                          defaultChecked={panel.showInNavbar}
-                          name={`panel_nav_${panel.key}`}
-                          type="checkbox"
-                        />
-                        <span className="min-w-0 break-words">{t("admin.panels.showInNav")}</span>
-                      </label>
-                    </div>
-                  </div>
-                ))}
               </div>
             </section>
           </StaggerItem>

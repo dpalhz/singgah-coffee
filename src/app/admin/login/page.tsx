@@ -44,7 +44,6 @@ export default function LoginPage() {
           <div className="mt-8 grid gap-4">
             <Field htmlFor="email" label={t("admin.login.email")}>
               <Input
-                defaultValue="admin@singgahcoffee.test"
                 id="email"
                 name="email"
                 placeholder={t("admin.login.email")}
@@ -53,7 +52,6 @@ export default function LoginPage() {
             </Field>
             <Field htmlFor="password" label={t("admin.login.password")}>
               <Input
-                defaultValue="Password@123"
                 id="password"
                 name="password"
                 placeholder={t("admin.login.password")}
