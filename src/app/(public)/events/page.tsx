@@ -12,7 +12,7 @@ export default async function Page() {
   const events = await db.event.findMany({
     where: { publicationStatus: "PUBLISHED" },
     include: { images: { orderBy: { displayOrder: "asc" } } },
-    orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }],
+    orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }, { id: "desc" }],
     take: PAGE_SIZE + 1,
   });
 
