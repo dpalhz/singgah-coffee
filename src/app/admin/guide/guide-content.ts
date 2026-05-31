@@ -7,6 +7,7 @@ import {
   Images,
   LayoutGrid,
   LayoutTemplate,
+  MessageSquareQuote,
   Music4,
   Settings,
   UtensilsCrossed,
@@ -294,6 +295,46 @@ Kelola koleksi foto yang ditampilkan di halaman \`/gallery\` dan widget gallery 
 - Gunakan kategori yang konsisten.`,
   },
   {
+    slug: "feedback",
+    label: "Feedback",
+    icon: MessageSquareQuote,
+    content: `# Feedback Pelanggan
+
+Kelola review pelanggan yang tampil di widget Feedback landing page.
+
+## Fitur
+
+- Buat, edit, dan hapus feedback pelanggan
+- Isi nama customer, role/konteks, review, highlight, rating, dan foto avatar
+- Upload foto customer atau isi URL foto manual
+- Toggle feedback aktif/non-aktif
+- Tandai feedback sebagai Featured agar diprioritaskan di landing page
+- Atur urutan tampil untuk mengontrol susunan marquee
+
+## Cara Menggunakan
+
+### Menambah Feedback
+
+1. Buka **Admin → Feedback**.
+2. Klik **Tambah Feedback**.
+3. Isi nama customer, role/konteks, review, rating, dan highlight.
+4. Upload foto customer atau isi URL foto. Jika kosong, landing page memakai inisial.
+5. Atur urutan tampil, status aktif, dan Featured jika perlu.
+6. Klik **Simpan**.
+
+### Mengatur Tampilan Landing
+
+- Feedback aktif otomatis masuk ke widget **Feedback Pelanggan** di landing page.
+- Feedback Featured tampil lebih dulu.
+- Widget menampilkan review dalam dua baris horizontal cyclic dengan rating bintang.
+
+## Catatan Penting
+
+- Gunakan review singkat agar kartu tetap rapi di mobile.
+- Rating disimpan 1 sampai 5, tetapi untuk review terbaik disarankan gunakan rating 5.
+- Foto avatar sebaiknya rasio kotak dan wajah terlihat jelas.`,
+  },
+  {
     slug: "faq",
     label: "FAQ",
     icon: CircleHelp,
@@ -338,6 +379,7 @@ Konfigurasi tampilan homepage publik. Landing page menggunakan sistem **widget**
 | Featured Menu | Item menu best seller | Default, Spotlight |
 | Music & Events | Jadwal musik dan event | Default, Stacked |
 | Gallery | Foto ambience | Default, Mosaic |
+| Feedback | Review pelanggan dan rating bintang | Cyclic Horizon, Spotlight Wall |
 | Reserve CTA | Tombol ajakan reservasi | Default, Split |
 
 ## Cara Menggunakan
@@ -374,6 +416,10 @@ Konfigurasi tampilan homepage publik. Landing page menggunakan sistem **widget**
 ### Gallery
 - **Default** — Grid tiga kolom
 - **Mosaic** — Satu besar + dua kecil
+
+### Feedback
+- **Cyclic Horizon** — Dua baris review berjalan horizontal, baris kedua dibuat offset agar lebih dinamis
+- **Spotlight Wall** — Satu review utama tampil besar, review lain menjadi kartu compact bertingkat
 
 ### Reserve CTA
 - **Default** — Banner penuh dengan tombol tengah

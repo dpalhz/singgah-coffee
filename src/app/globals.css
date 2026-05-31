@@ -215,6 +215,25 @@ a {
   font-family: Georgia, serif;
 }
 
+.feedback-horizon-track {
+  animation: feedbackHorizonLeft var(--feedback-marquee-duration, 46s) linear infinite;
+}
+.feedback-horizon-track-reverse {
+  animation-name: feedbackHorizonRight;
+}
+.feedback-horizon:hover .feedback-horizon-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedback-horizon-track,
+  .feedback-horizon-track-reverse {
+    width: 100%;
+    flex-wrap: wrap;
+    transform: translateX(0);
+    animation: none;
+  }
+}
+
 /* CTA Banner */
 .cta-banner {
   background: var(--hero-gradient);

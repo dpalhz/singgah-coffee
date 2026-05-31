@@ -9,6 +9,7 @@ import { contactTranslations } from "./contact";
 import { dashboardTranslations } from "./dashboard";
 import { eventTranslations } from "./event";
 import { faqTranslations } from "./faq";
+import { feedbackTranslations } from "./feedback";
 import { galleryTranslations } from "./gallery";
 import { homeTranslations } from "./home";
 import { liveMusicTranslations } from "./live-music";
@@ -30,6 +31,7 @@ export const idTranslations = {
   ...aboutTranslations,
   ...contactTranslations,
   ...faqTranslations,
+  ...feedbackTranslations,
   ...galleryTranslations,
   ...mapTranslations,
   ...promoTranslations,

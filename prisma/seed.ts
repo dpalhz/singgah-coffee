@@ -72,12 +72,118 @@ const landingWidgets = [
     isEnabled: true,
   },
   {
+    key: "feedback",
+    label: "Feedback Pelanggan",
+    description: "Review pelanggan dengan rating bintang dan marquee dua baris.",
+    displayOrder: 7,
+    templateKey: "horizon",
+    isEnabled: true,
+  },
+  {
     key: "reserveCta",
     label: "Reservasi CTA",
     description: "Ajakan reservasi dan tombol kontak/lokasi di akhir landing page.",
-    displayOrder: 7,
+    displayOrder: 8,
     templateKey: "default",
     isEnabled: true,
+  },
+];
+const customerFeedbacks = [
+  {
+    customerName: "Dilla Putri",
+    customerRole: "Regular customer",
+    avatarUrl: img("photo-1494790108377-be9c29b29330"),
+    quote:
+      "Tempatnya nyaman buat kerja sore. Kopinya konsisten, makanan cepat keluar, dan staff selalu responsif.",
+    rating: 5,
+    highlight: "Work friendly",
+    displayOrder: 1,
+    isFeatured: true,
+    isActive: true,
+  },
+  {
+    customerName: "Raka Pratama",
+    customerRole: "Remote worker",
+    avatarUrl: img("photo-1500648767791-00dcc994a43e"),
+    quote:
+      "WiFi stabil, meja enak untuk laptop, dan ambience malamnya tetap tenang walau cafe ramai.",
+    rating: 5,
+    highlight: "WiFi stabil",
+    displayOrder: 2,
+    isFeatured: true,
+    isActive: true,
+  },
+  {
+    customerName: "Nabila Sari",
+    customerRole: "Mahasiswa",
+    avatarUrl: img("photo-1534528741775-53994a69daeb"),
+    quote:
+      "Suka banget sama pilihan snack dan cold coffee-nya. Cocok buat diskusi tugas tanpa terasa kaku.",
+    rating: 5,
+    highlight: "Cold coffee",
+    displayOrder: 3,
+    isFeatured: true,
+    isActive: true,
+  },
+  {
+    customerName: "Fajar Nugraha",
+    customerRole: "Music night guest",
+    avatarUrl: img("photo-1506794778202-cad84cf45f1d"),
+    quote:
+      "Live music-nya hangat, sound tidak menusuk, dan masih nyaman buat ngobrol. Vibes Singgah beda.",
+    rating: 5,
+    highlight: "Live music",
+    displayOrder: 4,
+    isFeatured: false,
+    isActive: true,
+  },
+  {
+    customerName: "Meutia Rahman",
+    customerRole: "Family dinner",
+    avatarUrl: img("photo-1544005313-94ddf0286df2"),
+    quote:
+      "Reservasi dibantu cepat lewat WhatsApp. Datang bareng keluarga, tempat sudah disiapkan rapi.",
+    rating: 5,
+    highlight: "Reservasi rapi",
+    displayOrder: 5,
+    isFeatured: false,
+    isActive: true,
+  },
+  {
+    customerName: "Arief Hidayat",
+    customerRole: "Komunitas kreatif",
+    avatarUrl: img("photo-1507003211169-0a1dd7228f2d"),
+    quote:
+      "Beberapa kali bikin meet-up kecil di sini. Timnya komunikatif dan layout ruangnya fleksibel.",
+    rating: 5,
+    highlight: "Komunitas",
+    displayOrder: 6,
+    isFeatured: false,
+    isActive: true,
+  },
+  {
+    customerName: "Citra Amelia",
+    customerRole: "Weekend visitor",
+    avatarUrl: img("photo-1438761681033-6461ffad8d80"),
+    quote:
+      "Pencahayaan dan interiornya cantik buat foto, tapi tetap terasa homey. Dessert-nya juga enak.",
+    rating: 5,
+    highlight: "Ambience",
+    displayOrder: 7,
+    isFeatured: false,
+    isActive: true,
+  },
+  {
+    customerName: "Bagas Wicaksono",
+    customerRole: "Coffee explorer",
+    avatarUrl: img("photo-1519085360753-af0119f7cbe7"),
+    quote:
+      "Baristanya mau jelasin rasa kopi dengan santai. Buat yang suka eksplor menu, ini tempat pas.",
+    rating: 5,
+    highlight: "Coffee bar",
+    displayOrder: 8,
+    isFeatured: false,
+    isActive: true,
   },
 ];
 
@@ -105,6 +211,8 @@ async function main() {
   });
   await prisma.landingWidget.deleteMany();
   await prisma.landingWidget.createMany({ data: landingWidgets });
+  await prisma.customerFeedback.deleteMany();
+  await prisma.customerFeedback.createMany({ data: customerFeedbacks });
   await prisma.contactInfo.deleteMany();
   await prisma.contactInfo.create({
     data: {

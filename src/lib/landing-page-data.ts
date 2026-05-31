@@ -45,13 +45,33 @@ type HomeGalleryItem = {
   imageUrl: string;
 };
 
+export type HomeFeedback = {
+  id: string;
+  customerName: string;
+  customerRole: string | null;
+  avatarUrl: string | null;
+  quote: string;
+  rating: number;
+  highlight: string | null;
+};
+
 type HomeContact = {
   address: string | null;
 } | null;
 
+type CustomerFeedbackDelegate = {
+  findMany: (args: {
+    where: { isActive: boolean };
+    orderBy: Array<Record<string, "asc" | "desc">>;
+    take: number;
+    select: Record<keyof HomeFeedback, true>;
+  }) => Promise<HomeFeedback[]>;
+};
+
 export type HomeWidgetData = {
   contact: HomeContact;
   event: HomeEvent;
+  feedback: HomeFeedback[];
   gallery: HomeGalleryItem[];
   menu: HomeMenuItem[];
   music: HomeMusic;
@@ -87,10 +107,11 @@ export async function getLandingPageData({
   const needsMenu = hasWidget("featuredMenu") && menuEnabled;
   const needsMusic = hasWidget("musicEvents") && musicEnabled;
   const needsEvent = hasWidget("musicEvents") && eventsEnabled;
+  const needsFeedback = hasWidget("feedback");
   const needsGallery = hasWidget("gallery") && galleryEnabled;
   const needsContact = hasWidget("reserveCta") && (contactEnabled || reservationEnabled);
 
-  const [slides, menu, music, event, gallery, contact] = await Promise.all([
+  const [slides, menu, music, event, feedback, gallery, contact] = await Promise.all([
     needsSlides
       ? db.heroSlide.findMany({
           where: { isActive: true },
@@ -118,6 +139,7 @@ export async function getLandingPageData({
           orderBy: { eventDate: "asc" },
         })
       : Promise.resolve(null),
+    needsFeedback ? getHomeFeedback() : Promise.resolve([]),
     needsGallery
       ? db.galleryItem.findMany({ where: { isActive: true }, take: 3 })
       : Promise.resolve([]),
@@ -128,6 +150,7 @@ export async function getLandingPageData({
     data: {
       contact,
       event,
+      feedback,
       gallery,
       menu,
       music,
@@ -137,4 +160,30 @@ export async function getLandingPageData({
     renderWidgets,
     widgets,
   };
+}
+
+async function getHomeFeedback() {
+  const customerFeedback = (db as unknown as { customerFeedback?: CustomerFeedbackDelegate })
+    .customerFeedback;
+
+  if (!customerFeedback) return [];
+
+  try {
+    return await customerFeedback.findMany({
+      where: { isActive: true },
+      orderBy: [{ isFeatured: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
+      take: 10,
+      select: {
+        id: true,
+        customerName: true,
+        customerRole: true,
+        avatarUrl: true,
+        quote: true,
+        rating: true,
+        highlight: true,
+      },
+    });
+  } catch {
+    return [];
+  }
 }

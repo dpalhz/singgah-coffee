@@ -313,6 +313,24 @@ model GalleryItem {
   @@map("gallery_items")
 }
 
+model CustomerFeedback {
+  id           String   @id @default(cuid()) @map("id")
+  customerName String   @map("customer_name")
+  customerRole String?  @map("customer_role")
+  avatarUrl    String?  @map("avatar_url")
+  quote        String
+  rating       Int      @default(5)
+  highlight    String?
+  displayOrder Int      @default(0) @map("display_order")
+  isFeatured   Boolean  @default(false) @map("is_featured")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive, displayOrder])
+  @@map("customer_feedbacks")
+}
+
 model Promo {
   id          String    @id @default(cuid()) @map("id")
   title       String

@@ -1,6 +1,7 @@
 import type { HomeWidgetData } from "@/lib/landing-page-data";
 import type { LandingWidgetConfig } from "@/lib/landing-widgets";
 import { CategoryBarWidget } from "./widgets/CategoryBarWidget";
+import { FeedbackWidget } from "./widgets/FeedbackWidget";
 import { FeaturedMenuWidget } from "./widgets/FeaturedMenuWidget";
 import { GalleryWidget } from "./widgets/GalleryWidget";
 import { HeroWidget } from "./widgets/HeroWidget";
@@ -26,6 +27,8 @@ export function renderHomeWidget(
       return <MusicEventsWidget data={data} templateKey={templateKey} />;
     case "gallery":
       return <GalleryWidget data={data} templateKey={templateKey} />;
+    case "feedback":
+      return <FeedbackWidget data={data} templateKey={templateKey} />;
     case "reserveCta":
       return <ReserveCtaWidget data={data} templateKey={templateKey} />;
     default:
