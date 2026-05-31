@@ -6,7 +6,7 @@ export function HighlightsNumbered({ data }: { data: HomeWidgetData }) {
 
   return (
     <RevealSection className="container-page pt-8 sm:pt-12">
-      <div className="border-line grid gap-0 overflow-hidden rounded-xl border bg-white md:grid-cols-3">
+      <div className="border-line grid gap-0 overflow-hidden rounded-xl border bg-[var(--card)] md:grid-cols-3">
         {data.slides.map((slide, index) => (
           <div
             className="border-line min-w-0 border-b p-5 last:border-b-0 sm:p-6 md:border-r md:border-b-0 md:last:border-r-0"

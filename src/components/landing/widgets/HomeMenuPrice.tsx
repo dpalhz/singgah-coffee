@@ -16,7 +16,9 @@ export function HomeMenuPrice({
 
   return (
     <div className="mt-2">
-      <p className="font-black text-[#991b1b]">{formatPrice(String(pricing.finalPrice))}</p>
+      <p className="font-black text-[var(--danger-ink)]">
+        {formatPrice(String(pricing.finalPrice))}
+      </p>
       <p className="subtle text-xs font-bold line-through">{formatPrice(price.toString())}</p>
     </div>
   );

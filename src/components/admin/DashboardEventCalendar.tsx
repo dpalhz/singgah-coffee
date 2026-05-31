@@ -124,7 +124,7 @@ export function DashboardEventCalendar({ initialData }: DashboardEventCalendarPr
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700">
+        <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_35%,var(--line))] bg-[color-mix(in_srgb,var(--danger)_10%,var(--card))] p-4 text-sm font-bold text-[var(--danger-ink)]">
           {error}
         </div>
       ) : null}
@@ -156,7 +156,7 @@ export function DashboardEventCalendar({ initialData }: DashboardEventCalendarPr
                 <button
                   className={`min-h-20 rounded-lg border p-1.5 text-left transition hover:border-[var(--accent)] ${
                     isSelected
-                      ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_12%,white)]"
+                      ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_12%,var(--card))]"
                       : "border-transparent bg-[var(--card)]"
                   }`}
                   key={key}
@@ -166,7 +166,7 @@ export function DashboardEventCalendar({ initialData }: DashboardEventCalendarPr
                   <div className="mb-1 flex items-center justify-between">
                     <span className="text-xs font-black">{cell.getDate()}</span>
                     {events.length ? (
-                      <span className="rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-[9px] font-black text-white">
+                      <span className="rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-[9px] font-black text-[var(--primary-foreground)]">
                         {events.length}
                       </span>
                     ) : null}
@@ -174,7 +174,7 @@ export function DashboardEventCalendar({ initialData }: DashboardEventCalendarPr
                   <div className="grid gap-1">
                     {events.slice(0, 2).map((event) => (
                       <span
-                        className="truncate rounded-md bg-[color-mix(in_srgb,var(--accent)_14%,white)] px-1.5 py-1 text-[10px] font-bold text-[var(--accent)]"
+                        className="truncate rounded-md bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] px-1.5 py-1 text-[10px] font-bold text-[var(--accent)]"
                         key={event.id}
                         title={event.title}
                       >

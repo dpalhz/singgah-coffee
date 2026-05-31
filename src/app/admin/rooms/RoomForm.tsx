@@ -264,7 +264,7 @@ export function RoomForm({ room }: RoomFormProps) {
             ) : (
               <div className="grid min-h-56 place-items-center p-6 text-center">
                 <div>
-                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
                     <ImagePlus className="h-5 w-5" />
                   </span>
                   <p className="mt-3 text-sm font-black">Belum ada cover</p>
@@ -304,7 +304,7 @@ export function RoomForm({ room }: RoomFormProps) {
 
               {coverPreview ? (
                 <button
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--danger)_35%,var(--line))] bg-[color-mix(in_srgb,var(--danger)_8%,var(--card))] px-4 py-3 text-sm font-bold text-[var(--danger-ink)] transition hover:bg-[color-mix(in_srgb,var(--danger)_14%,var(--card))]"
                   onClick={clearCover}
                   type="button"
                 >
@@ -374,7 +374,7 @@ export function RoomForm({ room }: RoomFormProps) {
                 value={h.closeTime}
               />
               <button
-                className="p-1 text-red-500 hover:text-red-700"
+                className="p-1 text-[var(--danger-ink)] hover:text-[var(--danger)]"
                 onClick={() => removeHour(idx)}
                 type="button"
               >

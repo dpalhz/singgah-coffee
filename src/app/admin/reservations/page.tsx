@@ -153,7 +153,7 @@ export default async function Page({
                 <p className="subtle text-xs font-black tracking-[0.18em] uppercase">{label}</p>
                 <p className="mt-2 text-3xl font-black">{value}</p>
               </div>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
                 <Icon className="h-5 w-5" />
               </span>
             </div>
@@ -175,7 +175,7 @@ export default async function Page({
                 {t("admin.reservations.queueDescription")}
               </p>
             </div>
-            <div className="rounded-xl bg-[color-mix(in_srgb,var(--accent)_10%,white)] px-4 py-3 text-sm font-black text-[var(--accent)]">
+            <div className="rounded-xl bg-[color-mix(in_srgb,var(--accent)_10%,var(--card))] px-4 py-3 text-sm font-black text-[var(--accent)]">
               {formatText("admin.reservations.todayCount", { count: String(todayCount) })}
             </div>
           </section>
@@ -290,7 +290,9 @@ export default async function Page({
                               : ""}
                           </span>
                         ) : (
-                          <span className="text-sm font-bold text-red-700">{capacity?.reason}</span>
+                          <span className="text-sm font-bold text-[var(--danger-ink)]">
+                            {capacity?.reason}
+                          </span>
                         )}
                       </Td>
                       <Td label={t("admin.reservations.table.status")}>

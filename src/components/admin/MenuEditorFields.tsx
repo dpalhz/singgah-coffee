@@ -169,7 +169,7 @@ export function MenuEditorFields({
         </div>
 
         {menu?.imageUrl ? (
-          <div className="rounded-2xl border border-[var(--line)] bg-white/70 p-4">
+          <div className="rounded-2xl border border-[var(--line)] bg-[color-mix(in_srgb,var(--card)_72%,transparent)] p-4">
             <p className="text-sm font-black">{t("admin.menu.form.currentImage")}</p>
             <p className="subtle mt-1 text-sm break-all">{menu.imageUrl}</p>
           </div>
@@ -209,7 +209,7 @@ export function MenuEditorFields({
             ) : (
               <div className="grid min-h-72 place-items-center p-6 text-center">
                 <div>
-                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
                     <ImagePlus className="h-6 w-6" />
                   </span>
                   <p className="mt-4 text-sm font-black">{t("admin.menu.form.noImage")}</p>
@@ -244,7 +244,7 @@ export function MenuEditorFields({
               />
               {fileName ? (
                 <button
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--danger)_35%,var(--line))] bg-[color-mix(in_srgb,var(--danger)_8%,var(--card))] px-4 py-3 text-sm font-bold text-[var(--danger-ink)] transition hover:bg-[color-mix(in_srgb,var(--danger)_14%,var(--card))]"
                   onClick={clearUploadedImage}
                   type="button"
                 >

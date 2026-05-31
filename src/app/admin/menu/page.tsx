@@ -134,7 +134,7 @@ export default async function Page({
                 <p className="subtle text-xs font-black tracking-[0.18em] uppercase">{label}</p>
                 <p className="mt-2 text-3xl font-black">{value}</p>
               </div>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
                 <Icon className="h-5 w-5" />
               </span>
             </div>
@@ -154,7 +154,7 @@ export default async function Page({
               </h2>
               <p className="subtle mt-2">{t("admin.menu.subtitle")}</p>
               {promoItems ? (
-                <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--accent)_14%,white)] px-3 py-1.5 text-xs font-black text-[var(--accent)]">
+                <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] px-3 py-1.5 text-xs font-black text-[var(--accent)]">
                   <BadgePercent className="h-4 w-4" />
                   {formatText("admin.menu.promoCount", { count: String(promoItems) })}
                 </span>
@@ -278,7 +278,7 @@ function CategoryBadges({ categories }: { categories: CategoryWithCount[] }) {
           </p>
           <h2 className="mt-2 text-lg font-black">{t("admin.menu.categoryTitle")}</h2>
         </div>
-        <span className="rounded-full bg-[color-mix(in_srgb,var(--surface)_72%,white)] px-3 py-1.5 text-xs font-black">
+        <span className="rounded-full bg-[color-mix(in_srgb,var(--surface)_72%,var(--card))] px-3 py-1.5 text-xs font-black">
           {formatText("admin.menu.categoryCount", { count: String(categories.length) })}
         </span>
       </div>
@@ -290,7 +290,7 @@ function CategoryBadges({ categories }: { categories: CategoryWithCount[] }) {
 
             return (
               <div
-                className="border-line inline-flex min-h-10 items-center gap-2 rounded-full border bg-[color-mix(in_srgb,var(--card)_76%,white)] px-3 py-1.5 text-sm font-black"
+                className="border-line inline-flex min-h-10 items-center gap-2 rounded-full border bg-[color-mix(in_srgb,var(--card)_76%,var(--surface))] px-3 py-1.5 text-sm font-black"
                 key={category.id}
               >
                 <span>{category.name}</span>
@@ -303,7 +303,7 @@ function CategoryBadges({ categories }: { categories: CategoryWithCount[] }) {
                     className={
                       hasItems
                         ? "grid h-7 w-7 cursor-not-allowed place-items-center rounded-full text-[var(--muted)] opacity-40"
-                        : "grid h-7 w-7 place-items-center rounded-full text-red-700 transition hover:bg-red-50"
+                        : "grid h-7 w-7 place-items-center rounded-full text-[var(--danger-ink)] transition hover:bg-[color-mix(in_srgb,var(--danger)_10%,var(--card))]"
                     }
                     disabled={hasItems}
                     title={
@@ -348,12 +348,12 @@ function MenuPrice({
 
   return (
     <div className={align === "right" ? "text-right" : undefined}>
-      <div className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,#dc2626_12%,white)] px-2.5 py-1 text-[11px] font-black text-[#991b1b]">
+      <div className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--danger)_12%,var(--card))] px-2.5 py-1 text-[11px] font-black text-[var(--danger-ink)]">
         <BadgePercent className="h-3.5 w-3.5" />
         {formatText("admin.menu.discountBadge", { value: String(discount) })}
       </div>
       <div className="mt-1 flex flex-wrap items-baseline gap-2">
-        <span className="text-lg font-black text-[#991b1b]">
+        <span className="text-lg font-black text-[var(--danger-ink)]">
           {formatPrice(String(discountedPrice))}
         </span>
         <span className="subtle text-xs font-bold line-through">
@@ -366,7 +366,7 @@ function MenuPrice({
 
 function MenuImage({ item }: { item: MenuItemWithCategory }) {
   return (
-    <div className="border-line grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border bg-[color-mix(in_srgb,var(--surface)_72%,white)]">
+    <div className="border-line grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border bg-[color-mix(in_srgb,var(--surface)_72%,var(--card))]">
       {item.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img alt="" className="h-full w-full object-cover" src={item.imageUrl} />
@@ -381,17 +381,17 @@ function MenuLabels({ item }: { item: MenuItemWithCategory }) {
   return (
     <>
       {item.isBestSeller ? (
-        <span className="rounded-full bg-[color-mix(in_srgb,var(--accent)_14%,white)] px-2 py-1 text-[10px] font-black text-[var(--accent)] uppercase">
+        <span className="rounded-full bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] px-2 py-1 text-[10px] font-black text-[var(--accent)] uppercase">
           {t("menu.bestSeller")}
         </span>
       ) : null}
       {item.isPromo ? (
-        <span className="rounded-full bg-[color-mix(in_srgb,#15803d_12%,white)] px-2 py-1 text-[10px] font-black text-[#166534] uppercase">
+        <span className="rounded-full bg-[color-mix(in_srgb,var(--success)_12%,var(--card))] px-2 py-1 text-[10px] font-black text-[var(--success-ink)] uppercase">
           {t("menu.promo")}
         </span>
       ) : null}
       {item.discountPercent > 0 ? (
-        <span className="rounded-full bg-[color-mix(in_srgb,#dc2626_12%,white)] px-2 py-1 text-[10px] font-black text-[#991b1b] uppercase">
+        <span className="rounded-full bg-[color-mix(in_srgb,var(--danger)_12%,var(--card))] px-2 py-1 text-[10px] font-black text-[var(--danger-ink)] uppercase">
           -{item.discountPercent}%
         </span>
       ) : null}
@@ -482,7 +482,7 @@ function MenuCardGrid({ items }: { items: MenuItemWithCategory[] }) {
     return (
       <div className="card grid min-h-72 place-items-center p-8 text-center">
         <div>
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
             <Coffee className="h-7 w-7" />
           </span>
           <h3 className="mt-4 text-xl font-black">{t("admin.menu.empty")}</h3>
@@ -500,7 +500,7 @@ function MenuCardGrid({ items }: { items: MenuItemWithCategory[] }) {
           className="card overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
           href={`/admin/menu/${item.id}`}
         >
-          <div className="grid aspect-[4/3] place-items-center bg-[color-mix(in_srgb,var(--surface)_72%,white)]">
+          <div className="grid aspect-[4/3] place-items-center bg-[color-mix(in_srgb,var(--surface)_72%,var(--card))]">
             {item.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img alt="" className="h-full w-full object-cover" src={item.imageUrl} />

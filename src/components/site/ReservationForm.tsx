@@ -10,6 +10,7 @@ import { TOAST_EVENT } from "@/components/ui/Toaster";
 import { createReservation, type ReservationFormState } from "@/app/(public)/reservation/actions";
 import { formatPrice } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { useThemeMode } from "@/stores/theme-store";
 
 const INITIAL_STATE: ReservationFormState = {
   ok: false,
@@ -48,6 +49,7 @@ export function ReservationForm({
   turnstileSiteKey?: string;
 }) {
   const [state, formAction, isPending] = useActionState(createReservation, INITIAL_STATE);
+  const theme = useThemeMode();
   const values = state.values ?? {};
   const [selectedRoomId, setSelectedRoomId] = useState(values.roomId ?? "");
   const today = new Date().toISOString().slice(0, 10);
@@ -97,17 +99,19 @@ export function ReservationForm({
       ) : null}
 
       {state.ok ? (
-        <div className="card border-[color-mix(in_srgb,#15803d_34%,var(--line))] bg-[color-mix(in_srgb,#dcfce7_48%,var(--card))] p-5">
+        <div className="card border-[color-mix(in_srgb,var(--success)_34%,var(--line))] bg-[color-mix(in_srgb,var(--success-soft)_48%,var(--card))] p-5">
           <div className="flex gap-3">
-            <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-green-700" />
+            <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-[var(--success-ink)]" />
             <div className="min-w-0">
-              <h2 className="text-xl font-black text-green-950">Permintaan reservasi diterima</h2>
-              <p className="mt-2 text-sm leading-6 text-green-900">
+              <h2 className="text-xl font-black text-[var(--success-ink)]">
+                Permintaan reservasi diterima
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-[var(--success-ink)]">
                 Admin akan menghubungi untuk konfirmasi ketersediaan. WhatsApp akan terbuka
                 otomatis, atau kamu bisa lanjut chat sekarang.
               </p>
               {state.summary ? (
-                <dl className="mt-4 grid gap-2 text-sm text-green-950 sm:grid-cols-2">
+                <dl className="mt-4 grid gap-2 text-sm text-[var(--success-ink)] sm:grid-cols-2">
                   <SummaryItem
                     label="Tanggal"
                     value={`${state.summary.date}, ${state.summary.time}`}
@@ -216,7 +220,7 @@ export function ReservationForm({
                 type="radio"
                 value=""
               />
-              <span className="border-line bg-input peer-checked:border-accent block rounded-xl border p-4 transition peer-checked:bg-[color-mix(in_srgb,var(--accent)_10%,white)] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))]">
+              <span className="border-line bg-input peer-checked:border-accent block rounded-xl border p-4 transition peer-checked:bg-[color-mix(in_srgb,var(--accent)_10%,var(--card))] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))]">
                 <span className="block font-black">{t("reservation.noRoom")}</span>
                 <span className="subtle mt-1 block text-sm leading-6">
                   Cocok kalau kamu fleksibel atau ingin admin bantu pilihkan area terbaik.
@@ -234,7 +238,7 @@ export function ReservationForm({
                   type="radio"
                   value={room.id}
                 />
-                <span className="border-line bg-input peer-checked:border-accent grid gap-3 rounded-xl border p-3 transition peer-checked:bg-[color-mix(in_srgb,var(--accent)_10%,white)] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))] sm:grid-cols-[7rem_1fr]">
+                <span className="border-line bg-input peer-checked:border-accent grid gap-3 rounded-xl border p-3 transition peer-checked:bg-[color-mix(in_srgb,var(--accent)_10%,var(--card))] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))] sm:grid-cols-[7rem_1fr]">
                   {room.imageUrl ? (
                     <Image
                       alt={room.name}
@@ -376,7 +380,12 @@ export function ReservationForm({
 
         {turnstileSiteKey ? (
           <Field error={state.fieldErrors?.turnstile} label="Verifikasi keamanan">
-            <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="light" />
+            <div
+              className="cf-turnstile"
+              data-sitekey={turnstileSiteKey}
+              data-theme={theme}
+              key={theme}
+            />
           </Field>
         ) : null}
 
@@ -390,7 +399,7 @@ export function ReservationForm({
 
 function RoomMeta({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full bg-[color-mix(in_srgb,var(--surface)_78%,white)] px-2.5 py-1">
+    <span className="rounded-full bg-[color-mix(in_srgb,var(--surface)_78%,var(--card))] px-2.5 py-1">
       {children}
     </span>
   );
@@ -419,7 +428,7 @@ function BookingModeOption({
         type="radio"
         value={value}
       />
-      <span className="border-line bg-input peer-checked:border-accent block h-full rounded-xl border p-4 transition peer-checked:bg-[color-mix(in_srgb,var(--accent)_10%,white)] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))]">
+      <span className="border-line bg-input peer-checked:border-accent block h-full rounded-xl border p-4 transition peer-checked:bg-[color-mix(in_srgb,var(--accent)_10%,var(--card))] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))]">
         <span className="block font-black">{label}</span>
         <span className="subtle mt-2 block text-xs leading-5">{description}</span>
       </span>
@@ -430,7 +439,9 @@ function BookingModeOption({
 function SummaryItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs font-bold tracking-[0.08em] text-green-800 uppercase">{label}</dt>
+      <dt className="text-xs font-bold tracking-[0.08em] text-[var(--success-ink)] uppercase">
+        {label}
+      </dt>
       <dd className="mt-1 font-bold">{value}</dd>
     </div>
   );

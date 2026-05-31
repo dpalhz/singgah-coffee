@@ -14,10 +14,10 @@ export function MusicEventsStacked({ data }: { data: HomeWidgetData }) {
 
   return (
     <RevealSection className="container-page page-section">
-      <div className="border-line overflow-hidden rounded-xl border bg-white">
+      <div className="border-line overflow-hidden rounded-xl border bg-[var(--card)]">
         {musicEnabled ? (
           <div className="border-line grid gap-4 border-b p-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-6">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_12%,white)] text-[var(--accent)]">
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_12%,var(--card))] text-[var(--accent)]">
               <Music className="h-5 w-5" />
             </span>
             <div>
@@ -45,7 +45,7 @@ export function MusicEventsStacked({ data }: { data: HomeWidgetData }) {
 
         {eventsEnabled ? (
           <div className="grid gap-4 p-5 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:p-6">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--gold)_14%,white)] text-[var(--accent)]">
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--gold)_14%,var(--card))] text-[var(--accent)]">
               <Calendar className="h-5 w-5" />
             </span>
             <div>

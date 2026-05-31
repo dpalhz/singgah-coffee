@@ -5,6 +5,7 @@ import { ExternalLink, Menu } from "lucide-react";
 import clsx from "clsx";
 import { t } from "@/lib/i18n";
 import { Reveal } from "@/components/motion/Motion";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/Button";
 import { AdminNav } from "./AdminNav";
 
@@ -56,14 +57,17 @@ export function AdminShell({ title, children }: { title: string; children: React
             />
             <h1 className="min-w-0 text-2xl leading-tight font-black md:text-3xl">{title}</h1>
           </div>
-          <Button
-            href="/"
-            size="sm"
-            variant="secondary"
-            prefix={<ExternalLink className="h-4 w-4" />}
-          >
-            {t("nav.viewWebsite")}
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button
+              href="/"
+              size="sm"
+              variant="secondary"
+              prefix={<ExternalLink className="h-4 w-4" />}
+            >
+              {t("nav.viewWebsite")}
+            </Button>
+          </div>
         </Reveal>
         <Reveal className="max-w-full min-w-0" delay={0.08}>
           {children}

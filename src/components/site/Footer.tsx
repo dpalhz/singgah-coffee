@@ -21,7 +21,7 @@ export async function Footer() {
     .sort((a, b) => a.displayOrder - b.displayOrder);
 
   return (
-    <footer className="mt-16 bg-[var(--primary-strong)] text-white">
+    <footer className="mt-16 bg-[var(--dark-brown)] text-white">
       <div className="container-page py-12">
         <Stagger className="public-footer-grid grid gap-8">
           <StaggerItem>

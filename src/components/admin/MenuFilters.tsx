@@ -249,7 +249,7 @@ export function MenuFilters({
         aria-pressed={active}
         className={
           active
-            ? "inline-flex min-h-9 items-center gap-2 rounded-lg bg-[var(--primary)] px-3 text-sm font-black text-white"
+            ? "inline-flex min-h-9 items-center gap-2 rounded-lg bg-[var(--primary)] px-3 text-sm font-black text-[var(--primary-foreground)]"
             : "inline-flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-black text-[var(--muted)] transition hover:text-[var(--foreground)]"
         }
         onClick={() => {

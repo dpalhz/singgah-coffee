@@ -51,7 +51,7 @@ export function SinggahLogo({
     <span className={clsx("inline-flex min-w-0 items-center gap-2.5", className)}>
       <span
         className={clsx(
-          "grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--primary-strong)] text-white shadow-sm ring-1 ring-black/5",
+          "grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--primary-strong)] text-[var(--primary-foreground)] shadow-sm ring-1 ring-black/5",
           markClassName,
         )}
       >

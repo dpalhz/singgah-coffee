@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
 import clsx from "clsx";
 import { SinggahLogo } from "@/components/brand/SinggahLogo";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/i18n";
 
@@ -55,7 +56,7 @@ function DesktopGroupContent({
             aria-current={active ? "page" : undefined}
             className={clsx(
               "rounded-lg px-3 py-2 text-sm font-black transition hover:bg-[var(--surface)]",
-              active && "bg-[color-mix(in_srgb,var(--accent)_12%,white)] text-[var(--accent)]",
+              active && "bg-[color-mix(in_srgb,var(--accent)_12%,var(--card))] text-[var(--accent)]",
             )}
             href={href}
             onClick={onNavigate}
@@ -106,7 +107,7 @@ function MobileGroupContent({
             className={clsx(
               "rounded-xl px-4 py-3 text-base font-black transition hover:bg-[var(--surface)]",
               active
-                ? "bg-[color-mix(in_srgb,var(--accent)_12%,white)] text-[var(--accent)]"
+                ? "bg-[color-mix(in_srgb,var(--accent)_12%,var(--card))] text-[var(--accent)]"
                 : "text-[var(--foreground)]",
             )}
             href={href}
@@ -181,7 +182,7 @@ export function HeaderClient({
         <Link
           aria-label={`${t("brand.short")} beranda`}
           href="/"
-          className="group -ml-1 flex shrink-0 rounded-xl px-1 py-1 transition hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="group -ml-1 flex shrink-0 rounded-xl px-1 py-1 transition hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] focus-visible:outline-none"
           onClick={() => setOpen(false)}
         >
           <SinggahLogo
@@ -243,6 +244,7 @@ export function HeaderClient({
           })}
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {reservationEnabled ? (
             <Button
               className="hidden sm:inline-flex"
@@ -278,7 +280,7 @@ export function HeaderClient({
               <Link
                 aria-label={`${t("brand.short")} beranda`}
                 href="/"
-                className="-ml-1 rounded-xl px-1 py-1 transition hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:outline-none"
+                className="-ml-1 rounded-xl px-1 py-1 transition hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] focus-visible:outline-none"
                 onClick={() => setOpen(false)}
               >
                 <SinggahLogo

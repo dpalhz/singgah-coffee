@@ -94,7 +94,7 @@ export function EventsClient({ initialEvents, initialCursor }: { initialEvents: 
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
             placeholder="Cari acara..."
-            className="h-10 w-full rounded-lg border border-[var(--line)] bg-white pl-10 pr-4 text-sm outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent)_15%,transparent)]"
+            className="h-10 w-full rounded-lg border border-[var(--line)] bg-[var(--input)] pl-10 pr-4 text-sm outline-none transition placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent)_15%,transparent)]"
           />
         </div>
       </div>
@@ -129,7 +129,7 @@ export function EventsClient({ initialEvents, initialCursor }: { initialEvents: 
                   </div>
                   <div className="grid gap-3 p-5">
                     <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                      <span className="rounded-full bg-[color-mix(in_srgb,var(--accent)_12%,white)] px-2.5 py-0.5 text-[var(--accent)]">
+                      <span className="rounded-full bg-[color-mix(in_srgb,var(--accent)_12%,var(--card))] px-2.5 py-0.5 text-[var(--accent)]">
                         {formatDate(event.eventDate)}
                       </span>
                       {timeLabel ? (

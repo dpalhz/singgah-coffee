@@ -36,7 +36,7 @@ export default async function RoomsPage() {
                 <p className="subtle text-xs font-black tracking-[0.18em] uppercase">{label}</p>
                 <p className="mt-2 text-3xl font-black">{value}</p>
               </div>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
                 <Icon className="h-5 w-5" />
               </span>
             </div>
@@ -77,7 +77,7 @@ export default async function RoomsPage() {
                   <ClickableRow href={`/admin/rooms/${room.id}`} key={room.id}>
                     <Td label="Ruangan">
                       <div className="flex min-w-64 gap-3">
-                        <div className="border-line grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border bg-[color-mix(in_srgb,var(--surface)_72%,white)]">
+                        <div className="border-line grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border bg-[color-mix(in_srgb,var(--surface)_72%,var(--card))]">
                           {room.imageUrl || room.images[0]?.imageUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img

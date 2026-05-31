@@ -40,7 +40,7 @@ function MusicCard({
             {item.posterUrl ? (
               <Image src={item.posterUrl} alt={item.performerName} fill className="object-cover" />
             ) : (
-              <div className="grid h-full w-full place-items-center bg-[color-mix(in_srgb,var(--surface)_74%,white)]">
+              <div className="grid h-full w-full place-items-center bg-[color-mix(in_srgb,var(--surface)_74%,var(--card))]">
                 <ImageIcon className="h-7 w-7 text-[var(--muted)]" />
               </div>
             )}

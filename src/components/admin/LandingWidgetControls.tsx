@@ -116,7 +116,7 @@ export function LandingWidgetSortableList({
         <p
           className={clsx(
             "text-right text-xs font-bold",
-            status === "error" ? "text-red-700" : "subtle",
+            status === "error" ? "text-[var(--danger-ink)]" : "subtle",
           )}
         >
           {isPending
@@ -135,13 +135,13 @@ export function LandingWidgetDragHandle({ label }: { label: string }) {
     <div className="group relative">
       <button
         aria-label={`Ubah urutan ${label}`}
-        className="grid h-10 w-10 cursor-grab place-items-center rounded-lg border border-[var(--line)] bg-white text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--foreground)] active:cursor-grabbing"
+        className="grid h-10 w-10 cursor-grab place-items-center rounded-lg border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--foreground)] active:cursor-grabbing"
         draggable
         type="button"
       >
         <GripVertical className="h-4 w-4" />
       </button>
-      <span className="pointer-events-none absolute top-full left-0 z-20 mt-2 rounded-lg bg-[var(--foreground)] px-2 py-1 text-xs font-bold whitespace-nowrap text-white opacity-0 shadow-lg transition group-focus-within:opacity-100 group-hover:opacity-100">
+      <span className="pointer-events-none absolute top-full left-0 z-20 mt-2 rounded-lg bg-[var(--foreground)] px-2 py-1 text-xs font-bold whitespace-nowrap text-[var(--background)] opacity-0 shadow-lg transition group-focus-within:opacity-100 group-hover:opacity-100">
         Geser urutan
       </span>
     </div>
@@ -183,8 +183,8 @@ export function LandingWidgetVisibilityToggle({
         className={clsx(
           "grid h-10 w-10 place-items-center rounded-lg border transition",
           enabled
-            ? "border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] bg-[color-mix(in_srgb,var(--accent)_12%,white)] text-[var(--accent)]"
-            : "border-[var(--line)] bg-white text-[var(--muted)] hover:text-[var(--foreground)]",
+            ? "border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] bg-[color-mix(in_srgb,var(--accent)_12%,var(--card))] text-[var(--accent)]"
+            : "border-[var(--line)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)]",
           isPending && "opacity-70",
         )}
         disabled={isPending}
@@ -194,7 +194,7 @@ export function LandingWidgetVisibilityToggle({
       >
         {enabled ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
       </button>
-      <span className="pointer-events-none absolute top-full right-0 z-20 mt-2 rounded-lg bg-[var(--foreground)] px-2 py-1 text-xs font-bold whitespace-nowrap text-white opacity-0 shadow-lg transition group-focus-within:opacity-100 group-hover:opacity-100">
+      <span className="pointer-events-none absolute top-full right-0 z-20 mt-2 rounded-lg bg-[var(--foreground)] px-2 py-1 text-xs font-bold whitespace-nowrap text-[var(--background)] opacity-0 shadow-lg transition group-focus-within:opacity-100 group-hover:opacity-100">
         {isPending ? "Menyimpan..." : label}
       </span>
     </div>
@@ -277,8 +277,8 @@ export function LandingWidgetTemplatePicker({
                     className={clsx(
                       "grid content-start gap-3 rounded-xl border p-3 text-left transition",
                       selected
-                        ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_8%,white)]"
-                        : "border-[var(--line)] bg-white hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))]",
+                        ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_8%,var(--card))]"
+                        : "border-[var(--line)] bg-[var(--card)] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))]",
                     )}
                     disabled={isPending}
                     key={template.key}
@@ -294,7 +294,7 @@ export function LandingWidgetTemplatePicker({
                         className={clsx(
                           "rounded-full px-3 py-1 text-xs font-black",
                           selected
-                            ? "bg-[var(--accent)] text-white"
+                            ? "bg-[var(--accent)] text-[var(--primary-foreground)]"
                             : "bg-[var(--surface)] text-[var(--muted)]",
                         )}
                       >

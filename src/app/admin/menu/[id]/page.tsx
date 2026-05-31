@@ -92,11 +92,11 @@ export default async function MenuDetailPage({
               <div className="mt-3">
                 {pricing.discount ? (
                   <div className="grid gap-2">
-                    <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[color-mix(in_srgb,#dc2626_12%,white)] px-3 py-1.5 text-sm font-black text-[#991b1b]">
+                    <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--danger)_12%,var(--card))] px-3 py-1.5 text-sm font-black text-[var(--danger-ink)]">
                       <BadgePercent className="h-4 w-4" />
                       Diskon {pricing.discount}%
                     </div>
-                    <p className="text-2xl font-black text-[#991b1b]">
+                    <p className="text-2xl font-black text-[var(--danger-ink)]">
                       {formatPrice(String(pricing.finalPrice))}
                     </p>
                     <p className="subtle text-sm line-through">

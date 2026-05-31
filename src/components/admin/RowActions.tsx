@@ -54,7 +54,7 @@ export function RowActions({ actions, className }: RowActionsProps) {
           {actions.map((action, i) => {
             const baseClass =
               "flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium transition hover:bg-[var(--surface)]";
-            const dangerClass = action.variant === "danger" ? "text-red-600" : "";
+            const dangerClass = action.variant === "danger" ? "text-[var(--danger-ink)]" : "";
 
             if (action.action) {
               return (

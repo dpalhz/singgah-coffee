@@ -60,7 +60,7 @@ export function FeaturedMenuSpotlight({ data }: { data: HomeWidgetData }) {
         <div className="grid gap-3">
           {items.slice(0, 4).map((item) => (
             <div
-              className="border-line flex items-center gap-3 rounded-xl border bg-white p-3"
+              className="border-line flex items-center gap-3 rounded-xl border bg-[var(--card)] p-3"
               key={item.id}
             >
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[var(--surface)]">

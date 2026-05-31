@@ -100,7 +100,9 @@ function MenuPrice({
 
   return (
     <div className="shrink-0 text-right">
-      <b className="block text-lg text-[#991b1b]">{formatPrice(String(pricing.finalPrice))}</b>
+      <b className="block text-lg text-[var(--danger-ink)]">
+        {formatPrice(String(pricing.finalPrice))}
+      </b>
       <span className="subtle text-xs font-bold line-through">{formatPrice(price.toString())}</span>
     </div>
   );
