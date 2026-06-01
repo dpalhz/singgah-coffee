@@ -23,7 +23,7 @@ export default async function Page() {
                   <span className="min-w-0 text-lg leading-7 font-black sm:text-xl">
                     {f.question}
                   </span>
-                  <span className="border-line grid h-10 w-10 shrink-0 place-items-center rounded-full border bg-[color-mix(in_srgb,var(--surface)_72%,white)] text-[var(--accent)] transition group-open:rotate-180 group-open:bg-[color-mix(in_srgb,var(--accent)_12%,white)]">
+                  <span className="border-line grid h-10 w-10 shrink-0 place-items-center rounded-full border bg-[color-mix(in_srgb,var(--surface)_72%,var(--card))] text-[var(--accent)] transition group-open:rotate-180 group-open:bg-[color-mix(in_srgb,var(--accent)_12%,var(--card))]">
                     <ChevronDown className="h-5 w-5" />
                   </span>
                 </summary>

@@ -10,14 +10,14 @@ type BadgeVariant =
   | "purple";
 
 const variantClasses: Record<BadgeVariant, string> = {
-  success: "bg-[color-mix(in_srgb,#15803d_12%,white)] text-[#166534]",
-  warning: "bg-amber-100 text-amber-800",
-  info: "bg-sky-100 text-sky-800",
-  danger: "bg-[color-mix(in_srgb,#dc2626_12%,white)] text-[#991b1b]",
-  neutral: "bg-[color-mix(in_srgb,var(--muted)_14%,white)] text-[var(--muted)]",
+  success: "bg-[color-mix(in_srgb,var(--success)_14%,var(--card))] text-[var(--success-ink)]",
+  warning: "bg-[color-mix(in_srgb,#f59e0b_18%,var(--card))] text-[color-mix(in_srgb,#f59e0b_80%,var(--foreground))]",
+  info: "bg-[color-mix(in_srgb,#0ea5e9_16%,var(--card))] text-[color-mix(in_srgb,#0ea5e9_80%,var(--foreground))]",
+  danger: "bg-[color-mix(in_srgb,var(--danger)_14%,var(--card))] text-[var(--danger-ink)]",
+  neutral: "bg-[color-mix(in_srgb,var(--muted)_14%,var(--card))] text-[var(--muted)]",
   accent:
-    "bg-[color-mix(in_srgb,var(--accent)_18%,white)] text-[var(--accent)]",
-  purple: "bg-purple-100 text-purple-800",
+    "bg-[color-mix(in_srgb,var(--accent)_18%,var(--card))] text-[var(--accent)]",
+  purple: "bg-[color-mix(in_srgb,#a855f7_16%,var(--card))] text-[color-mix(in_srgb,#a855f7_80%,var(--foreground))]",
 };
 
 type StatusBadgeProps = {

@@ -25,7 +25,7 @@ export function CategoryBarLinks({ data }: { data: HomeWidgetData }) {
 
   return (
     <RevealSection className="container-page relative z-10 -mt-6 mb-10 sm:mb-12">
-      <div className="border-line flex flex-wrap items-center justify-center gap-2 rounded-xl border bg-white/95 p-2 shadow-[0_8px_30px_var(--shadow)] backdrop-blur">
+      <div className="border-line flex flex-wrap items-center justify-center gap-2 rounded-xl border bg-[color-mix(in_srgb,var(--card)_94%,transparent)] p-2 shadow-[0_8px_30px_var(--shadow)] backdrop-blur">
         {items.map(({ key, label, icon: Icon }) => (
           <div
             className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-black text-[var(--foreground)] transition hover:bg-[var(--surface)]"

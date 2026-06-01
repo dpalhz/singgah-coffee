@@ -22,7 +22,7 @@ export function ReserveCtaDefault({ data }: { data: HomeWidgetData }) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             {reservationEnabled ? (
               <Button
-                className="!border-[var(--accent)] !bg-[var(--accent)] font-semibold !text-white shadow-[var(--accent)]/30 shadow-lg hover:!bg-[#d4882f] hover:shadow-xl"
+                className="!border-[var(--accent)] !bg-[var(--accent)] font-semibold !text-[var(--primary-foreground)] shadow-[var(--accent)]/30 shadow-lg hover:!bg-[var(--accent-warm)] hover:shadow-xl"
                 href="/reservation"
                 size="lg"
                 variant="primary"
@@ -32,7 +32,7 @@ export function ReserveCtaDefault({ data }: { data: HomeWidgetData }) {
             ) : null}
             {contactEnabled ? (
               <Button
-                className="!border-2 !border-white !bg-transparent font-semibold !text-white hover:!bg-white hover:!text-[var(--primary)]"
+                className="!border-2 !border-white !bg-transparent font-semibold !text-white hover:!bg-white hover:!text-[var(--dark-brown)]"
                 href="/contact"
                 prefix={<MapPin className="h-4 w-4" />}
                 size="lg"

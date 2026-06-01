@@ -14,6 +14,7 @@ import {
   LayoutTemplate,
   LayoutGrid,
   LogOut,
+  MessageSquareQuote,
   Music4,
   PanelLeftClose,
   PanelLeftOpen,
@@ -22,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import clsx from "clsx";
+import { SinggahLogo } from "@/components/brand/SinggahLogo";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
 
@@ -33,6 +35,7 @@ const items = [
   { label: t("nav.reservation"), href: "/admin/reservations", icon: ChartNoAxesColumn },
   { label: "Ruangan", href: "/admin/rooms", icon: DoorOpen },
   { label: t("gallery.eyebrow"), href: "/admin/gallery", icon: Images },
+  { label: t("admin.feedback.navLabel"), href: "/admin/feedback", icon: MessageSquareQuote },
   { label: t("faq.eyebrow"), href: "/admin/faq", icon: CircleHelp },
   { label: t("admin.landing.navLabel"), href: "/admin/landing", icon: LayoutTemplate },
   { label: t("admin.panels.navLabel"), href: "/admin/panels", icon: Eye },
@@ -66,7 +69,7 @@ export function AdminNav({
       />
       <aside
         className={clsx(
-          "border-line fixed inset-y-0 left-0 z-50 w-72 border-r bg-[#f5f3ee] p-3 text-[#24201b] shadow-2xl shadow-black/10 transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:inset-y-3 lg:left-3 lg:rounded-2xl lg:border lg:shadow-none",
+          "border-line fixed inset-y-0 left-0 z-50 w-72 border-r bg-[var(--card)] p-3 text-[var(--foreground)] shadow-[0_24px_80px_var(--shadow)] transition-[width,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:inset-y-3 lg:left-3 lg:rounded-2xl lg:border lg:shadow-none",
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
           collapsed ? "lg:w-24" : "lg:w-72",
         )}
@@ -77,23 +80,22 @@ export function AdminNav({
               href="/admin/dashboard"
               onClick={onCloseMobile}
               className={clsx(
-                "group flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-2 transition hover:bg-black/[0.04]",
+                "group flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-2 transition hover:bg-[var(--surface)]",
                 collapsed && "lg:flex-none lg:gap-0 lg:px-0",
               )}
             >
-              <span className="bg-primary-strong grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm leading-none font-black text-white shadow-sm">
-                S
-              </span>
-              <span
-                className={clsx(
-                  "min-w-0 overflow-hidden text-sm font-black whitespace-nowrap transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              <SinggahLogo
+                className={clsx(collapsed && "lg:gap-0")}
+                markClassName="h-9 w-9 rounded-xl"
+                text={t("brand.admin")}
+                textClassName={clsx(
+                  "text-sm text-[var(--foreground)] transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
                   collapsed
                     ? "lg:max-w-0 lg:translate-x-1 lg:opacity-0"
                     : "max-w-44 translate-x-0 opacity-100",
                 )}
-              >
-                {t("brand.admin")}
-              </span>
+                withDot={false}
+              />
             </Link>
 
             <Button
@@ -102,7 +104,7 @@ export function AdminNav({
               prefix={<X className="h-4 w-4" />}
               size="icon"
               variant="ghost"
-              className="shrink-0 text-[#4d4740] hover:bg-black/[0.06] lg:hidden"
+              className="shrink-0 text-[var(--muted)] hover:bg-[var(--surface)] lg:hidden"
             />
             <Button
               aria-label={collapsed ? "Lebarkan sidebar" : "Kecilkan sidebar"}
@@ -116,7 +118,7 @@ export function AdminNav({
               }
               size="icon"
               variant="ghost"
-              className="hidden shrink-0 text-[#4d4740] hover:bg-black/[0.06] lg:inline-flex lg:h-8 lg:w-8"
+              className="hidden shrink-0 text-[var(--muted)] hover:bg-[var(--surface)] lg:inline-flex lg:h-8 lg:w-8"
             />
           </div>
 
@@ -133,15 +135,17 @@ export function AdminNav({
                     "group relative flex min-h-10 items-center rounded-xl px-2.5 text-sm font-semibold transition-[background,color,box-shadow,transform] duration-200",
                     collapsed ? "lg:justify-center lg:px-0" : "gap-3",
                     active
-                      ? "bg-white text-[#181511] shadow-sm ring-1 ring-black/[0.04]"
-                      : "text-[#5f574f] hover:bg-black/[0.05] hover:text-[#181511]",
+                      ? "bg-[var(--surface)] text-[var(--foreground)] shadow-sm ring-1 ring-[var(--line)]"
+                      : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]",
                   )}
                   title={collapsed ? label : undefined}
                 >
                   <Icon
                     className={clsx(
                       "h-4 w-4 shrink-0 transition-colors",
-                      active ? "text-[#181511]" : "text-[#746b61] group-hover:text-[#181511]",
+                      active
+                        ? "text-[var(--foreground)]"
+                        : "text-[var(--muted)] group-hover:text-[var(--foreground)]",
                     )}
                   />
                   <span
@@ -166,7 +170,7 @@ export function AdminNav({
               size="sm"
               variant="ghost"
               className={clsx(
-                "w-full text-[#5f574f] hover:bg-black/[0.05] hover:text-[#181511] [&>span:first-child]:w-4 [&>span:first-child]:justify-center",
+                "w-full text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)] [&>span:first-child]:w-4 [&>span:first-child]:justify-center",
                 collapsed
                   ? "justify-start lg:h-10 lg:justify-center lg:gap-0 lg:px-0"
                   : "justify-start px-2.5",

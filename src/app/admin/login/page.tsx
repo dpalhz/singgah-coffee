@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
 import { Reveal } from "@/components/motion/Motion";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { t } from "@/lib/i18n";
@@ -35,6 +36,9 @@ export default function LoginPage() {
 
   return (
     <main className="bg-page grid min-h-screen place-items-center p-5">
+      <div className="fixed top-5 right-5 z-10">
+        <ThemeToggle />
+      </div>
       <Reveal className="w-full max-w-md">
         <form onSubmit={handleSubmit} className="card w-full p-8">
           <p className="text-accent text-sm font-black tracking-[0.22em] uppercase">

@@ -13,13 +13,13 @@ export function ReserveCtaSplit({ data }: { data: HomeWidgetData }) {
 
   return (
     <RevealSection className="container-page pt-6 pb-16">
-      <div className="border-line grid overflow-hidden rounded-xl border bg-white lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="bg-[var(--primary)] p-7 text-white sm:p-9">
-          <p className="text-xs font-black tracking-[0.18em] text-[#e8a84c] uppercase">
+      <div className="border-line grid overflow-hidden rounded-xl border bg-[var(--card)] lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="bg-[var(--primary-strong)] p-7 text-[var(--primary-foreground)] sm:p-9">
+          <p className="text-xs font-black tracking-[0.18em] text-[var(--accent-warm)] uppercase">
             {t("home.ready")}
           </p>
           <h2 className="mt-3 text-3xl font-black sm:text-4xl">{t("home.title")}</h2>
-          <p className="mt-4 text-sm leading-7 text-white/65">
+          <p className="mt-4 text-sm leading-7 opacity-70">
             {data.contact?.address ?? t("home.findUs")}
           </p>
         </div>

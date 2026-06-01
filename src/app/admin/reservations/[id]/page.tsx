@@ -152,7 +152,7 @@ export default async function ReservationDetailPage({
                       : ""}
                   </p>
                 ) : (
-                  <p className="text-sm font-bold text-red-700">{capacity.reason}</p>
+                  <p className="text-sm font-bold text-[var(--danger-ink)]">{capacity.reason}</p>
                 )}
               </div>
             </div>

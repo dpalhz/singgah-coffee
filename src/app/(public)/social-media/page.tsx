@@ -24,7 +24,7 @@ export default async function Page() {
                 className="card-premium flex min-h-48 flex-col justify-between p-8"
               >
                 <div>
-                  <div className="mb-5 grid size-12 place-items-center rounded-xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-strong)] text-white shadow-lg">
+                  <div className="mb-5 grid size-12 place-items-center rounded-xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-strong)] text-[var(--primary-foreground)] shadow-lg">
                     <SocialIcon platform={s.platform} className="size-6" />
                   </div>
                   <h2 className="text-3xl font-black">{s.platform}</h2>

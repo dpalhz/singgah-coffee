@@ -34,7 +34,7 @@ export default async function GalleryAdminPage() {
                 <p className="subtle text-xs font-black tracking-[0.18em] uppercase">{label}</p>
                 <p className="mt-2 text-3xl font-black">{value}</p>
               </div>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
                 <Icon className="h-5 w-5" />
               </span>
             </div>
@@ -131,7 +131,7 @@ export default async function GalleryAdminPage() {
           ) : (
             <div className="card grid min-h-80 place-items-center p-6 text-center">
               <div>
-                <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+                <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
                   <Images className="h-5 w-5" />
                 </span>
                 <p className="mt-3 font-black">{t("admin.gallery.empty")}</p>

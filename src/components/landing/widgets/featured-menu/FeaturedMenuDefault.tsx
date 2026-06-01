@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { HoverLift, RevealSection, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/i18n";
@@ -30,10 +29,10 @@ export function FeaturedMenuDefault({ data }: { data: HomeWidgetData }) {
                     </span>
                   ) : null}
                   {item.imageUrl ? (
-                    <Image
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
                       alt={item.name}
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      fill
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       src={item.imageUrl}
                     />
                   ) : null}

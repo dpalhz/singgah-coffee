@@ -193,7 +193,7 @@ export function EventEditorFields({ event }: { event?: EventFormData }) {
             ) : (
               <div className="grid min-h-[22rem] place-items-center p-6 text-center lg:min-h-[28rem]">
                 <div>
-                  <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+                  <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
                     <ImagePlus className="h-7 w-7" />
                   </span>
                   <p className="mt-4 text-base font-black">{t("admin.events.media.noImage")}</p>
@@ -239,7 +239,7 @@ export function EventEditorFields({ event }: { event?: EventFormData }) {
             <p className="subtle text-xs leading-5">{t("admin.events.media.coverFlowHint")}</p>
             {posterFileName ? (
               <button
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--danger)_35%,var(--line))] bg-[color-mix(in_srgb,var(--danger)_8%,var(--card))] px-4 py-3 text-sm font-bold text-[var(--danger-ink)] transition hover:bg-[color-mix(in_srgb,var(--danger)_14%,var(--card))]"
                 onClick={clearPosterImage}
                 type="button"
               >
@@ -278,7 +278,7 @@ export function EventEditorFields({ event }: { event?: EventFormData }) {
           </div>
           {newImagePreviews.length ? (
             <button
-              className="inline-flex min-h-10 w-fit items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-bold text-red-600 transition hover:bg-red-50"
+              className="inline-flex min-h-10 w-fit items-center justify-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--danger)_35%,var(--line))] bg-[color-mix(in_srgb,var(--danger)_8%,var(--card))] px-4 py-2 text-sm font-bold text-[var(--danger-ink)] transition hover:bg-[color-mix(in_srgb,var(--danger)_14%,var(--card))]"
               onClick={clearNewImages}
               type="button"
             >
@@ -300,7 +300,7 @@ export function EventEditorFields({ event }: { event?: EventFormData }) {
               {existingImages.map((image, index) => {
                 return (
                   <div
-                    className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white/80"
+                    className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[color-mix(in_srgb,var(--card)_84%,transparent)]"
                     key={image.id}
                   >
                     <div className="relative overflow-hidden">
@@ -331,7 +331,7 @@ export function EventEditorFields({ event }: { event?: EventFormData }) {
                           <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                         </a>
                         <label
-                          className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-xl border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:border-red-300 hover:text-red-500"
+                          className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-xl border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:border-[color-mix(in_srgb,var(--danger)_45%,var(--line))] hover:text-[var(--danger-ink)]"
                           title={t("admin.events.removeImage")}
                         >
                           <input

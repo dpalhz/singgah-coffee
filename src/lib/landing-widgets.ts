@@ -124,10 +124,35 @@ export const LANDING_WIDGET_DEFINITIONS = [
     ],
   },
   {
+    key: "feedback",
+    label: t("admin.landing.widget.feedback.label"),
+    description: t("admin.landing.widget.feedback.description"),
+    displayOrder: 7,
+    defaultEnabled: true,
+    defaultTemplateKey: "horizon",
+    templates: [
+      {
+        key: "horizon",
+        label: t("admin.landing.template.feedback.horizon.label"),
+        description: t("admin.landing.template.feedback.horizon.description"),
+      },
+      {
+        key: "spotlight",
+        label: t("admin.landing.template.feedback.spotlight.label"),
+        description: t("admin.landing.template.feedback.spotlight.description"),
+      },
+      {
+        key: "ledger",
+        label: t("admin.landing.template.feedback.ledger.label"),
+        description: t("admin.landing.template.feedback.ledger.description"),
+      },
+    ],
+  },
+  {
     key: "reserveCta",
     label: t("admin.landing.widget.reserveCta.label"),
     description: t("admin.landing.widget.reserveCta.description"),
-    displayOrder: 7,
+    displayOrder: 8,
     defaultEnabled: true,
     defaultTemplateKey: "default",
     templates: [

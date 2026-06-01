@@ -568,14 +568,14 @@ function MetricIcon({
 }) {
   const toneClass =
     tone === "danger"
-      ? "bg-red-100 text-red-700"
+      ? "bg-[color-mix(in_srgb,var(--danger)_14%,var(--card))] text-[var(--danger-ink)]"
       : tone === "warning"
-        ? "bg-amber-100 text-amber-700"
+        ? "bg-[color-mix(in_srgb,#f59e0b_18%,var(--card))] text-[color-mix(in_srgb,#f59e0b_80%,var(--foreground))]"
         : tone === "success"
-          ? "bg-emerald-100 text-emerald-700"
+          ? "bg-[color-mix(in_srgb,var(--success)_14%,var(--card))] text-[var(--success-ink)]"
           : tone === "info"
-            ? "bg-sky-100 text-sky-700"
-            : "bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]";
+            ? "bg-[color-mix(in_srgb,#0ea5e9_16%,var(--card))] text-[color-mix(in_srgb,#0ea5e9_80%,var(--foreground))]"
+            : "bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]";
 
   return (
     <span

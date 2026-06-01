@@ -128,7 +128,7 @@ export function GuideViewer() {
             type="button"
             onClick={() => setDropdownOpen((v) => !v)}
             className={clsx(
-              "border-line flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-3 text-left transition hover:shadow-md",
+              "border-line flex w-full items-center gap-3 rounded-xl border bg-[var(--card)] px-4 py-3 text-left transition hover:shadow-md",
               dropdownOpen && "ring-2 ring-[var(--accent)] ring-offset-1",
             )}
           >
@@ -143,23 +143,23 @@ export function GuideViewer() {
             </div>
             <ChevronDown
               className={clsx(
-                "h-4 w-4 text-[#746b61] transition-transform duration-200",
+                "h-4 w-4 text-[var(--muted)] transition-transform duration-200",
                 dropdownOpen && "rotate-180",
               )}
             />
           </button>
 
           {dropdownOpen && (
-            <div className="border-line absolute top-full right-0 left-0 z-30 mt-2 overflow-hidden rounded-xl border bg-white shadow-xl">
+            <div className="border-line absolute top-full right-0 left-0 z-30 mt-2 overflow-hidden rounded-xl border bg-[var(--card)] shadow-xl">
               {/* Search */}
               <div className="border-line flex items-center gap-2 border-b px-3 py-2">
-                <Search className="h-4 w-4 shrink-0 text-[#746b61]" />
+                <Search className="h-4 w-4 shrink-0 text-[var(--muted)]" />
                 <input
                   type="text"
                   placeholder="Cari modul..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#a09890]"
+                  className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
                   autoFocus
                 />
               </div>
@@ -167,7 +167,7 @@ export function GuideViewer() {
               {/* Module List */}
               <div className="max-h-72 overflow-y-auto py-1">
                 {filteredModules.length === 0 && (
-                  <p className="px-4 py-3 text-sm text-[#746b61]">Tidak ditemukan</p>
+                  <p className="px-4 py-3 text-sm text-[var(--muted)]">Tidak ditemukan</p>
                 )}
                 {filteredModules.map((mod) => {
                   const Icon = mod.icon;
@@ -180,21 +180,21 @@ export function GuideViewer() {
                       className={clsx(
                         "flex w-full items-center gap-3 px-4 py-2.5 text-left transition",
                         isActive
-                          ? "bg-[color-mix(in_srgb,var(--accent)_8%,white)] text-[var(--foreground)]"
-                          : "text-[#5f574f] hover:bg-[var(--surface)]",
+                          ? "bg-[color-mix(in_srgb,var(--accent)_8%,var(--card))] text-[var(--foreground)]"
+                          : "text-[var(--muted)] hover:bg-[var(--surface)]",
                       )}
                     >
                       <Icon
                         className={clsx(
                           "h-4 w-4 shrink-0",
-                          isActive ? "text-[var(--accent)]" : "text-[#746b61]",
+                          isActive ? "text-[var(--accent)]" : "text-[var(--muted)]",
                         )}
                       />
                       <span className={clsx("text-sm", isActive ? "font-bold" : "font-medium")}>
                         {mod.label}
                       </span>
                       {isActive && (
-                        <span className="ml-auto rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-white">
+                        <span className="ml-auto rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-[var(--primary-foreground)]">
                           Aktif
                         </span>
                       )}
@@ -218,8 +218,8 @@ export function GuideViewer() {
                 className={clsx(
                   "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition",
                   mod.slug === activeSlug
-                    ? "bg-[var(--accent)] text-white shadow-sm"
-                    : "bg-[var(--surface)] text-[#5f574f] hover:bg-[color-mix(in_srgb,var(--accent)_12%,var(--surface))] hover:text-[var(--foreground)]",
+                    ? "bg-[var(--accent)] text-[var(--primary-foreground)] shadow-sm"
+                    : "bg-[var(--surface)] text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--accent)_12%,var(--surface))] hover:text-[var(--foreground)]",
                 )}
               >
                 <Icon className="h-3 w-3" />
@@ -233,7 +233,7 @@ export function GuideViewer() {
       {/* Guide Content */}
       <div
         ref={contentRef}
-        className="border-line rounded-xl border bg-white p-6 sm:p-8"
+        className="border-line rounded-xl border bg-[var(--card)] p-6 sm:p-8"
       >
         <div dangerouslySetInnerHTML={{ __html: html }} />
       </div>

@@ -45,6 +45,16 @@ type HomeGalleryItem = {
   imageUrl: string;
 };
 
+export type HomeFeedback = {
+  id: string;
+  customerName: string;
+  customerRole: string | null;
+  avatarUrl: string | null;
+  quote: string;
+  rating: number;
+  highlight: string | null;
+};
+
 type HomeContact = {
   address: string | null;
 } | null;
@@ -52,6 +62,7 @@ type HomeContact = {
 export type HomeWidgetData = {
   contact: HomeContact;
   event: HomeEvent;
+  feedback: HomeFeedback[];
   gallery: HomeGalleryItem[];
   menu: HomeMenuItem[];
   music: HomeMusic;
@@ -87,10 +98,11 @@ export async function getLandingPageData({
   const needsMenu = hasWidget("featuredMenu") && menuEnabled;
   const needsMusic = hasWidget("musicEvents") && musicEnabled;
   const needsEvent = hasWidget("musicEvents") && eventsEnabled;
+  const needsFeedback = hasWidget("feedback");
   const needsGallery = hasWidget("gallery") && galleryEnabled;
   const needsContact = hasWidget("reserveCta") && (contactEnabled || reservationEnabled);
 
-  const [slides, menu, music, event, gallery, contact] = await Promise.all([
+  const [slides, menu, music, event, feedback, gallery, contact] = await Promise.all([
     needsSlides
       ? db.heroSlide.findMany({
           where: { isActive: true },
@@ -118,6 +130,7 @@ export async function getLandingPageData({
           orderBy: { eventDate: "asc" },
         })
       : Promise.resolve(null),
+    needsFeedback ? getHomeFeedback() : Promise.resolve([]),
     needsGallery
       ? db.galleryItem.findMany({ where: { isActive: true }, take: 3 })
       : Promise.resolve([]),
@@ -128,6 +141,7 @@ export async function getLandingPageData({
     data: {
       contact,
       event,
+      feedback,
       gallery,
       menu,
       music,
@@ -137,4 +151,21 @@ export async function getLandingPageData({
     renderWidgets,
     widgets,
   };
+}
+
+async function getHomeFeedback() {
+  return db.customerFeedback.findMany({
+    where: { isActive: true },
+    orderBy: [{ isFeatured: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
+    take: 10,
+    select: {
+      id: true,
+      customerName: true,
+      customerRole: true,
+      avatarUrl: true,
+      quote: true,
+      rating: true,
+      highlight: true,
+    },
+  });
 }

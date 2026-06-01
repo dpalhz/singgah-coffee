@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "lucide-react";
 import clsx from "clsx";
+import { SinggahLogo } from "@/components/brand/SinggahLogo";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/i18n";
 
@@ -54,7 +56,7 @@ function DesktopGroupContent({
             aria-current={active ? "page" : undefined}
             className={clsx(
               "rounded-lg px-3 py-2 text-sm font-black transition hover:bg-[var(--surface)]",
-              active && "bg-[color-mix(in_srgb,var(--accent)_12%,white)] text-[var(--accent)]",
+              active && "bg-[color-mix(in_srgb,var(--accent)_12%,var(--card))] text-[var(--accent)]",
             )}
             href={href}
             onClick={onNavigate}
@@ -105,7 +107,7 @@ function MobileGroupContent({
             className={clsx(
               "rounded-xl px-4 py-3 text-base font-black transition hover:bg-[var(--surface)]",
               active
-                ? "bg-[color-mix(in_srgb,var(--accent)_12%,white)] text-[var(--accent)]"
+                ? "bg-[color-mix(in_srgb,var(--accent)_12%,var(--card))] text-[var(--accent)]"
                 : "text-[var(--foreground)]",
             )}
             href={href}
@@ -177,9 +179,16 @@ export function HeaderClient({
   return (
     <header className="bg-page/80 sticky top-0 z-40 border-b border-[var(--line)] backdrop-blur-2xl backdrop-saturate-150">
       <div className="container-page flex min-h-[4.5rem] items-center justify-between gap-4 py-3">
-        <Link href="/" className="shrink-0 text-2xl font-black" onClick={() => setOpen(false)}>
-          {t("brand.short")}
-          <span className="text-accent">.</span>
+        <Link
+          aria-label={`${t("brand.short")} beranda`}
+          href="/"
+          className="group -ml-1 flex shrink-0 rounded-xl px-1 py-1 transition hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] focus-visible:outline-none"
+          onClick={() => setOpen(false)}
+        >
+          <SinggahLogo
+            markClassName="h-10 w-10 transition group-hover:shadow-md"
+            textClassName="text-[1.35rem] text-[var(--foreground)]"
+          />
         </Link>
         <nav className="text-muted hidden items-center gap-5 text-sm font-semibold lg:flex">
           {directNavGroups.flatMap((group) =>
@@ -191,7 +200,7 @@ export function HeaderClient({
                 className={clsx(
                   "relative py-1 transition hover:text-[var(--foreground)]",
                   pathname === href
-                    ? "text-[var(--accent)] after:absolute after:bottom-[-4px] after:left-0 after:h-[2px] after:w-full after:rounded-full after:bg-[var(--accent)] after:animate-[scaleX_0.3s_ease-out] after:origin-left"
+                    ? "text-[var(--accent)] after:absolute after:bottom-[-4px] after:left-0 after:h-[2px] after:w-full after:origin-left after:animate-[scaleX_0.3s_ease-out] after:rounded-full after:bg-[var(--accent)]"
                     : "text-[var(--muted)]",
                 )}
               >
@@ -235,8 +244,14 @@ export function HeaderClient({
           })}
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {reservationEnabled ? (
-            <Button className="hidden sm:inline-flex" href="/reservation" size="sm" variant="primary">
+            <Button
+              className="hidden sm:inline-flex"
+              href="/reservation"
+              size="sm"
+              variant="primary"
+            >
               {t("nav.bookWa")}
             </Button>
           ) : null}
@@ -262,9 +277,16 @@ export function HeaderClient({
           />
           <aside className="bg-card border-line absolute top-0 right-0 grid h-dvh w-[min(22rem,calc(100vw-2rem))] grid-rows-[auto_1fr_auto] border-l shadow-2xl">
             <div className="border-line flex min-h-[4.5rem] items-center justify-between border-b px-5">
-              <Link href="/" className="text-2xl font-black" onClick={() => setOpen(false)}>
-                {t("brand.short")}
-                <span className="text-accent">.</span>
+              <Link
+                aria-label={`${t("brand.short")} beranda`}
+                href="/"
+                className="-ml-1 rounded-xl px-1 py-1 transition hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] focus-visible:outline-none"
+                onClick={() => setOpen(false)}
+              >
+                <SinggahLogo
+                  markClassName="h-10 w-10"
+                  textClassName="text-[1.35rem] text-[var(--foreground)]"
+                />
               </Link>
               <button
                 aria-label="Tutup menu navigasi"

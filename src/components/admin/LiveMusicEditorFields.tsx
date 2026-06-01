@@ -44,7 +44,7 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
             </h2>
             <p className="subtle mt-1 text-sm">{t("admin.music.form.subtitle")}</p>
           </div>
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
             <Mic2 className="h-5 w-5" />
           </span>
         </div>
@@ -90,7 +90,7 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
         </div>
 
         {schedule?.posterUrl && !isPosterMarkedForRemoval ? (
-          <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-white/70 p-4 md:grid-cols-[96px_1fr_auto] md:items-center">
+          <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-[color-mix(in_srgb,var(--card)_72%,transparent)] p-4 md:grid-cols-[96px_1fr_auto] md:items-center">
             <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -104,7 +104,7 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
               <p className="subtle mt-1 text-sm break-all">{schedule.posterUrl}</p>
             </div>
             <button
-              className="mt-1 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:border-red-300 hover:text-red-500"
+              className="mt-1 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:border-[color-mix(in_srgb,var(--danger)_45%,var(--line))] hover:text-[var(--danger-ink)]"
               onClick={() => setIsPosterMarkedForRemoval(true)}
               title={t("admin.music.form.removePoster")}
               type="button"
@@ -228,7 +228,7 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
         ) : null}
 
         {scheduleType === "ROUTINE" && !isEditing ? (
-          <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-white/60 p-4">
+          <div className="grid gap-3 rounded-2xl border border-[var(--line)] bg-[color-mix(in_srgb,var(--card)_64%,transparent)] p-4">
             <div>
               <p className="text-sm font-black">{t("admin.music.form.routineDays")}</p>
               <p className="subtle mt-1 text-sm">{t("admin.music.form.routineDaysHint")}</p>

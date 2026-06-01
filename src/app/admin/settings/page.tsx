@@ -1,51 +1,72 @@
-import { Globe, MapPin, MessageCircle, Settings2 } from "lucide-react";
+import { Globe, MapPin, MessageCircle, Save, Trash2, UserRoundPlus } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
-import { updateSettings } from "./actions";
+import {
+  updateAdminContactsSettings,
+  updateContactSettings,
+  updateMapSettings,
+  updateSiteSettings,
+} from "./actions";
 
 function SectionHeader({
   icon: Icon,
+  saveLabel,
   title,
   description,
 }: {
   icon: React.ElementType;
+  saveLabel: string;
   title: string;
   description: string;
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
-        <Icon className="h-4 w-4" />
-      </span>
-      <div>
-        <h2 className="text-lg font-black">{title}</h2>
-        <p className="subtle mt-0.5 text-sm">{description}</p>
+    <div className="flex items-start justify-between gap-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
+          <Icon className="h-4 w-4" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-lg font-black">{title}</h2>
+          <p className="subtle mt-0.5 text-sm">{description}</p>
+        </div>
       </div>
+      <Button
+        aria-label={saveLabel}
+        prefix={<Save className="h-4 w-4" />}
+        size="icon"
+        title={saveLabel}
+        type="submit"
+        variant="primary"
+      />
     </div>
   );
 }
 
 export default async function Page() {
-  const [s, c, m] = await Promise.all([
+  const [s, c, m, adminContacts] = await Promise.all([
     db.siteSetting.findFirst(),
     db.contactInfo.findFirst(),
     db.mapEmbed.findFirst(),
+    db.adminContact.findMany({
+      orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
+    }),
   ]);
 
   return (
     <AdminShell title={t("admin.settings.title")}>
-      <form action={updateSettings} className="grid gap-6">
-        <Stagger className="grid gap-6">
-          {/* SEO & Website */}
-          <StaggerItem>
+      <Stagger className="grid gap-6">
+        {/* SEO & Website */}
+        <StaggerItem>
+          <form action={updateSiteSettings}>
             <section className="card grid gap-6 p-6">
               <SectionHeader
                 description="Nama brand, judul SEO, deskripsi meta, dan teks footer."
                 icon={Globe}
+                saveLabel={t("admin.settings.saveSite")}
                 title={t("admin.settings.siteTitle")}
               />
 
@@ -109,14 +130,17 @@ export default async function Page() {
                 </Field>
               </div>
             </section>
-          </StaggerItem>
+          </form>
+        </StaggerItem>
 
-          {/* Contact */}
-          <StaggerItem>
+        {/* Contact */}
+        <StaggerItem>
+          <form action={updateContactSettings}>
             <section className="card grid gap-6 p-6">
               <SectionHeader
                 description="Info kontak, alamat, jam buka, dan link Google Maps."
                 icon={MessageCircle}
+                saveLabel={t("admin.settings.saveContact")}
                 title={t("admin.settings.contactTitle")}
               />
 
@@ -179,14 +203,57 @@ export default async function Page() {
                 </div>
               </div>
             </section>
-          </StaggerItem>
+          </form>
+        </StaggerItem>
 
-          {/* Map Embed */}
-          <StaggerItem>
+        {/* Admin Contacts */}
+        <StaggerItem>
+          <form action={updateAdminContactsSettings}>
+            <section className="card grid gap-6 p-6">
+              <SectionHeader
+                description={t("admin.settings.adminContactsDescription")}
+                icon={UserRoundPlus}
+                saveLabel={t("admin.settings.saveAdminContacts")}
+                title={t("admin.settings.adminContactsTitle")}
+              />
+
+              <div className="grid gap-5">
+                {adminContacts.map((contact) => (
+                  <AdminContactFields
+                    defaultEmail={contact.email ?? ""}
+                    defaultIsActive={contact.isActive}
+                    defaultName={contact.name}
+                    defaultRole={contact.role}
+                    defaultWhatsapp={contact.whatsapp ?? ""}
+                    displayOrder={contact.displayOrder}
+                    id={contact.id}
+                    key={contact.id}
+                  />
+                ))}
+
+                <AdminContactFields
+                  defaultEmail=""
+                  defaultIsActive
+                  defaultName=""
+                  defaultRole=""
+                  defaultWhatsapp=""
+                  displayOrder={adminContacts.length + 1}
+                  id="new"
+                  isNew
+                />
+              </div>
+            </section>
+          </form>
+        </StaggerItem>
+
+        {/* Map Embed */}
+        <StaggerItem>
+          <form action={updateMapSettings}>
             <section className="card grid gap-6 p-6">
               <SectionHeader
                 description="Konfigurasi embed peta yang tampil di halaman lokasi."
                 icon={MapPin}
+                saveLabel={t("admin.settings.saveMap")}
                 title="Peta & Embed"
               />
 
@@ -239,18 +306,113 @@ export default async function Page() {
                 </Field>
               </div>
             </section>
-          </StaggerItem>
-
-          {/* Submit */}
-          <StaggerItem>
-            <div className="flex justify-end">
-              <Button prefix={<Settings2 className="h-4 w-4" />} type="submit" variant="primary">
-                {t("admin.settings.save")}
-              </Button>
-            </div>
-          </StaggerItem>
-        </Stagger>
-      </form>
+          </form>
+        </StaggerItem>
+      </Stagger>
     </AdminShell>
+  );
+}
+
+function AdminContactFields({
+  defaultEmail,
+  defaultIsActive,
+  defaultName,
+  defaultRole,
+  defaultWhatsapp,
+  displayOrder,
+  id,
+  isNew = false,
+}: {
+  defaultEmail: string;
+  defaultIsActive: boolean;
+  defaultName: string;
+  defaultRole: string;
+  defaultWhatsapp: string;
+  displayOrder: number;
+  id: string;
+  isNew?: boolean;
+}) {
+  const prefix = `adminContact.${id}`;
+
+  return (
+    <div className="grid gap-4 border-t border-[var(--line)] pt-5 first:border-t-0 first:pt-0">
+      <input name="adminContactKey" type="hidden" value={id} />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-sm font-black text-[var(--foreground)]">
+          {isNew ? t("admin.settings.adminContactNew") : defaultName}
+        </h3>
+        <div className="flex flex-wrap items-center gap-4 text-sm font-bold">
+          <label className="inline-flex items-center gap-2 text-[var(--muted)]">
+            <input
+              className="h-4 w-4 accent-[var(--accent)]"
+              defaultChecked={defaultIsActive}
+              name={`${prefix}.isActive`}
+              type="checkbox"
+            />
+            {t("admin.settings.adminContactActive")}
+          </label>
+          {!isNew ? (
+            <label className="inline-flex items-center gap-2 text-[var(--danger-ink)]">
+              <input
+                className="h-4 w-4 accent-[var(--danger-ink)]"
+                name={`${prefix}.delete`}
+                type="checkbox"
+              />
+              <Trash2 className="h-4 w-4" />
+              {t("admin.settings.adminContactDelete")}
+            </label>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Field htmlFor={`${prefix}.name`} label={t("admin.settings.adminContactName")}>
+          <Input
+            defaultValue={defaultName}
+            id={`${prefix}.name`}
+            name={`${prefix}.name`}
+            placeholder="Singgah Admin"
+          />
+        </Field>
+        <Field htmlFor={`${prefix}.role`} label={t("admin.settings.adminContactRole")}>
+          <Input
+            defaultValue={defaultRole}
+            id={`${prefix}.role`}
+            name={`${prefix}.role`}
+            placeholder="Reservasi"
+          />
+        </Field>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8rem]">
+        <Field htmlFor={`${prefix}.whatsapp`} label={t("admin.settings.adminContactWhatsapp")}>
+          <Input
+            defaultValue={defaultWhatsapp}
+            id={`${prefix}.whatsapp`}
+            name={`${prefix}.whatsapp`}
+            placeholder="6281234567890"
+          />
+        </Field>
+        <Field htmlFor={`${prefix}.email`} label={t("admin.settings.adminContactEmail")}>
+          <Input
+            defaultValue={defaultEmail}
+            id={`${prefix}.email`}
+            name={`${prefix}.email`}
+            placeholder="admin@singgah.coffee"
+            type="email"
+          />
+        </Field>
+        <Field htmlFor={`${prefix}.displayOrder`} label={t("admin.settings.adminContactOrder")}>
+          <Input
+            defaultValue={displayOrder}
+            id={`${prefix}.displayOrder`}
+            min={0}
+            name={`${prefix}.displayOrder`}
+            type="number"
+          />
+        </Field>
+      </div>
+    </div>
   );
 }

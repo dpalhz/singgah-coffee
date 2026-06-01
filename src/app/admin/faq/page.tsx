@@ -34,7 +34,7 @@ export default async function FaqAdminPage() {
                 <p className="subtle text-xs font-black tracking-[0.18em] uppercase">{label}</p>
                 <p className="mt-2 text-3xl font-black">{value}</p>
               </div>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,white)] text-[var(--accent)]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,var(--card))] text-[var(--accent)]">
                 <Icon className="h-5 w-5" />
               </span>
             </div>

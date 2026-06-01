@@ -3,7 +3,7 @@ import clsx from "clsx";
 import type React from "react";
 
 const controlClasses =
-  "border-line bg-page min-w-0 rounded-xl border text-sm font-bold outline-none transition placeholder:font-medium placeholder:text-[var(--muted)] focus:border-[var(--accent)]";
+  "border-line bg-input min-w-0 rounded-xl border text-sm font-bold outline-none transition placeholder:font-medium placeholder:text-[var(--muted)] focus:border-[var(--accent)]";
 
 type FieldProps = {
   children: React.ReactNode;
@@ -35,7 +35,7 @@ export function Field({
     <>
       {label}
       {required ? (
-        <span aria-hidden="true" className="ml-1 text-red-600">
+        <span aria-hidden="true" className="ml-1 text-[var(--danger-ink)]">
           *
         </span>
       ) : null}
@@ -58,7 +58,7 @@ export function Field({
           aria-live={error ? "polite" : undefined}
           className={clsx(
             "text-xs leading-5 font-semibold",
-            error ? "text-red-700" : "subtle",
+            error ? "text-[var(--danger-ink)]" : "subtle",
             reserveDescriptionSpace && "min-h-5",
             descriptionClassName,
           )}

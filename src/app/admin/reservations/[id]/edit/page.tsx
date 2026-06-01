@@ -113,7 +113,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               className={
                 capacity.ok
                   ? "mt-3 text-sm leading-6 text-emerald-700"
-                  : "mt-3 text-sm leading-6 text-red-700"
+                  : "mt-3 text-sm leading-6 text-[var(--danger-ink)]"
               }
             >
               {reservation.bookingMode === "CUSTOM"

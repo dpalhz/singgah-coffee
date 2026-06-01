@@ -37,6 +37,9 @@ export const adminLandingTranslations = {
   "admin.landing.widget.musicEvents.description": "Ringkasan jadwal live music dan event terdekat.",
   "admin.landing.widget.gallery.label": "Gallery",
   "admin.landing.widget.gallery.description": "Foto suasana dari data galeri aktif.",
+  "admin.landing.widget.feedback.label": "Feedback Pelanggan",
+  "admin.landing.widget.feedback.description":
+    "Review pelanggan dengan rating bintang dan marquee dua baris.",
   "admin.landing.widget.reserveCta.label": "Reservasi CTA",
   "admin.landing.widget.reserveCta.description":
     "Ajakan reservasi dan tombol kontak/lokasi di akhir landing page.",
@@ -63,6 +66,15 @@ export const adminLandingTranslations = {
   "admin.landing.template.gallery.mosaic.label": "Mosaic Gallery",
   "admin.landing.template.gallery.mosaic.description":
     "Galeri bergaya mosaic dengan foto utama lebih besar.",
+  "admin.landing.template.feedback.horizon.label": "Cyclic Horizon",
+  "admin.landing.template.feedback.horizon.description":
+    "Review bergerak horizontal dalam dua baris dengan posisi kartu dibuat offset.",
+  "admin.landing.template.feedback.spotlight.label": "Spotlight Wall",
+  "admin.landing.template.feedback.spotlight.description":
+    "Satu review utama dibuat besar, review lain tampil sebagai kartu compact bertingkat.",
+  "admin.landing.template.feedback.ledger.label": "Review Ledger",
+  "admin.landing.template.feedback.ledger.description":
+    "Review disusun seperti catatan editorial dengan ringkasan rating dan baris testimoni.",
   "admin.landing.template.reserveCta.split.label": "Split CTA",
   "admin.landing.template.reserveCta.split.description":
     "CTA reservasi dengan layout dua kolom untuk alamat dan tombol aksi.",

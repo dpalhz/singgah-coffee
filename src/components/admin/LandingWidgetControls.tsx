@@ -2,7 +2,7 @@
 
 import { GripVertical, Eye, EyeOff, LayoutTemplate, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type DragEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type DragEvent, type ReactNode } from "react";
 import clsx from "clsx";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/i18n";
@@ -20,6 +20,8 @@ type UpdateLandingWidgetTemplateAction = (
   widgetKey: LandingWidgetKey,
   templateKey: LandingWidgetTemplateKey,
 ) => Promise<void>;
+
+const TEMPLATE_PREVIEW_CANVAS_WIDTH = 1200;
 
 function closestWidgetItem(target: EventTarget | null) {
   if (!(target instanceof Element)) return null;
@@ -116,7 +118,7 @@ export function LandingWidgetSortableList({
         <p
           className={clsx(
             "text-right text-xs font-bold",
-            status === "error" ? "text-red-700" : "subtle",
+            status === "error" ? "text-[var(--danger-ink)]" : "subtle",
           )}
         >
           {isPending
@@ -135,13 +137,13 @@ export function LandingWidgetDragHandle({ label }: { label: string }) {
     <div className="group relative">
       <button
         aria-label={`Ubah urutan ${label}`}
-        className="grid h-10 w-10 cursor-grab place-items-center rounded-lg border border-[var(--line)] bg-white text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--foreground)] active:cursor-grabbing"
+        className="grid h-10 w-10 cursor-grab place-items-center rounded-lg border border-[var(--line)] bg-[var(--card)] text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--foreground)] active:cursor-grabbing"
         draggable
         type="button"
       >
         <GripVertical className="h-4 w-4" />
       </button>
-      <span className="pointer-events-none absolute top-full left-0 z-20 mt-2 rounded-lg bg-[var(--foreground)] px-2 py-1 text-xs font-bold whitespace-nowrap text-white opacity-0 shadow-lg transition group-focus-within:opacity-100 group-hover:opacity-100">
+      <span className="pointer-events-none absolute top-full left-0 z-20 mt-2 rounded-lg bg-[var(--foreground)] px-2 py-1 text-xs font-bold whitespace-nowrap text-[var(--background)] opacity-0 shadow-lg transition group-focus-within:opacity-100 group-hover:opacity-100">
         Geser urutan
       </span>
     </div>
@@ -183,8 +185,8 @@ export function LandingWidgetVisibilityToggle({
         className={clsx(
           "grid h-10 w-10 place-items-center rounded-lg border transition",
           enabled
-            ? "border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] bg-[color-mix(in_srgb,var(--accent)_12%,white)] text-[var(--accent)]"
-            : "border-[var(--line)] bg-white text-[var(--muted)] hover:text-[var(--foreground)]",
+            ? "border-[color-mix(in_srgb,var(--accent)_35%,var(--line))] bg-[color-mix(in_srgb,var(--accent)_12%,var(--card))] text-[var(--accent)]"
+            : "border-[var(--line)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--foreground)]",
           isPending && "opacity-70",
         )}
         disabled={isPending}
@@ -194,7 +196,7 @@ export function LandingWidgetVisibilityToggle({
       >
         {enabled ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
       </button>
-      <span className="pointer-events-none absolute top-full right-0 z-20 mt-2 rounded-lg bg-[var(--foreground)] px-2 py-1 text-xs font-bold whitespace-nowrap text-white opacity-0 shadow-lg transition group-focus-within:opacity-100 group-hover:opacity-100">
+      <span className="pointer-events-none absolute top-full right-0 z-20 mt-2 rounded-lg bg-[var(--foreground)] px-2 py-1 text-xs font-bold whitespace-nowrap text-[var(--background)] opacity-0 shadow-lg transition group-focus-within:opacity-100 group-hover:opacity-100">
         {isPending ? "Menyimpan..." : label}
       </span>
     </div>
@@ -277,8 +279,8 @@ export function LandingWidgetTemplatePicker({
                     className={clsx(
                       "grid content-start gap-3 rounded-xl border p-3 text-left transition",
                       selected
-                        ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_8%,white)]"
-                        : "border-[var(--line)] bg-white hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))]",
+                        ? "border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_8%,var(--card))]"
+                        : "border-[var(--line)] bg-[var(--card)] hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--line))]",
                     )}
                     disabled={isPending}
                     key={template.key}
@@ -294,18 +296,16 @@ export function LandingWidgetTemplatePicker({
                         className={clsx(
                           "rounded-full px-3 py-1 text-xs font-black",
                           selected
-                            ? "bg-[var(--accent)] text-white"
+                            ? "bg-[var(--accent)] text-[var(--primary-foreground)]"
                             : "bg-[var(--surface)] text-[var(--muted)]",
                         )}
                       >
                         {selected ? "Terpasang" : "Pilih"}
                       </span>
                     </div>
-                    <div className="pointer-events-none h-72 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--background)] [&_a]:pointer-events-none [&_button]:pointer-events-none">
-                      <div className="w-[166.666%] origin-top-left scale-[0.6]">
-                        {previewNodes[index]}
-                      </div>
-                    </div>
+                    <LandingWidgetTemplatePreview>
+                      {previewNodes[index]}
+                    </LandingWidgetTemplatePreview>
                   </button>
                 );
               })}
@@ -314,5 +314,44 @@ export function LandingWidgetTemplatePicker({
         </div>
       ) : null}
     </>
+  );
+}
+
+function LandingWidgetTemplatePreview({ children }: { children: ReactNode }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.42);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    function syncScale() {
+      const width = frame?.clientWidth ?? 0;
+      if (!width) return;
+      setScale(Math.min(width / TEMPLATE_PREVIEW_CANVAS_WIDTH, 0.56));
+    }
+
+    syncScale();
+    const observer = new ResizeObserver(syncScale);
+    observer.observe(frame);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      className="pointer-events-none h-72 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--background)] [&_a]:pointer-events-none [&_button]:pointer-events-none"
+      ref={frameRef}
+    >
+      <div
+        className="origin-top-left"
+        style={{
+          transform: `scale(${scale})`,
+          width: TEMPLATE_PREVIEW_CANVAS_WIDTH,
+        }}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
