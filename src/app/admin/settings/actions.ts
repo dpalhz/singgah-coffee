@@ -10,59 +10,144 @@ function optionalString(formData: FormData, key: string) {
   return value.length ? value : null;
 }
 
+function requiredString(formData: FormData, key: string, fallback: string) {
+  return optionalString(formData, key) ?? fallback;
+}
+
+function numberValue(formData: FormData, key: string, fallback = 0) {
+  const value = Number(String(formData.get(key) || "").trim());
+  return Number.isFinite(value) ? Math.trunc(value) : fallback;
+}
+
 function settingsToastUrl(message: string, type: "success" | "error" = "success") {
   const params = new URLSearchParams({ toast: message, toastType: type });
   return `/admin/settings?${params.toString()}`;
 }
 
-export async function updateSettings(formData: FormData) {
-  await requireAdmin();
-  const [existingSite, existingContact, existingMap] = await Promise.all([
-    db.siteSetting.findFirst(),
-    db.contactInfo.findFirst(),
-    db.mapEmbed.findFirst(),
-  ]);
-
-  const siteData = {
+function siteData(formData: FormData) {
+  return {
     siteName: String(formData.get("siteName") || ""),
     seoTitle: optionalString(formData, "seoTitle"),
     seoDescription: optionalString(formData, "seoDescription"),
     footerText: optionalString(formData, "footerText"),
     defaultWhatsapp: optionalString(formData, "defaultWhatsapp"),
   };
+}
 
-  const contactData = {
+function contactData(formData: FormData) {
+  return {
     email: optionalString(formData, "contactEmail"),
     whatsapp: optionalString(formData, "contactWhatsapp"),
     address: optionalString(formData, "address"),
     googleMapsUrl: optionalString(formData, "googleMapsUrl"),
     openingHours: optionalString(formData, "openingHours"),
   };
+}
 
-  const mapData = {
+function mapData(formData: FormData) {
+  return {
     title: String(formData.get("mapTitle") || t("map.title")),
     description: optionalString(formData, "mapDescription"),
     embedUrl: optionalString(formData, "mapEmbedUrl"),
     thumbnailUrl: optionalString(formData, "mapThumbnailUrl"),
     isActive: true,
   };
+}
 
-  await Promise.all([
-    existingSite
-      ? db.siteSetting.update({ where: { id: existingSite.id }, data: siteData })
-      : db.siteSetting.create({ data: siteData }),
-    existingContact
-      ? db.contactInfo.update({ where: { id: existingContact.id }, data: contactData })
-      : db.contactInfo.create({ data: contactData }),
-    existingMap
-      ? db.mapEmbed.update({ where: { id: existingMap.id }, data: mapData })
-      : db.mapEmbed.create({ data: mapData }),
-  ]);
+function adminContactOperations(formData: FormData) {
+  const keys = Array.from(
+    new Set(formData.getAll("adminContactKey").map((value) => String(value))),
+  );
+
+  return keys.flatMap((key) => {
+    const prefix = `adminContact.${key}`;
+    const name = optionalString(formData, `${prefix}.name`);
+    const role = optionalString(formData, `${prefix}.role`);
+    const whatsapp = optionalString(formData, `${prefix}.whatsapp`);
+    const email = optionalString(formData, `${prefix}.email`);
+    const displayOrder = numberValue(formData, `${prefix}.displayOrder`);
+    const isActive = formData.get(`${prefix}.isActive`) === "on";
+    const shouldDelete = formData.get(`${prefix}.delete`) === "on";
+    const isNew = key === "new";
+
+    if (isNew && !name && !role && !whatsapp && !email) {
+      return [];
+    }
+
+    if (!isNew && shouldDelete) {
+      return [db.adminContact.delete({ where: { id: key } })];
+    }
+
+    const data = {
+      email,
+      whatsapp,
+      displayOrder,
+      isActive,
+      name: requiredString(formData, `${prefix}.name`, "Admin"),
+      role: requiredString(formData, `${prefix}.role`, "Admin"),
+    };
+
+    return [
+      isNew
+        ? db.adminContact.create({ data })
+        : db.adminContact.update({ where: { id: key }, data }),
+    ];
+  });
+}
+
+export async function updateSiteSettings(formData: FormData) {
+  await requireAdmin();
+  const existingSite = await db.siteSetting.findFirst();
+  const data = siteData(formData);
+
+  await (existingSite
+    ? db.siteSetting.update({ where: { id: existingSite.id }, data })
+    : db.siteSetting.create({ data }));
 
   revalidatePath("/", "layout");
+  revalidatePath("/admin/settings");
+
+  redirect(settingsToastUrl(t("admin.settings.toast.siteSaved")));
+}
+
+export async function updateContactSettings(formData: FormData) {
+  await requireAdmin();
+  const existingContact = await db.contactInfo.findFirst();
+  const data = contactData(formData);
+
+  await (existingContact
+    ? db.contactInfo.update({ where: { id: existingContact.id }, data })
+    : db.contactInfo.create({ data }));
+
+  revalidatePath("/");
   revalidatePath("/contact");
+  revalidatePath("/admin/settings");
+
+  redirect(settingsToastUrl(t("admin.settings.toast.contactSaved")));
+}
+
+export async function updateAdminContactsSettings(formData: FormData) {
+  await requireAdmin();
+
+  await Promise.all(adminContactOperations(formData));
+
+  revalidatePath("/contact");
+  revalidatePath("/admin/settings");
+
+  redirect(settingsToastUrl(t("admin.settings.toast.adminContactsSaved")));
+}
+
+export async function updateMapSettings(formData: FormData) {
+  await requireAdmin();
+  const existingMap = await db.mapEmbed.findFirst();
+  const data = mapData(formData);
+
+  await (existingMap
+    ? db.mapEmbed.update({ where: { id: existingMap.id }, data })
+    : db.mapEmbed.create({ data }));
+
   revalidatePath("/map");
   revalidatePath("/admin/settings");
 
-  redirect(settingsToastUrl(t("admin.settings.toast.saved")));
+  redirect(settingsToastUrl(t("admin.settings.toast.mapSaved")));
 }

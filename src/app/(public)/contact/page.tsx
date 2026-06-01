@@ -16,7 +16,7 @@ export default async function Page() {
   return (
     <>
       <PageHero eyebrow={t("contact.eyebrow")} title={t("contact.title")} />
-      <Stagger className="container-page public-grid-two grid gap-4 sm:gap-5 pb-12">
+      <Stagger className="container-page public-grid-two grid gap-4 pb-12 sm:gap-5">
         <StaggerItem>
           <HoverLift className="h-full">
             <div className="card-premium h-full p-6 sm:p-7">
@@ -56,7 +56,7 @@ export default async function Page() {
                   <div key={a.id} className="border-line mt-4 border-t pt-4">
                     <b>{a.name}</b>
                     <p className="subtle">
-                      {a.role} · {a.whatsapp}
+                      {[a.role, a.whatsapp, a.email].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                 ))
