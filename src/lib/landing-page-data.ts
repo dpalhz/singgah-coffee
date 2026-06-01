@@ -59,15 +59,6 @@ type HomeContact = {
   address: string | null;
 } | null;
 
-type CustomerFeedbackDelegate = {
-  findMany: (args: {
-    where: { isActive: boolean };
-    orderBy: Array<Record<string, "asc" | "desc">>;
-    take: number;
-    select: Record<keyof HomeFeedback, true>;
-  }) => Promise<HomeFeedback[]>;
-};
-
 export type HomeWidgetData = {
   contact: HomeContact;
   event: HomeEvent;
@@ -163,27 +154,18 @@ export async function getLandingPageData({
 }
 
 async function getHomeFeedback() {
-  const customerFeedback = (db as unknown as { customerFeedback?: CustomerFeedbackDelegate })
-    .customerFeedback;
-
-  if (!customerFeedback) return [];
-
-  try {
-    return await customerFeedback.findMany({
-      where: { isActive: true },
-      orderBy: [{ isFeatured: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
-      take: 10,
-      select: {
-        id: true,
-        customerName: true,
-        customerRole: true,
-        avatarUrl: true,
-        quote: true,
-        rating: true,
-        highlight: true,
-      },
-    });
-  } catch {
-    return [];
-  }
+  return db.customerFeedback.findMany({
+    where: { isActive: true },
+    orderBy: [{ isFeatured: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
+    take: 10,
+    select: {
+      id: true,
+      customerName: true,
+      customerRole: true,
+      avatarUrl: true,
+      quote: true,
+      rating: true,
+      highlight: true,
+    },
+  });
 }
