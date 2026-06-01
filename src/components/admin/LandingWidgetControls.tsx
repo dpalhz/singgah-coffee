@@ -2,7 +2,7 @@
 
 import { GripVertical, Eye, EyeOff, LayoutTemplate, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type DragEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type DragEvent, type ReactNode } from "react";
 import clsx from "clsx";
 import { Button } from "@/components/ui/Button";
 import { t } from "@/lib/i18n";
@@ -20,6 +20,8 @@ type UpdateLandingWidgetTemplateAction = (
   widgetKey: LandingWidgetKey,
   templateKey: LandingWidgetTemplateKey,
 ) => Promise<void>;
+
+const TEMPLATE_PREVIEW_CANVAS_WIDTH = 1200;
 
 function closestWidgetItem(target: EventTarget | null) {
   if (!(target instanceof Element)) return null;
@@ -301,11 +303,9 @@ export function LandingWidgetTemplatePicker({
                         {selected ? "Terpasang" : "Pilih"}
                       </span>
                     </div>
-                    <div className="pointer-events-none h-72 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--background)] [&_a]:pointer-events-none [&_button]:pointer-events-none">
-                      <div className="w-[166.666%] origin-top-left scale-[0.6]">
-                        {previewNodes[index]}
-                      </div>
-                    </div>
+                    <LandingWidgetTemplatePreview>
+                      {previewNodes[index]}
+                    </LandingWidgetTemplatePreview>
                   </button>
                 );
               })}
@@ -314,5 +314,44 @@ export function LandingWidgetTemplatePicker({
         </div>
       ) : null}
     </>
+  );
+}
+
+function LandingWidgetTemplatePreview({ children }: { children: ReactNode }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.42);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    function syncScale() {
+      const width = frame?.clientWidth ?? 0;
+      if (!width) return;
+      setScale(Math.min(width / TEMPLATE_PREVIEW_CANVAS_WIDTH, 0.56));
+    }
+
+    syncScale();
+    const observer = new ResizeObserver(syncScale);
+    observer.observe(frame);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      className="pointer-events-none h-72 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--background)] [&_a]:pointer-events-none [&_button]:pointer-events-none"
+      ref={frameRef}
+    >
+      <div
+        className="origin-top-left"
+        style={{
+          transform: `scale(${scale})`,
+          width: TEMPLATE_PREVIEW_CANVAS_WIDTH,
+        }}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
