@@ -1,8 +1,8 @@
 import { ArrowLeft, ImagePlus } from "lucide-react";
-import { RatingStars } from "@/components/ui/RatingStars";
 import { Button } from "@/components/ui/Button";
-import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { Field, Input, Textarea } from "@/components/ui/Field";
 import { t } from "@/lib/i18n";
+import { FeedbackRatingField } from "./FeedbackRatingField";
 
 type FeedbackFormProps = {
   action: (formData: FormData) => Promise<void>;
@@ -131,16 +131,7 @@ export function FeedbackForm({ action, feedback }: FeedbackFormProps) {
           {t("admin.feedback.settings")}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field htmlFor="rating" label={t("admin.feedback.rating")}>
-            <Select defaultValue={String(rating)} id="rating" name="rating">
-              {[5, 4, 3, 2, 1].map((value) => (
-                <option key={value} value={value}>
-                  {value} / 5
-                </option>
-              ))}
-            </Select>
-            <RatingStars className="mt-1" rating={rating} />
-          </Field>
+          <FeedbackRatingField initialRating={rating} />
           <Field htmlFor="displayOrder" label={t("admin.feedback.displayOrder")}>
             <Input
               defaultValue={feedback?.displayOrder ?? 0}
