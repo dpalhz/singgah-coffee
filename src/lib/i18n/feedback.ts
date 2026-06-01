@@ -3,6 +3,7 @@ export const feedbackTranslations = {
   "home.feedbackTitle": "Yang mereka rasakan saat singgah.",
   "home.feedbackSubtitle":
     "Cerita dari pelanggan yang datang untuk kopi, makan, kerja, dan malam musik.",
+  "home.feedbackActiveReviews": "{count} review aktif",
 
   "admin.feedback.navLabel": "Feedback",
   "admin.feedback.title": "Manajemen Feedback",

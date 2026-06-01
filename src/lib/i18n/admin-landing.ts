@@ -72,6 +72,9 @@ export const adminLandingTranslations = {
   "admin.landing.template.feedback.spotlight.label": "Spotlight Wall",
   "admin.landing.template.feedback.spotlight.description":
     "Satu review utama dibuat besar, review lain tampil sebagai kartu compact bertingkat.",
+  "admin.landing.template.feedback.ledger.label": "Review Ledger",
+  "admin.landing.template.feedback.ledger.description":
+    "Review disusun seperti catatan editorial dengan ringkasan rating dan baris testimoni.",
   "admin.landing.template.reserveCta.split.label": "Split CTA",
   "admin.landing.template.reserveCta.split.description":
     "CTA reservasi dengan layout dua kolom untuk alamat dan tombol aksi.",

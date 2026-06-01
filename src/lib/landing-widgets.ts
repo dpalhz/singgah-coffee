@@ -141,6 +141,11 @@ export const LANDING_WIDGET_DEFINITIONS = [
         label: t("admin.landing.template.feedback.spotlight.label"),
         description: t("admin.landing.template.feedback.spotlight.description"),
       },
+      {
+        key: "ledger",
+        label: t("admin.landing.template.feedback.ledger.label"),
+        description: t("admin.landing.template.feedback.ledger.description"),
+      },
     ],
   },
   {
