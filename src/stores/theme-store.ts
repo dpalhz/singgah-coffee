@@ -42,7 +42,7 @@ function emitThemeChange() {
   listeners.forEach((listener) => listener());
 }
 
-let currentTheme: ThemeMode = canUseDOM() ? resolveTheme() : "light";
+let currentTheme: ThemeMode = "light";
 
 function commitTheme(theme: ThemeMode, { persist = true }: { persist?: boolean } = {}) {
   currentTheme = theme;
