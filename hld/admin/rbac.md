@@ -124,101 +124,102 @@ graph TD
 ### Data Model
 
 ```mermaid
-classDiagram
-    class AdminUser {
-        +String id
-        +String name
-        +String email
-        +String passwordHash
-        +UserRole role
-        +Boolean isActive
-        +DateTime createdAt
-        +DateTime updatedAt
+erDiagram
+    admin_users ||--o{ user_roles : has
+    roles ||--o{ user_roles : assigned_to
+    roles ||--o{ role_modules : inherits
+    modules ||--o{ role_modules : assigned
+    modules ||--o{ module_permissions : contains
+    permissions ||--o{ module_permissions : bundled
+    roles ||--o{ role_permissions : overrides
+    permissions ||--o{ role_permissions : overridden
+    admin_users ||--o{ audit_logs : actor
+
+    admin_users {
+        string id PK
+        string name
+        string email UK
+        string password_hash
+        string role
+        boolean is_active
+        datetime created_at
+        datetime updated_at
     }
 
-    class Role {
-        +String id
-        +String name
-        +String description
-        +DateTime createdAt
-        +DateTime updatedAt
+    roles {
+        string id PK
+        string name UK
+        string description
+        datetime created_at
+        datetime updated_at
     }
 
-    class Permission {
-        +String id
-        +String name
-        +String description
-        +String accessKey
-        +DateTime createdAt
-        +DateTime updatedAt
+    permissions {
+        string id PK
+        string name
+        string access_key UK
+        string description
+        datetime created_at
+        datetime updated_at
     }
 
-    class Module {
-        +String id
-        +String key
-        +String name
-        +String description
-        +DateTime createdAt
-        +DateTime updatedAt
+    modules {
+        string id PK
+        string key UK
+        string name UK
+        string description
+        datetime created_at
+        datetime updated_at
     }
 
-    class ModulePermission {
-        +String id
-        +String moduleId
-        +String permissionId
+    module_permissions {
+        string id PK
+        string module_id FK
+        string permission_id FK
     }
 
-    class RoleModule {
-        +String id
-        +String roleId
-        +String moduleId
+    role_modules {
+        string id PK
+        string role_id FK
+        string module_id FK
     }
 
-    class RolePermission {
-        +String id
-        +String roleId
-        +String permissionId
-        +RolePermissionEffect effect
+    role_permissions {
+        string id PK
+        string role_id FK
+        string permission_id FK
+        string effect
     }
 
-    class AdminUserRole {
-        +String id
-        +String userId
-        +String roleId
-        +DateTime createdAt
+    user_roles {
+        string id PK
+        string user_id FK
+        string role_id FK
+        datetime created_at
     }
 
-    class AuditLog {
-        +String id
-        +String actorId
-        +String actorEmail
-        +String action
-        +String targetType
-        +String targetId
-        +Json previousValue
-        +Json newValue
-        +DateTime createdAt
+    audit_logs {
+        string id PK
+        string actor_id FK
+        string actor_email
+        string action
+        string target_type
+        string target_id
+        json previous_value
+        json new_value
+        datetime created_at
     }
-
-    AdminUser "1" --> "*" AdminUserRole : has roles
-    Role "1" --> "*" AdminUserRole : assigned to users
-    Role "1" --> "*" RoleModule : inherits modules
-    Module "1" --> "*" RoleModule : assigned to roles
-    Module "1" --> "*" ModulePermission : contains permissions
-    Permission "1" --> "*" ModulePermission : belongs to modules
-    Role "1" --> "*" RolePermission : has adjustments
-    Permission "1" --> "*" RolePermission : adjusted by roles
-    AdminUser "1" --> "*" AuditLog : actor
 ```
 
 ### Relationship with Other Features
 
 | Feature | Relationship |
 |---------|--------------|
-| Admin Navigation | Access Control menu appears in the admin sidebar. |
-| Admin Layout | Layout checks page access using route-to-access-key mapping. |
-| Admin Server Actions | Mutations call `requirePermission(accessKey)`. |
-| API Routes | Routes call `authorizeAdminAccess(accessKey)` and return 403 if access is missing. |
+| Admin Navigation | Sidebar items are filtered in `AdminNav` using effective permission keys hydrated by `AdminShell` from `/api/admin/me/permissions`. |
+| Admin Pages | Each protected page calls `requirePagePermission(accessKey)` and renders `AdminAccessDenied` for forbidden access. |
+| Auth Proxy | `src/proxy.ts` redirects unauthenticated `/admin/*` requests to `/admin/login`. |
+| Admin Server Actions | Mutations call `requirePermission(accessKey)` and throw when access is missing. |
+| API Routes | Route handlers call `authorizeAdminAccess(accessKey)` and return `401`/`403` JSON responses. |
 | Existing Admin Modules | Each module has explicit keys such as event, menu, reservation, room, gallery, feedback, FAQ, landing, panels, and settings. |
 | Audit Logs | All RBAC mutations write before/after snapshots. |
 
@@ -305,23 +306,35 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant REQ as Admin Request
-    participant LAYOUT as Admin Layout or Server Action
-    participant RBAC as RBAC Engine
+    participant PROXY as NextAuth Proxy
+    participant SURFACE as Page / Action / Route
+    participant PAGE_GUARD as requirePagePermission
+    participant RBAC as requirePermission
     participant DB as PostgreSQL
 
-    REQ->>LAYOUT: request protected admin page or action
-    LAYOUT->>RBAC: requirePermission(requiredAccessKey)
-    RBAC->>DB: load current admin user
+    REQ->>PROXY: request /admin/*
+    alt no auth token
+        PROXY-->>REQ: redirect /admin/login
+    else has auth token
+        PROXY-->>SURFACE: continue request
 
-    alt Super Admin
-        RBAC-->>LAYOUT: allowed
-    else Normal Admin
-        RBAC->>DB: load assigned roles, modules, and adjustments
-        RBAC->>RBAC: calculate effective permission keys
-        alt key exists
-            RBAC-->>LAYOUT: allowed
-        else key missing
-            RBAC-->>LAYOUT: throw ForbiddenError
+        alt Admin page render
+            SURFACE->>PAGE_GUARD: requirePagePermission(accessKey)
+            PAGE_GUARD->>RBAC: requirePermission(accessKey)
+            RBAC->>DB: load user + role assignments + overrides
+            alt key exists
+                PAGE_GUARD-->>SURFACE: return null (continue render)
+            else key missing
+                PAGE_GUARD-->>SURFACE: return AdminAccessDenied
+            end
+        else Server action
+            SURFACE->>RBAC: requirePermission(accessKey)
+            RBAC->>DB: load user + role assignments + overrides
+            RBAC-->>SURFACE: allow or throw ForbiddenError
+        else Route handler
+            SURFACE->>RBAC: authorizeAdminAccess(accessKey)
+            RBAC->>DB: load user + role assignments + overrides
+            RBAC-->>SURFACE: null or NextResponse 401/403
         end
     end
 ```
@@ -364,9 +377,12 @@ sequenceDiagram
 | NextAuth | Admin authentication session. |
 | Next.js Server Actions | RBAC mutation workflow. |
 | Next.js Route Handlers | API authorization pattern. |
-| `src/lib/rbac.ts` | Permission calculation, Super Admin bypass, and audit helper. |
-| `src/lib/admin-route-access.ts` | Admin route-to-access-key mapping. |
-| `src/app/admin/layout.tsx` | Page-level authorization guard. |
+| `src/lib/rbac.ts` | Permission calculation, Super Admin bypass, guard helpers, and audit helper. |
+| `src/lib/rbac-page.tsx` | Page guard wrapper that converts forbidden access into `AdminAccessDenied`. |
+| `src/app/api/admin/me/permissions/route.ts` | Provides effective permission keys for client navigation filtering. |
+| `src/components/admin/AdminShell.tsx` | Hydrates effective permission keys on the client and caches them in session storage. |
+| `src/components/admin/AdminNav.tsx` | Shows only menu items whose access keys exist in effective permissions. |
+| `src/lib/admin-route-access.ts` | Central route-to-access-key map (currently maintained as reference, not active runtime guard). |
 | `src/components/admin/rbac/SearchableCheckboxList.tsx` | Bulk searchable assignment UI. |
 
 ---
@@ -401,7 +417,9 @@ Example roles:
 
 - For every new admin feature, define access keys before building UI actions.
 - Add those keys into seed data so fresh environments get complete permissions.
-- Add page route mapping in `src/lib/admin-route-access.ts`.
+- Add `requirePagePermission()` to every new protected admin page.
 - Add `requirePermission()` to every new server action that mutates admin data.
+- Add `authorizeAdminAccess()` to every protected admin route handler.
+- Keep `src/lib/constants/admin-nav.ts` access keys aligned with page guards so sidebar visibility matches server enforcement.
 - Use module bundles for broad assignment, then role adjustments for exceptions.
 - Add tenant, branch, or row-level scope only as a separate access model; do not overload permission keys with data ownership rules.
