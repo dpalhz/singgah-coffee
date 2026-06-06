@@ -246,11 +246,18 @@ export async function authorizeAdminAccess(accessKey: string) {
     await requirePermission(accessKey);
     return null;
   } catch (error) {
-    const isForbidden = error instanceof ForbiddenError;
-    return NextResponse.json(
-      { error: isForbidden ? "Forbidden" : "Unauthorized" },
-      { status: isForbidden ? 403 : 401 },
-    );
+    if (error instanceof ForbiddenError) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    if (
+      error instanceof UnauthorizedError ||
+      (error instanceof Error && error.message === "Unauthorized")
+    ) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    throw error;
   }
 }
 
