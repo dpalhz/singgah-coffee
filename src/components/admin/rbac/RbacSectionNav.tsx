@@ -4,24 +4,33 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Gauge, KeyRound, Layers3, ScrollText, ShieldCheck, Users } from "lucide-react";
 import clsx from "clsx";
-import { t } from "@/lib/i18n";
+import { t, type TranslationKey } from "@/lib/i18n";
 
 const items = [
-  { label: t("admin.rbac.nav.summary"), href: "/admin/rbac", icon: Gauge },
-  { label: t("admin.rbac.nav.roles"), href: "/admin/rbac/roles", icon: ShieldCheck },
-  { label: t("admin.rbac.nav.permissions"), href: "/admin/rbac/permissions", icon: KeyRound },
-  { label: t("admin.rbac.nav.modules"), href: "/admin/rbac/modules", icon: Layers3 },
-  { label: t("admin.rbac.nav.userAssignments"), href: "/admin/rbac/user-assignments", icon: Users },
-  { label: t("admin.rbac.nav.auditLogs"), href: "/admin/rbac/audit-logs", icon: ScrollText },
-] as const;
+  { labelKey: "admin.rbac.nav.summary", href: "/admin/rbac", icon: Gauge },
+  { labelKey: "admin.rbac.nav.roles", href: "/admin/rbac/roles", icon: ShieldCheck },
+  { labelKey: "admin.rbac.nav.permissions", href: "/admin/rbac/permissions", icon: KeyRound },
+  { labelKey: "admin.rbac.nav.modules", href: "/admin/rbac/modules", icon: Layers3 },
+  {
+    labelKey: "admin.rbac.nav.userAssignments",
+    href: "/admin/rbac/user-assignments",
+    icon: Users,
+  },
+  { labelKey: "admin.rbac.nav.auditLogs", href: "/admin/rbac/audit-logs", icon: ScrollText },
+] as const satisfies readonly {
+  labelKey: TranslationKey;
+  href: string;
+  icon: typeof Gauge;
+}[];
 
 export function RbacSectionNav() {
   const pathname = usePathname();
 
   return (
     <nav className="border-line flex gap-1 overflow-x-auto rounded-xl border bg-[color-mix(in_srgb,var(--surface)_72%,var(--card))] p-1">
-      {items.map(({ label, href, icon: Icon }) => {
+      {items.map(({ labelKey, href, icon: Icon }) => {
         const active = href === "/admin/rbac" ? pathname === href : pathname.startsWith(href);
+        const label = t(labelKey);
 
         return (
           <Link
