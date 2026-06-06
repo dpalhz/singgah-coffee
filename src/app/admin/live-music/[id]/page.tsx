@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, ImageIcon, Music4 } from "lucide-react";
@@ -9,6 +10,7 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { statusLabel, t } from "@/lib/i18n";
 import { cancelSchedule, finishSchedule, restoreSchedule } from "../actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 const WEEKDAY_LABELS: Record<number, string> = {
   0: "Minggu",
@@ -27,6 +29,8 @@ export default async function LiveMusicDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.liveMusic.detail);
+  if (denied) return denied;
   const { id } = await params;
   const requestHeaders = await headers();
   const backHref = getAdminReturnTo(

@@ -7,29 +7,59 @@ import { t } from "@/lib/i18n";
 import { Reveal } from "@/components/motion/Motion";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/Button";
+import { ADMIN_CLIENT_ENDPOINTS, ADMIN_CLIENT_STORAGE_KEYS } from "@/lib/constants/admin-client";
 import { AdminNav } from "./AdminNav";
 
-const SIDEBAR_STATE_KEY = "singgah-admin-sidebar-collapsed";
+function readCachedPermissionKeys() {
+  if (typeof window === "undefined") return [];
 
-export function AdminShell({ title, children }: { title: string; children: React.ReactNode }) {
-  const [collapsed, setCollapsed] = useState(false);
+  try {
+    const cached = window.sessionStorage.getItem(ADMIN_CLIENT_STORAGE_KEYS.permissionKeys);
+    if (!cached) return [];
+    const parsed = JSON.parse(cached);
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function AdminShell({ children, title }: { children: React.ReactNode; title: string }) {
+  const [collapsed, setCollapsed] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem(ADMIN_CLIENT_STORAGE_KEYS.sidebarCollapsed) === "true";
+  });
+  const [effectivePermissionKeys, setEffectivePermissionKeys] = useState<string[]>(() =>
+    readCachedPermissionKeys(),
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [sidebarPreferenceLoaded, setSidebarPreferenceLoaded] = useState(false);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      setCollapsed(window.localStorage.getItem(SIDEBAR_STATE_KEY) === "true");
-      setSidebarPreferenceLoaded(true);
-    });
+    let cancelled = false;
+    fetch(ADMIN_CLIENT_ENDPOINTS.permissions, { credentials: "same-origin" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { permissionKeys?: string[] } | null) => {
+        if (cancelled || !payload?.permissionKeys) return;
+        setEffectivePermissionKeys(payload.permissionKeys);
+        window.sessionStorage.setItem(
+          ADMIN_CLIENT_STORAGE_KEYS.permissionKeys,
+          JSON.stringify(payload.permissionKeys),
+        );
+      })
+      .catch(() => {});
 
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
-    if (!sidebarPreferenceLoaded) return;
-    if (window.localStorage.getItem(SIDEBAR_STATE_KEY) === String(collapsed)) return;
-    window.localStorage.setItem(SIDEBAR_STATE_KEY, String(collapsed));
-  }, [collapsed, sidebarPreferenceLoaded]);
+    if (
+      window.localStorage.getItem(ADMIN_CLIENT_STORAGE_KEYS.sidebarCollapsed) === String(collapsed)
+    ) {
+      return;
+    }
+    window.localStorage.setItem(ADMIN_CLIENT_STORAGE_KEYS.sidebarCollapsed, String(collapsed));
+  }, [collapsed]);
 
   return (
     <div
@@ -43,6 +73,7 @@ export function AdminShell({ title, children }: { title: string; children: React
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
         onToggle={() => setCollapsed((value) => !value)}
+        permissionKeys={effectivePermissionKeys}
       />
       <main className="max-w-full min-w-0 overflow-x-hidden p-4 pt-5 md:p-8 lg:p-7">
         <Reveal className="mb-8 flex flex-wrap items-center justify-between gap-4">

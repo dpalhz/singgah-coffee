@@ -1,7 +1,8 @@
 "use server";
-import { requireAdmin } from "@/lib/auth";
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { requirePermission } from "@/lib/rbac";
 import { saveUploadedImage } from "@/lib/upload";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -18,7 +19,7 @@ async function uploadMenuImage(file: FormDataEntryValue | null, name: string) {
 }
 
 export async function createCategory(formData: FormData) {
-  await requireAdmin();
+  await requirePermission(ADMIN_ACCESS_KEYS.menu.create);
   const name = String(formData.get("name") || "");
   if (!name) return;
   await db.menuCategory.create({ data: { name, slug: name.toLowerCase().replaceAll(" ", "-") } });
@@ -36,7 +37,7 @@ function menuToastUrl(message: string, type: "success" | "error" = "success") {
 }
 
 export async function deleteCategory(id: string) {
-  await requireAdmin();
+  await requirePermission(ADMIN_ACCESS_KEYS.menu.delete);
   const itemCount = await db.menuItem.count({ where: { categoryId: id } });
 
   if (itemCount > 0) {
@@ -50,7 +51,7 @@ export async function deleteCategory(id: string) {
 }
 
 export async function createMenuItem(formData: FormData) {
-  await requireAdmin();
+  await requirePermission(ADMIN_ACCESS_KEYS.menu.create);
   const name = String(formData.get("name") || "").trim();
   const uploadedImageUrl = await uploadMenuImage(formData.get("image"), name);
   const fallbackImageUrl = String(formData.get("imageUrl") || "").trim();
@@ -77,7 +78,7 @@ export async function createMenuItem(formData: FormData) {
 }
 
 export async function updateMenuItem(id: string, formData: FormData) {
-  await requireAdmin();
+  await requirePermission(ADMIN_ACCESS_KEYS.menu.edit);
   const current = await db.menuItem.findUnique({ where: { id }, select: { imageUrl: true } });
 
   if (!current) {
@@ -112,8 +113,11 @@ export async function updateMenuItem(id: string, formData: FormData) {
 }
 
 export async function toggleMenuItem(id: string, _isAvailable?: boolean) {
-  await requireAdmin();
-  const item = await db.menuItem.findUniqueOrThrow({ where: { id }, select: { isAvailable: true } });
+  await requirePermission(ADMIN_ACCESS_KEYS.menu.edit);
+  const item = await db.menuItem.findUniqueOrThrow({
+    where: { id },
+    select: { isAvailable: true },
+  });
   await db.menuItem.update({ where: { id }, data: { isAvailable: !item.isAvailable } });
   revalidatePath("/admin/menu");
   revalidatePath("/menu");

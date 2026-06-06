@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { PUBLIC_PAGE_SIZE } from "@/lib/constants/public-pages";
 import { db } from "@/lib/db";
-
-const PAGE_SIZE = 9;
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -17,12 +16,12 @@ export async function GET(request: NextRequest) {
     where,
     include: { images: { orderBy: { displayOrder: "asc" } } },
     orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }, { id: "desc" }],
-    take: PAGE_SIZE + 1,
+    take: PUBLIC_PAGE_SIZE.events + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
   });
 
-  const hasMore = events.length > PAGE_SIZE;
-  const items = hasMore ? events.slice(0, PAGE_SIZE) : events;
+  const hasMore = events.length > PUBLIC_PAGE_SIZE.events;
+  const items = hasMore ? events.slice(0, PUBLIC_PAGE_SIZE.events) : events;
   const nextCursor = hasMore ? items[items.length - 1].id : null;
 
   return NextResponse.json({ items, nextCursor });

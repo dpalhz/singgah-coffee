@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { CircleHelp, EyeOff, ListOrdered, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ClickableRow } from "@/components/admin/ClickableRow";
@@ -10,8 +11,11 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { deleteFaq, toggleFaqActive } from "./actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function FaqAdminPage() {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.faq.list);
+  if (denied) return denied;
   const faqs = await db.faq.findMany({
     orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
   });

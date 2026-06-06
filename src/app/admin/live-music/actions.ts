@@ -1,22 +1,16 @@
 "use server";
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
+import {
+  LIVE_MUSIC_WEEKDAY_LABEL_KEYS,
+  LIVE_MUSIC_WEEKDAY_VALUE_SET,
+} from "@/lib/constants/live-music";
 import type { LiveMusicScheduleType } from "@prisma/client";
-import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { formatText, t, type TranslationKey } from "@/lib/i18n";
+import { formatText, t } from "@/lib/i18n";
+import { requirePermission } from "@/lib/rbac";
 import { saveUploadedImage } from "@/lib/upload";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-
-const VALID_WEEKDAYS = new Set([0, 1, 2, 3, 4, 5, 6]);
-const WEEKDAY_KEYS: Record<number, TranslationKey> = {
-  0: "admin.music.weekday.0",
-  1: "admin.music.weekday.1",
-  2: "admin.music.weekday.2",
-  3: "admin.music.weekday.3",
-  4: "admin.music.weekday.4",
-  5: "admin.music.weekday.5",
-  6: "admin.music.weekday.6",
-};
 
 async function uploadPoster(file: FormDataEntryValue | null, performerName: string) {
   if (!(file instanceof File) || !file.size) return "";
@@ -60,12 +54,15 @@ function isInvalidTimeRange(startTime: string, endTime: string) {
   return !startTime || !endTime || startTime >= endTime;
 }
 
-function getScheduleType(value: FormDataEntryValue | null, fallback: LiveMusicScheduleType = "SPECIAL") {
+function getScheduleType(
+  value: FormDataEntryValue | null,
+  fallback: LiveMusicScheduleType = "SPECIAL",
+) {
   return value === "ROUTINE" || value === "SPECIAL" ? value : fallback;
 }
 
 function getWeekdayLabel(weekday: number) {
-  const key = WEEKDAY_KEYS[weekday];
+  const key = LIVE_MUSIC_WEEKDAY_LABEL_KEYS[weekday as keyof typeof LIVE_MUSIC_WEEKDAY_LABEL_KEYS];
   return key ? t(key) : String(weekday);
 }
 
@@ -73,14 +70,14 @@ function getRoutineWeekdays(formData: FormData) {
   const weekdays = formData
     .getAll("routineWeekdays")
     .map((value) => Number(value))
-    .filter((value) => Number.isInteger(value) && VALID_WEEKDAYS.has(value));
+    .filter((value) => Number.isInteger(value) && LIVE_MUSIC_WEEKDAY_VALUE_SET.has(value));
 
   return Array.from(new Set(weekdays));
 }
 
 function getSingleWeekday(value: FormDataEntryValue | null) {
   const parsed = Number(value);
-  if (!Number.isInteger(parsed) || !VALID_WEEKDAYS.has(parsed)) return null;
+  if (!Number.isInteger(parsed) || !LIVE_MUSIC_WEEKDAY_VALUE_SET.has(parsed)) return null;
   return parsed;
 }
 
@@ -126,16 +123,14 @@ function buildSchedulePayload(formData: FormData, posterUrl: string) {
 }
 
 export async function createSchedule(formData: FormData) {
-  await requireAdmin();
+  await requirePermission(ADMIN_ACCESS_KEYS.liveMusic.create);
   const performerName = String(formData.get("performerName") || "").trim();
   const scheduleType = getScheduleType(formData.get("scheduleType"));
   const uploadedPosterUrl = await uploadPoster(formData.get("poster"), performerName);
   const payload = buildSchedulePayload(formData, uploadedPosterUrl);
 
   if (!payload.performerName || isInvalidTimeRange(payload.startTime, payload.endTime)) {
-    redirect(
-      liveMusicToastUrl("/admin/live-music/new", t("admin.music.toast.invalid"), "error"),
-    );
+    redirect(liveMusicToastUrl("/admin/live-music/new", t("admin.music.toast.invalid"), "error"));
   }
 
   if (scheduleType === "ROUTINE") {
@@ -204,11 +199,13 @@ export async function createSchedule(formData: FormData) {
   });
 
   revalidateLiveMusic();
-  redirect(liveMusicToastUrl("/admin/live-music", formatText("admin.music.toast.created", { count: "1" })));
+  redirect(
+    liveMusicToastUrl("/admin/live-music", formatText("admin.music.toast.created", { count: "1" })),
+  );
 }
 
 export async function updateSchedule(id: string, formData: FormData) {
-  await requireAdmin();
+  await requirePermission(ADMIN_ACCESS_KEYS.liveMusic.edit);
   const current = await db.liveMusicSchedule.findUnique({
     where: { id },
     select: { posterUrl: true, scheduleType: true },
@@ -243,7 +240,11 @@ export async function updateSchedule(id: string, formData: FormData) {
 
     if (weekday === null) {
       redirect(
-        liveMusicToastUrl(`/admin/live-music/${id}/edit`, t("admin.music.toast.invalidRoutine"), "error"),
+        liveMusicToastUrl(
+          `/admin/live-music/${id}/edit`,
+          t("admin.music.toast.invalidRoutine"),
+          "error",
+        ),
       );
     }
 
@@ -284,7 +285,9 @@ export async function updateSchedule(id: string, formData: FormData) {
 
   const specialDate = normalizeSpecialDate(formData.get("scheduleDate"));
   if (!specialDate) {
-    redirect(liveMusicToastUrl(`/admin/live-music/${id}/edit`, t("admin.music.toast.invalid"), "error"));
+    redirect(
+      liveMusicToastUrl(`/admin/live-music/${id}/edit`, t("admin.music.toast.invalid"), "error"),
+    );
   }
 
   await db.liveMusicSchedule.update({
@@ -301,22 +304,28 @@ export async function updateSchedule(id: string, formData: FormData) {
 }
 
 export async function cancelSchedule(id: string) {
-  await requireAdmin();
+  await requirePermission(ADMIN_ACCESS_KEYS.liveMusic.edit);
   await db.liveMusicSchedule.update({ where: { id }, data: { status: "CANCELLED" } });
   revalidateLiveMusic();
 }
 
 export async function finishSchedule(id: string) {
-  await requireAdmin();
+  await requirePermission(ADMIN_ACCESS_KEYS.liveMusic.edit);
   await db.liveMusicSchedule.update({ where: { id }, data: { status: "FINISHED" } });
   revalidateLiveMusic();
 }
 
 export async function restoreSchedule(id: string) {
-  await requireAdmin();
+  await requirePermission(ADMIN_ACCESS_KEYS.liveMusic.edit);
   const schedule = await db.liveMusicSchedule.findUnique({
     where: { id },
-    select: { scheduleType: true, scheduleDate: true, weekday: true, startTime: true, endTime: true },
+    select: {
+      scheduleType: true,
+      scheduleDate: true,
+      weekday: true,
+      startTime: true,
+      endTime: true,
+    },
   });
 
   if (!schedule) redirect("/admin/live-music");

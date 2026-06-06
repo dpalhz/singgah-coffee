@@ -3,63 +3,34 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import {
-  BookOpen,
-  CalendarDays,
-  ChartNoAxesColumn,
-  CircleHelp,
-  DoorOpen,
-  Eye,
-  Images,
-  LayoutTemplate,
-  LayoutGrid,
-  LogOut,
-  MessageSquareQuote,
-  Music4,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Settings,
-  UtensilsCrossed,
-  X,
-} from "lucide-react";
+import { LogOut, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import clsx from "clsx";
 import { SinggahLogo } from "@/components/brand/SinggahLogo";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
-
-const items = [
-  { label: t("nav.dashboard"), href: "/admin/dashboard", icon: LayoutGrid },
-  { label: t("nav.menu"), href: "/admin/menu", icon: UtensilsCrossed },
-  { label: t("nav.liveMusic"), href: "/admin/live-music", icon: Music4 },
-  { label: t("nav.events"), href: "/admin/events", icon: CalendarDays },
-  { label: t("nav.reservation"), href: "/admin/reservations", icon: ChartNoAxesColumn },
-  { label: "Ruangan", href: "/admin/rooms", icon: DoorOpen },
-  { label: t("gallery.eyebrow"), href: "/admin/gallery", icon: Images },
-  { label: t("admin.feedback.navLabel"), href: "/admin/feedback", icon: MessageSquareQuote },
-  { label: t("faq.eyebrow"), href: "/admin/faq", icon: CircleHelp },
-  { label: t("admin.landing.navLabel"), href: "/admin/landing", icon: LayoutTemplate },
-  { label: t("admin.panels.navLabel"), href: "/admin/panels", icon: Eye },
-  { label: t("nav.settings"), href: "/admin/settings", icon: Settings },
-  { label: "Panduan", href: "/admin/guide", icon: BookOpen },
-] as const;
+import { ADMIN_NAV_ITEMS } from "@/lib/constants/admin-nav";
 
 export function AdminNav({
   collapsed,
   mobileOpen,
   onCloseMobile,
   onToggle,
+  permissionKeys,
 }: {
   collapsed: boolean;
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onToggle: () => void;
+  permissionKeys: string[];
 }) {
   const pathname = usePathname();
+  const permissionSet = new Set(permissionKeys);
+  const visibleItems = ADMIN_NAV_ITEMS.filter((item) => permissionSet.has(item.accessKey));
 
   return (
     <>
       <button
-        aria-label="Tutup menu admin"
+        aria-label={t("nav.closeAdminMenu")}
         className={clsx(
           "fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden",
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
@@ -99,7 +70,7 @@ export function AdminNav({
             </Link>
 
             <Button
-              aria-label="Tutup menu admin"
+              aria-label={t("nav.closeAdminMenu")}
               onClick={onCloseMobile}
               prefix={<X className="h-4 w-4" />}
               size="icon"
@@ -107,7 +78,7 @@ export function AdminNav({
               className="shrink-0 text-[var(--muted)] hover:bg-[var(--surface)] lg:hidden"
             />
             <Button
-              aria-label={collapsed ? "Lebarkan sidebar" : "Kecilkan sidebar"}
+              aria-label={collapsed ? t("nav.expandSidebar") : t("nav.collapseSidebar")}
               onClick={onToggle}
               prefix={
                 collapsed ? (
@@ -122,9 +93,10 @@ export function AdminNav({
             />
           </div>
 
-          <nav className="mt-5 grid gap-1.5">
-            {items.map(({ label, href, icon: Icon }) => {
+          <nav className="mt-5 grid min-h-0 flex-1 content-start gap-1.5 overflow-y-auto pr-1">
+            {visibleItems.map(({ labelKey, href, icon: Icon }) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);
+              const label = t(labelKey);
 
               return (
                 <Link

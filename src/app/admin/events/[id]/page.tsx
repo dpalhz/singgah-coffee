@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -13,6 +14,7 @@ import { getEventCarouselImages } from "@/lib/events";
 import { formatDate, formatEventTimeRange, waLink } from "@/lib/format";
 import { formatText, statusLabel, t } from "@/lib/i18n";
 import { deleteEvent, publishEvent, unpublishEvent } from "../actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function EventDetailPage({
   params,
@@ -21,6 +23,8 @@ export default async function EventDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.event.detail);
+  if (denied) return denied;
   const { id } = await params;
   const requestHeaders = await headers();
   const backHref = getAdminReturnTo(

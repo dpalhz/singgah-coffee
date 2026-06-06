@@ -5,17 +5,8 @@ import type { LiveMusicSchedule, LiveMusicScheduleType } from "@prisma/client";
 import { ImagePlus, Mic2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select } from "@/components/ui/Field";
+import { LIVE_MUSIC_WEEKDAY_OPTIONS } from "@/lib/constants/live-music";
 import { t } from "@/lib/i18n";
-
-const WEEKDAY_OPTIONS = [
-  { value: "1", key: "admin.music.weekday.1" },
-  { value: "2", key: "admin.music.weekday.2" },
-  { value: "3", key: "admin.music.weekday.3" },
-  { value: "4", key: "admin.music.weekday.4" },
-  { value: "5", key: "admin.music.weekday.5" },
-  { value: "6", key: "admin.music.weekday.6" },
-  { value: "0", key: "admin.music.weekday.0" },
-] as const;
 
 export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedule }) {
   const isEditing = Boolean(schedule);
@@ -27,9 +18,8 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
     ? new Date(schedule.scheduleDate).toISOString().slice(0, 10)
     : "";
 
-  const routineWeekdayValue = schedule?.weekday !== null && schedule?.weekday !== undefined
-    ? String(schedule.weekday)
-    : "";
+  const routineWeekdayValue =
+    schedule?.weekday !== null && schedule?.weekday !== undefined ? String(schedule.weekday) : "";
 
   return (
     <div className="grid gap-6">
@@ -135,7 +125,6 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
           </label>
           <input accept="image/*" className="sr-only" id="poster" name="poster" type="file" />
         </Field>
-
       </section>
 
       <section className="card grid gap-5 p-6 md:p-7">
@@ -146,7 +135,11 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
           <h2 className="mt-2 text-xl font-black">{t("admin.music.form.scheduleTitle")}</h2>
         </div>
 
-        <Field className="md:max-w-xs" htmlFor="scheduleType" label={t("admin.music.form.scheduleType")}>
+        <Field
+          className="md:max-w-xs"
+          htmlFor="scheduleType"
+          label={t("admin.music.form.scheduleType")}
+        >
           <Select
             id="scheduleType"
             name="scheduleType"
@@ -194,7 +187,7 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
                 required={scheduleType === "ROUTINE"}
               >
                 <option value="">-</option>
-                {WEEKDAY_OPTIONS.map((day) => (
+                {LIVE_MUSIC_WEEKDAY_OPTIONS.map((day) => (
                   <option key={day.value} value={day.value}>
                     {t(day.key)}
                   </option>
@@ -234,7 +227,7 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
               <p className="subtle mt-1 text-sm">{t("admin.music.form.routineDaysHint")}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {WEEKDAY_OPTIONS.map((day) => (
+              {LIVE_MUSIC_WEEKDAY_OPTIONS.map((day) => (
                 <label
                   className="border-line inline-flex min-h-10 items-center gap-2 rounded-xl border bg-[var(--input)] px-3 text-sm font-bold"
                   key={day.value}
@@ -256,9 +249,7 @@ export function LiveMusicEditorFields({ schedule }: { schedule?: LiveMusicSchedu
 
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4 md:p-5">
         <p className="subtle text-sm">
-          {schedule
-            ? t("admin.music.form.updateHint")
-            : t("admin.music.form.createHint")}
+          {schedule ? t("admin.music.form.updateHint") : t("admin.music.form.createHint")}
         </p>
         <div className="flex flex-wrap justify-end gap-3">
           <Button href="/admin/live-music" variant="secondary">

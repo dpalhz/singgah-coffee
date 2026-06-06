@@ -62,6 +62,19 @@ export async function checkReservationCapacity(
     select: { bookingMode: true, peopleCount: true },
   });
 
+  return scoreReservationCapacity(input, room, confirmed);
+}
+
+type ConfirmedReservation = {
+  bookingMode: ReservationBookingMode;
+  peopleCount: number;
+};
+
+function scoreReservationCapacity(
+  input: CapacityInput,
+  room: { name: string; capacity: number | null },
+  confirmed: ConfirmedReservation[],
+): ReservationCapacityCheck {
   const confirmedPrivateCount = confirmed.filter(
     (reservation) => reservation.bookingMode === "PRIVATE",
   ).length;
@@ -124,6 +137,117 @@ export async function checkReservationCapacity(
     confirmedPrivateCount,
     remainingSeats,
   };
+}
+
+export async function checkReservationCapacities<TKey extends string>(
+  inputs: Array<CapacityInput & { key: TKey }>,
+): Promise<Map<TKey, ReservationCapacityCheck>> {
+  const result = new Map<TKey, ReservationCapacityCheck>();
+  if (!inputs.length) return result;
+
+  const emptyResult: ReservationCapacityCheck = {
+    ok: true,
+    confirmedSharedSeats: 0,
+    confirmedPrivateCount: 0,
+    remainingSeats: null,
+  };
+
+  const slotInputs = inputs.filter(
+    (input) => input.roomId && input.bookingMode !== ReservationBookingMode.CUSTOM,
+  );
+
+  for (const input of inputs) {
+    if (!input.roomId || input.bookingMode === ReservationBookingMode.CUSTOM) {
+      result.set(input.key, emptyResult);
+    }
+  }
+
+  if (!slotInputs.length) return result;
+
+  const roomIds = Array.from(
+    new Set(slotInputs.map((input) => input.roomId).filter((id): id is string => Boolean(id))),
+  );
+
+  const rooms = await db.room.findMany({
+    where: { id: { in: roomIds }, isAvailable: true },
+    select: { id: true, name: true, capacity: true },
+  });
+  const roomById = new Map(rooms.map((room) => [room.id, room]));
+
+  // Build OR clauses for distinct (roomId, date, time) slots so we hit the DB once.
+  const slotMap = new Map<
+    string,
+    { roomId: string; reservationDate: Date; reservationTime: string }
+  >();
+  for (const input of slotInputs) {
+    if (!input.roomId) continue;
+    const key = `${input.roomId}|${input.reservationDate.toISOString()}|${input.reservationTime}`;
+    if (!slotMap.has(key)) {
+      slotMap.set(key, {
+        roomId: input.roomId,
+        reservationDate: input.reservationDate,
+        reservationTime: input.reservationTime,
+      });
+    }
+  }
+
+  const confirmedRows = slotMap.size
+    ? await db.reservationRequest.findMany({
+        where: {
+          status: ReservationStatus.CONFIRMED,
+          OR: Array.from(slotMap.values()).map((slot) => ({
+            roomId: slot.roomId,
+            reservationDate: slot.reservationDate,
+            reservationTime: slot.reservationTime,
+          })),
+        },
+        select: {
+          id: true,
+          roomId: true,
+          reservationDate: true,
+          reservationTime: true,
+          bookingMode: true,
+          peopleCount: true,
+        },
+      })
+    : [];
+
+  const confirmedBySlot = new Map<
+    string,
+    Array<{ id: string; bookingMode: ReservationBookingMode; peopleCount: number }>
+  >();
+  for (const row of confirmedRows) {
+    if (!row.roomId) continue;
+    const key = `${row.roomId}|${row.reservationDate.toISOString()}|${row.reservationTime}`;
+    const list = confirmedBySlot.get(key);
+    const entry = { id: row.id, bookingMode: row.bookingMode, peopleCount: row.peopleCount };
+    if (list) list.push(entry);
+    else confirmedBySlot.set(key, [entry]);
+  }
+
+  for (const input of slotInputs) {
+    if (!input.roomId) continue;
+    const room = roomById.get(input.roomId);
+    if (!room) {
+      result.set(input.key, {
+        ok: false,
+        reason: "Ruangan tidak tersedia.",
+        confirmedSharedSeats: 0,
+        confirmedPrivateCount: 0,
+        remainingSeats: null,
+      });
+      continue;
+    }
+
+    const slotKey = `${input.roomId}|${input.reservationDate.toISOString()}|${input.reservationTime}`;
+    const confirmed = (confirmedBySlot.get(slotKey) ?? []).filter(
+      (row) => row.id !== input.excludeReservationId,
+    );
+
+    result.set(input.key, scoreReservationCapacity(input, room, confirmed));
+  }
+
+  return result;
 }
 
 export function getRoomAvailabilitySummary(

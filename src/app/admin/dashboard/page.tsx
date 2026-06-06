@@ -1,4 +1,5 @@
-import type { LiveMusicScheduleType, ReservationStatus, ScheduleStatus } from "@prisma/client";
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
+import type { LiveMusicScheduleType, ScheduleStatus } from "@prisma/client";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -19,27 +20,23 @@ import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { adminReturnHref } from "@/lib/admin-navigation";
 import {
+  ADMIN_ACTIVE_RESERVATION_STATUSES,
+  ADMIN_ACTIVE_SCHEDULE_STATUSES,
+  ADMIN_DASHBOARD_WEEKDAY_COLUMNS,
+} from "@/lib/constants/admin-pages";
+import {
   DASHBOARD_ACTIVE_EVENT_STATUSES,
   getDashboardCalendarEvents,
 } from "@/lib/dashboard-calendar";
 import { db } from "@/lib/db";
 import { formatDate, formatEventTimeRange } from "@/lib/format";
 import { formatText, statusLabel, t } from "@/lib/i18n";
+import { requirePagePermission } from "@/lib/rbac-page";
 import { bookingModeLabel } from "@/lib/reservations";
 
-const WEEKDAY_COLUMNS = [
-  { label: t("admin.dashboard.weekday.mon"), value: 1 },
-  { label: t("admin.dashboard.weekday.tue"), value: 2 },
-  { label: t("admin.dashboard.weekday.wed"), value: 3 },
-  { label: t("admin.dashboard.weekday.thu"), value: 4 },
-  { label: t("admin.dashboard.weekday.fri"), value: 5 },
-  { label: t("admin.dashboard.weekday.sat"), value: 6 },
-  { label: t("admin.dashboard.weekday.sun"), value: 0 },
-];
-const ACTIVE_RESERVATION_STATUSES: ReservationStatus[] = ["NEW", "CONTACTED", "CONFIRMED"];
-const ACTIVE_SCHEDULE_STATUSES: ScheduleStatus[] = ["SCHEDULED"];
-
 export default async function Dashboard() {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.dashboard.view);
+  if (denied) return denied;
   const today = startOfDay(new Date());
   const tomorrow = addDays(today, 1);
   const nextWeek = addDays(today, 7);
@@ -100,7 +97,7 @@ export default async function Dashboard() {
       take: 8,
     }),
     db.liveMusicSchedule.findMany({
-      where: { scheduleType: "ROUTINE", status: { in: ACTIVE_SCHEDULE_STATUSES } },
+      where: { scheduleType: "ROUTINE", status: { in: ADMIN_ACTIVE_SCHEDULE_STATUSES } },
       orderBy: [{ weekday: "asc" }, { startTime: "asc" }],
       select: {
         id: true,
@@ -118,7 +115,7 @@ export default async function Dashboard() {
     db.liveMusicSchedule.findMany({
       where: {
         scheduleType: "SPECIAL",
-        status: { in: ACTIVE_SCHEDULE_STATUSES },
+        status: { in: ADMIN_ACTIVE_SCHEDULE_STATUSES },
         scheduleDate: { gte: today },
       },
       orderBy: [{ scheduleDate: "asc" }, { startTime: "asc" }],
@@ -136,7 +133,7 @@ export default async function Dashboard() {
       take: 6,
     }),
     db.reservationRequest.findMany({
-      where: { status: { in: ACTIVE_RESERVATION_STATUSES } },
+      where: { status: { in: ADMIN_ACTIVE_RESERVATION_STATUSES } },
       orderBy: [{ reservationDate: "asc" }, { reservationTime: "asc" }, { createdAt: "asc" }],
       select: {
         id: true,
@@ -472,9 +469,9 @@ function LiveMusicWeekMatrix({ schedules }: { schedules: Array<RoutineSchedule> 
       <div className="min-w-[760px]">
         <div className="grid grid-cols-[5.5rem_repeat(7,minmax(7rem,1fr))] gap-2">
           <div />
-          {WEEKDAY_COLUMNS.map((day) => (
+          {ADMIN_DASHBOARD_WEEKDAY_COLUMNS.map((day) => (
             <div className="rounded-xl bg-[var(--surface)] px-3 py-2 text-center" key={day.value}>
-              <p className="text-sm font-black">{day.label}</p>
+              <p className="text-sm font-black">{t(day.labelKey)}</p>
             </div>
           ))}
           {timeSlots.map((slot) => (
@@ -483,7 +480,7 @@ function LiveMusicWeekMatrix({ schedules }: { schedules: Array<RoutineSchedule> 
                 <Clock3 className="mt-0.5 h-4 w-4" />
                 {slot}
               </div>
-              {WEEKDAY_COLUMNS.map((day) => {
+              {ADMIN_DASHBOARD_WEEKDAY_COLUMNS.map((day) => {
                 const daySchedules = schedules.filter(
                   (schedule) => schedule.weekday === day.value && schedule.startTime === slot,
                 );

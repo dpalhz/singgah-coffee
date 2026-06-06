@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, ListOrdered, Pencil } from "lucide-react";
@@ -9,6 +10,7 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { deleteFaq, toggleFaqActive } from "../actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function FaqDetailPage({
   params,
@@ -17,6 +19,8 @@ export default async function FaqDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.faq.detail);
+  if (denied) return denied;
   const { id } = await params;
   const requestHeaders = await headers();
   const backHref = getAdminReturnTo(

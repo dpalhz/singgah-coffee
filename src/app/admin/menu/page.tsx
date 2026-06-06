@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import type { Prisma } from "@prisma/client";
 import {
   BadgePercent,
@@ -19,13 +20,13 @@ import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { Table, TBody, Td, THead, Th, Tr } from "@/components/ui/Table";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants/admin-pages";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { formatText, t } from "@/lib/i18n";
 import { getMenuPricing } from "@/lib/menu";
+import { requirePagePermission } from "@/lib/rbac-page";
 import { createCategory, deleteCategory, toggleMenuItem } from "./actions";
-
-const PAGE_SIZE = 9;
 
 function getValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -57,6 +58,8 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.menu.list);
+  if (denied) return denied;
   const params = await searchParams;
   const q = getValue(params.q)?.trim() || "";
   const categoryIds = getValues(params.category).filter(Boolean);
@@ -105,14 +108,14 @@ export default async function Page({
       db.menuItem.count({ where: { isPromo: true } }),
     ]);
 
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_PAGE_SIZE.menu));
   const safePage = Math.min(currentPage, totalPages);
   const items = await db.menuItem.findMany({
     where,
     include: { category: true },
     orderBy: { createdAt: "desc" },
-    skip: (safePage - 1) * PAGE_SIZE,
-    take: PAGE_SIZE,
+    skip: (safePage - 1) * ADMIN_PAGE_SIZE.menu,
+    take: ADMIN_PAGE_SIZE.menu,
   });
   const filters = { q, category: categoryIds, availability, tag: tags, view };
   const visiblePages = Array.from({ length: totalPages }, (_, index) => index + 1).filter(
@@ -214,8 +217,8 @@ export default async function Page({
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="subtle text-sm">
               {formatText("admin.events.showing", {
-                from: String((safePage - 1) * PAGE_SIZE + (items.length ? 1 : 0)),
-                to: String((safePage - 1) * PAGE_SIZE + items.length),
+                from: String((safePage - 1) * ADMIN_PAGE_SIZE.menu + (items.length ? 1 : 0)),
+                to: String((safePage - 1) * ADMIN_PAGE_SIZE.menu + items.length),
                 total: String(totalItems),
               })}
             </p>

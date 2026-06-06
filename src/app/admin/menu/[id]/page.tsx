@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgePercent, ImageIcon } from "lucide-react";
@@ -10,6 +11,7 @@ import { formatPrice } from "@/lib/format";
 import { formatText, t } from "@/lib/i18n";
 import { getMenuPricing } from "@/lib/menu";
 import { toggleMenuItem } from "../actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function MenuDetailPage({
   params,
@@ -18,6 +20,8 @@ export default async function MenuDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.menu.detail);
+  if (denied) return denied;
   const { id } = await params;
   const requestHeaders = await headers();
   const backHref = getAdminReturnTo(

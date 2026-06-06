@@ -4,21 +4,12 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { adminReturnHref } from "@/lib/admin-navigation";
+import { ADMIN_DASHBOARD_WEEKDAY_COLUMNS } from "@/lib/constants/admin-pages";
 import type { DashboardCalendarEvent, DashboardCalendarPayload } from "@/lib/dashboard-calendar";
 import { formatEventTimeRange } from "@/lib/format";
 import { formatText, t } from "@/lib/i18n";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Input } from "@/components/ui/Field";
-
-const WEEKDAY_COLUMNS = [
-  { label: t("admin.dashboard.weekday.monShort"), value: 1 },
-  { label: t("admin.dashboard.weekday.tueShort"), value: 2 },
-  { label: t("admin.dashboard.weekday.wedShort"), value: 3 },
-  { label: t("admin.dashboard.weekday.thuShort"), value: 4 },
-  { label: t("admin.dashboard.weekday.friShort"), value: 5 },
-  { label: t("admin.dashboard.weekday.satShort"), value: 6 },
-  { label: t("admin.dashboard.weekday.sunShort"), value: 0 },
-];
 
 const monthFormatter = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" });
 const dateFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" });
@@ -140,8 +131,8 @@ export function DashboardEventCalendar({ initialData }: DashboardEventCalendarPr
             ) : null}
           </div>
           <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-black text-[var(--muted)] uppercase">
-            {WEEKDAY_COLUMNS.map((day) => (
-              <span key={day.value}>{day.label}</span>
+            {ADMIN_DASHBOARD_WEEKDAY_COLUMNS.map((day) => (
+              <span key={day.value}>{t(day.shortLabelKey)}</span>
             ))}
           </div>
           <div className="mt-2 grid grid-cols-7 gap-1">
