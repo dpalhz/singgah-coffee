@@ -1,6 +1,7 @@
 import type { LiveMusicSchedule } from "@prisma/client";
 import Image from "next/image";
 import { ImageIcon } from "lucide-react";
+import { LIVE_MUSIC_WEEKDAY_LABEL_KEYS } from "@/lib/constants/live-music";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { statusLabel, t } from "@/lib/i18n";
@@ -8,19 +9,9 @@ import { requirePublicPanel } from "@/lib/public-panels";
 import { HoverLift, Stagger, StaggerItem } from "@/components/motion/Motion";
 import { PageHero } from "@/components/site/PageHero";
 
-const WEEKDAY_LABEL_KEYS = {
-  0: "admin.music.weekday.0",
-  1: "admin.music.weekday.1",
-  2: "admin.music.weekday.2",
-  3: "admin.music.weekday.3",
-  4: "admin.music.weekday.4",
-  5: "admin.music.weekday.5",
-  6: "admin.music.weekday.6",
-} as const;
-
 function weekdayLabel(weekday: number | null) {
   if (weekday === null || weekday < 0 || weekday > 6) return "-";
-  return t(WEEKDAY_LABEL_KEYS[weekday as keyof typeof WEEKDAY_LABEL_KEYS]);
+  return t(LIVE_MUSIC_WEEKDAY_LABEL_KEYS[weekday as keyof typeof LIVE_MUSIC_WEEKDAY_LABEL_KEYS]);
 }
 
 function MusicCard({

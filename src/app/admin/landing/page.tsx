@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { Eye, EyeOff, LayoutTemplate } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import {
@@ -10,6 +11,7 @@ import { renderHomeWidget } from "@/components/landing/HomeWidgets";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { t } from "@/lib/i18n";
 import { getLandingPageData } from "@/lib/landing-page-data";
+import { requirePagePermission } from "@/lib/rbac-page";
 import {
   toggleLandingWidgetVisibility,
   updateLandingWidgetOrder,
@@ -17,6 +19,8 @@ import {
 } from "./actions";
 
 export default async function LandingAdminPage() {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.landing.detail);
+  if (denied) return denied;
   const { data, widgets } = await getLandingPageData({ includeDisabledWidgets: true });
   const activeWidgets = widgets.filter((widget) => widget.isEnabled).length;
   const hiddenWidgets = widgets.length - activeWidgets;

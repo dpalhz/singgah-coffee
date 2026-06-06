@@ -1,10 +1,9 @@
 import { db } from "@/lib/db";
+import { PUBLIC_PAGE_SIZE } from "@/lib/constants/public-pages";
 import { t } from "@/lib/i18n";
 import { requirePublicPanel } from "@/lib/public-panels";
 import { PageHero } from "@/components/site/PageHero";
 import { EventsClient } from "@/components/site/EventsClient";
-
-const PAGE_SIZE = 9;
 
 export default async function Page() {
   await requirePublicPanel("events");
@@ -13,11 +12,11 @@ export default async function Page() {
     where: { publicationStatus: "PUBLISHED" },
     include: { images: { orderBy: { displayOrder: "asc" } } },
     orderBy: [{ eventDate: "desc" }, { createdAt: "desc" }, { id: "desc" }],
-    take: PAGE_SIZE + 1,
+    take: PUBLIC_PAGE_SIZE.events + 1,
   });
 
-  const hasMore = events.length > PAGE_SIZE;
-  const items = hasMore ? events.slice(0, PAGE_SIZE) : events;
+  const hasMore = events.length > PUBLIC_PAGE_SIZE.events;
+  const items = hasMore ? events.slice(0, PUBLIC_PAGE_SIZE.events) : events;
   const nextCursor = hasMore ? items[items.length - 1].id : null;
 
   const serialized = items.map((e) => ({

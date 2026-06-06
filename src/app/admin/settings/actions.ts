@@ -1,4 +1,5 @@
 "use server";
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { requirePermission } from "@/lib/rbac";
@@ -96,7 +97,7 @@ function adminContactOperations(formData: FormData) {
 }
 
 export async function updateSiteSettings(formData: FormData) {
-  await requirePermission("admin.settings.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.settings.edit);
   const existingSite = await db.siteSetting.findFirst();
   const data = siteData(formData);
 
@@ -111,7 +112,7 @@ export async function updateSiteSettings(formData: FormData) {
 }
 
 export async function updateContactSettings(formData: FormData) {
-  await requirePermission("admin.settings.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.settings.edit);
   const existingContact = await db.contactInfo.findFirst();
   const data = contactData(formData);
 
@@ -127,7 +128,7 @@ export async function updateContactSettings(formData: FormData) {
 }
 
 export async function updateAdminContactsSettings(formData: FormData) {
-  await requirePermission("admin.settings.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.settings.edit);
 
   await Promise.all(adminContactOperations(formData));
 
@@ -138,7 +139,7 @@ export async function updateAdminContactsSettings(formData: FormData) {
 }
 
 export async function updateMapSettings(formData: FormData) {
-  await requirePermission("admin.settings.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.settings.edit);
   const existingMap = await db.mapEmbed.findFirst();
   const data = mapData(formData);
 

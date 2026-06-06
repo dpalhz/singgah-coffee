@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import type { Prisma } from "@prisma/client";
 import {
   CalendarDays,
@@ -17,21 +18,13 @@ import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 import { Table, TBody, Td, THead, Th, Tr } from "@/components/ui/Table";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants/admin-pages";
+import { LIVE_MUSIC_WEEKDAY_LABEL_KEYS } from "@/lib/constants/live-music";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { formatText, statusLabel, t } from "@/lib/i18n";
+import { requirePagePermission } from "@/lib/rbac-page";
 import { cancelSchedule, finishSchedule, restoreSchedule } from "./actions";
-
-const PAGE_SIZE = 8;
-const WEEKDAY_LABEL_KEYS = {
-  0: "admin.music.weekday.0",
-  1: "admin.music.weekday.1",
-  2: "admin.music.weekday.2",
-  3: "admin.music.weekday.3",
-  4: "admin.music.weekday.4",
-  5: "admin.music.weekday.5",
-  6: "admin.music.weekday.6",
-} as const;
 
 function hasTimeOverlap(
   startTime: string | null,
@@ -45,7 +38,7 @@ function hasTimeOverlap(
 
 function weekdayLabel(weekday: number | null) {
   if (weekday === null || weekday < 0 || weekday > 6) return "-";
-  return t(WEEKDAY_LABEL_KEYS[weekday as keyof typeof WEEKDAY_LABEL_KEYS]);
+  return t(LIVE_MUSIC_WEEKDAY_LABEL_KEYS[weekday as keyof typeof LIVE_MUSIC_WEEKDAY_LABEL_KEYS]);
 }
 
 function getValue(value: string | string[] | undefined) {
@@ -68,6 +61,8 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.liveMusic.list);
+  if (denied) return denied;
   const params = await searchParams;
   const q = getValue(params.q)?.trim() || "";
   const status = getValue(params.status) || "";
@@ -126,7 +121,7 @@ export default async function Page({
       }),
     ]);
 
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_PAGE_SIZE.liveMusic));
   const safePage = Math.min(currentPage, totalPages);
   const schedules = await db.liveMusicSchedule.findMany({
     where,
@@ -136,8 +131,8 @@ export default async function Page({
       { weekday: "asc" },
       { scheduleDate: "asc" },
     ],
-    skip: (safePage - 1) * PAGE_SIZE,
-    take: PAGE_SIZE,
+    skip: (safePage - 1) * ADMIN_PAGE_SIZE.liveMusic,
+    take: ADMIN_PAGE_SIZE.liveMusic,
   });
   const filters = { q, status, dateFrom, dateTo };
   const visiblePages = Array.from({ length: totalPages }, (_, index) => index + 1).filter(
@@ -354,8 +349,10 @@ export default async function Page({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="subtle text-sm">
                 {formatText("admin.music.showing", {
-                  from: String((safePage - 1) * PAGE_SIZE + (schedules.length ? 1 : 0)),
-                  to: String((safePage - 1) * PAGE_SIZE + schedules.length),
+                  from: String(
+                    (safePage - 1) * ADMIN_PAGE_SIZE.liveMusic + (schedules.length ? 1 : 0),
+                  ),
+                  to: String((safePage - 1) * ADMIN_PAGE_SIZE.liveMusic + schedules.length),
                   total: String(totalItems),
                 })}
               </p>

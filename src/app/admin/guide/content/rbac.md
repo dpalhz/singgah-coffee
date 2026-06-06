@@ -4,14 +4,14 @@ Akses admin digunakan untuk mengatur siapa boleh membuka halaman admin dan menja
 
 ## Konsep Utama
 
-| Istilah | Fungsi |
-|---------|--------|
-| Super Admin | Akun tertinggi. Tidak dibuat dari UI dan otomatis melewati semua pengecekan akses. |
-| Role | Kelompok akses untuk akun admin, misalnya Event Admin atau Customer Support. |
-| Hak Akses | Access key spesifik seperti `admin.event.edit` atau `admin.reservation.delete`. |
-| Modul | Bundle hak akses yang bisa dipasang ke role. |
-| Penyesuaian Hak Akses | Perubahan akses di level role setelah role mendapat modul. |
-| Akses Efektif | Hak akses final yang benar-benar dimiliki role atau user. |
+| Istilah               | Fungsi                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| Super Admin           | Akun tertinggi. Tidak dibuat dari UI dan otomatis melewati semua pengecekan akses. |
+| Role                  | Kelompok akses untuk akun admin, misalnya Event Admin atau Customer Support.       |
+| Hak Akses             | Access key spesifik seperti `admin.event.edit` atau `admin.reservation.delete`.    |
+| Modul                 | Bundle hak akses yang bisa dipasang ke role.                                       |
+| Penyesuaian Hak Akses | Perubahan akses di level role setelah role mendapat modul.                         |
+| Akses Efektif         | Hak akses final yang benar-benar dimiliki role atau user.                          |
 
 ## Alur Role, Modul, dan Hak Akses
 
@@ -45,12 +45,12 @@ flowchart TD
 
 Di detail role ada empat kelompok hak akses. Ini penting karena role bisa mendapat akses dari modul, lalu tetap bisa disesuaikan.
 
-| Kelompok | Sumber | Fungsi | Contoh |
-|----------|--------|--------|--------|
-| Hak Akses Bawaan | Modul yang dipasang ke role | Akses otomatis dari semua modul role | Role Event Admin dipasang ke modul Manajemen Event, maka mendapat `admin.event.list`, `admin.event.detail`, `admin.event.create`, `admin.event.edit`, `admin.event.delete`. |
-| Hak Akses Tambahan | Penyesuaian langsung di role | Menambah akses spesifik di luar modul role | Event Admin juga perlu melihat reservasi, maka tambahkan `admin.reservation.list`. |
-| Hak Akses yang Dihapus | Penyesuaian langsung di role | Menghapus akses tertentu yang diwarisi dari modul | Event Admin tidak boleh hapus event, maka hapus `admin.event.delete`. |
-| Hak Akses Efektif | Hasil akhir sistem | Akses final yang dipakai middleware untuk mengizinkan atau menolak request | Semua akses bawaan + tambahan - yang dihapus. |
+| Kelompok               | Sumber                       | Fungsi                                                                     | Contoh                                                                                                                                                                      |
+| ---------------------- | ---------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hak Akses Bawaan       | Modul yang dipasang ke role  | Akses otomatis dari semua modul role                                       | Role Event Admin dipasang ke modul Manajemen Event, maka mendapat `admin.event.list`, `admin.event.detail`, `admin.event.create`, `admin.event.edit`, `admin.event.delete`. |
+| Hak Akses Tambahan     | Penyesuaian langsung di role | Menambah akses spesifik di luar modul role                                 | Event Admin juga perlu melihat reservasi, maka tambahkan `admin.reservation.list`.                                                                                          |
+| Hak Akses yang Dihapus | Penyesuaian langsung di role | Menghapus akses tertentu yang diwarisi dari modul                          | Event Admin tidak boleh hapus event, maka hapus `admin.event.delete`.                                                                                                       |
+| Hak Akses Efektif      | Hasil akhir sistem           | Akses final yang dipakai middleware untuk mengizinkan atau menolak request | Semua akses bawaan + tambahan - yang dihapus.                                                                                                                               |
 
 Rumusnya:
 
@@ -70,12 +70,12 @@ Super Admin tidak mengikuti rumus di atas karena Super Admin melewati semua peng
 
 Gunakan aturan ini supaya konfigurasi tetap rapi ketika jumlah modul dan hak akses makin banyak.
 
-| Kebutuhan | Pakai Apa | Alasan |
-|-----------|-----------|--------|
-| Role butuh seluruh akses untuk satu area kerja | Pasang **Modul** | Modul adalah bundle reusable, jadi lebih mudah dikelola daripada memilih permission satu per satu. |
-| Role hanya butuh satu atau dua akses lintas modul | Pakai **Hak Akses Tambahan** | Tidak perlu memasang modul besar kalau hanya butuh akses kecil. |
-| Role butuh hampir semua akses dari modul, kecuali beberapa aksi sensitif | Pakai **Hak Akses yang Dihapus** | Tetap bisa memakai bundle modul, tapi aksi seperti delete atau publish bisa dicabut. |
-| Ingin tahu akses final role sebelum diberikan ke user | Baca **Hak Akses Efektif** | Ini hasil akhir yang dipakai sistem untuk authorize request. |
+| Kebutuhan                                                                | Pakai Apa                        | Alasan                                                                                             |
+| ------------------------------------------------------------------------ | -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Role butuh seluruh akses untuk satu area kerja                           | Pasang **Modul**                 | Modul adalah bundle reusable, jadi lebih mudah dikelola daripada memilih permission satu per satu. |
+| Role hanya butuh satu atau dua akses lintas modul                        | Pakai **Hak Akses Tambahan**     | Tidak perlu memasang modul besar kalau hanya butuh akses kecil.                                    |
+| Role butuh hampir semua akses dari modul, kecuali beberapa aksi sensitif | Pakai **Hak Akses yang Dihapus** | Tetap bisa memakai bundle modul, tapi aksi seperti delete atau publish bisa dicabut.               |
+| Ingin tahu akses final role sebelum diberikan ke user                    | Baca **Hak Akses Efektif**       | Ini hasil akhir yang dipakai sistem untuk authorize request.                                       |
 
 Contoh keputusan:
 
@@ -134,9 +134,9 @@ admin.event.manage
 
 Contoh:
 
-| Modul | Hak Akses |
-|-------|-----------|
-| Manajemen Event | admin.event.list, admin.event.detail, admin.event.create, admin.event.edit, admin.event.delete |
+| Modul               | Hak Akses                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| Manajemen Event     | admin.event.list, admin.event.detail, admin.event.create, admin.event.edit, admin.event.delete     |
 | Manajemen Reservasi | admin.reservation.list, admin.reservation.detail, admin.reservation.edit, admin.reservation.delete |
 
 ## Cara Mengatur Hak Akses
@@ -207,12 +207,12 @@ Checklist:
 
 Contoh mapping middleware:
 
-| Request Admin | Access Key yang Dicek | Harus Ada di Hak Akses Efektif |
-|---------------|------------------------|--------------------------------|
-| Buka daftar event | `admin.event.list` | Ya |
-| Edit event | `admin.event.edit` | Ya |
-| Hapus event | `admin.event.delete` | Ya |
-| Buka daftar reservasi | `admin.reservation.list` | Ya |
+| Request Admin         | Access Key yang Dicek    | Harus Ada di Hak Akses Efektif |
+| --------------------- | ------------------------ | ------------------------------ |
+| Buka daftar event     | `admin.event.list`       | Ya                             |
+| Edit event            | `admin.event.edit`       | Ya                             |
+| Hapus event           | `admin.event.delete`     | Ya                             |
+| Buka daftar reservasi | `admin.reservation.list` | Ya                             |
 
 ## Cara Assign Role ke User
 

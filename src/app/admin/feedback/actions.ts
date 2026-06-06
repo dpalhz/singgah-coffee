@@ -1,5 +1,6 @@
 "use server";
 
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -48,7 +49,7 @@ function revalidateFeedback(id?: string) {
 }
 
 export async function createFeedback(formData: FormData) {
-  await requirePermission("admin.feedback.create");
+  await requirePermission(ADMIN_ACCESS_KEYS.feedback.create);
   const customerName = String(formData.get("customerName") || "").trim();
   const quote = String(formData.get("quote") || "").trim();
 
@@ -82,7 +83,7 @@ export async function createFeedback(formData: FormData) {
 }
 
 export async function updateFeedback(id: string, formData: FormData) {
-  await requirePermission("admin.feedback.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.feedback.edit);
   const current = await db.customerFeedback.findUnique({ where: { id }, select: { id: true } });
   if (!current) redirect("/admin/feedback");
 
@@ -123,14 +124,14 @@ export async function updateFeedback(id: string, formData: FormData) {
 }
 
 export async function deleteFeedback(id: string) {
-  await requirePermission("admin.feedback.delete");
+  await requirePermission(ADMIN_ACCESS_KEYS.feedback.delete);
   await db.customerFeedback.delete({ where: { id } });
   revalidateFeedback(id);
   redirect(toastUrl("/admin/feedback", t("admin.feedback.toast.deleted")));
 }
 
 export async function toggleFeedbackActive(id: string, _isActive?: boolean) {
-  await requirePermission("admin.feedback.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.feedback.edit);
   const feedback = await db.customerFeedback.findUniqueOrThrow({
     where: { id },
     select: { isActive: true },
@@ -140,7 +141,7 @@ export async function toggleFeedbackActive(id: string, _isActive?: boolean) {
 }
 
 export async function toggleFeedbackFeatured(id: string, _isFeatured?: boolean) {
-  await requirePermission("admin.feedback.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.feedback.edit);
   const feedback = await db.customerFeedback.findUniqueOrThrow({
     where: { id },
     select: { isFeatured: true },

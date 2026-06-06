@@ -4,18 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { RBAC_ACCESS } from "@/lib/constants/admin-access";
+import { RBAC_REVALIDATE_PATHS } from "@/lib/constants/admin-rbac";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
-import { RBAC_ACCESS, auditRbacChange, requirePermission } from "@/lib/rbac";
-
-const RBAC_PATHS = [
-  "/admin/rbac",
-  "/admin/rbac/roles",
-  "/admin/rbac/permissions",
-  "/admin/rbac/modules",
-  "/admin/rbac/user-assignments",
-  "/admin/rbac/audit-logs",
-];
+import { auditRbacChange, requirePermission } from "@/lib/rbac";
 
 function text(formData: FormData, name: string) {
   return String(formData.get(name) || "").trim();
@@ -67,7 +60,7 @@ function rbacToastUrl(pathname: string, message: string, type: "success" | "erro
 }
 
 function revalidateRbac() {
-  for (const path of RBAC_PATHS) revalidatePath(path);
+  for (const path of RBAC_REVALIDATE_PATHS) revalidatePath(path);
 }
 
 async function roleSnapshot(id: string) {

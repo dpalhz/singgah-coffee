@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { DoorOpen, ChevronLeft, ChevronRight, ImageIcon, Plus, Users } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ClickableRow } from "@/components/admin/ClickableRow";
@@ -9,8 +10,11 @@ import { Table, TBody, Td, THead, Th, Tr } from "@/components/ui/Table";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { deleteRoom, toggleRoomAvailability } from "./actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function RoomsPage() {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.room.list);
+  if (denied) return denied;
   const rooms = await db.room.findMany({
     include: {
       images: { orderBy: { displayOrder: "asc" }, take: 1 },

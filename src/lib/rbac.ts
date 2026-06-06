@@ -1,30 +1,10 @@
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { cache } from "react";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-export const RBAC_ACCESS = {
-  dashboardView: "admin.rbac.dashboard.view",
-  roleList: "admin.rbac.role.list",
-  roleDetail: "admin.rbac.role.detail",
-  roleCreate: "admin.rbac.role.create",
-  roleEdit: "admin.rbac.role.edit",
-  roleDelete: "admin.rbac.role.delete",
-  permissionList: "admin.rbac.permission.list",
-  permissionDetail: "admin.rbac.permission.detail",
-  permissionCreate: "admin.rbac.permission.create",
-  permissionEdit: "admin.rbac.permission.edit",
-  permissionDelete: "admin.rbac.permission.delete",
-  moduleList: "admin.rbac.module.list",
-  moduleDetail: "admin.rbac.module.detail",
-  moduleCreate: "admin.rbac.module.create",
-  moduleEdit: "admin.rbac.module.edit",
-  moduleDelete: "admin.rbac.module.delete",
-  userAssignmentList: "admin.rbac.user-assignment.list",
-  userAssignmentCreate: "admin.rbac.user-assignment.create",
-  userAssignmentEdit: "admin.rbac.user-assignment.edit",
-  auditLogList: "admin.rbac.audit-log.list",
-} as const;
+export { RBAC_ACCESS } from "@/lib/constants/admin-access";
 
 type SessionUser = {
   id?: string;
@@ -126,34 +106,36 @@ function calculateRoleBreakdown(role: RoleGraph): RolePermissionBreakdown {
   };
 }
 
-export async function getCurrentAdminUser(): Promise<CurrentAdminUser> {
-  const session = await requireAdmin();
-  const sessionUser = session.user as SessionUser | undefined;
-  const id = sessionUser?.id;
-  const email = sessionUser?.email || undefined;
-  const where: Prisma.AdminUserWhereInput | undefined =
-    id && email ? { OR: [{ id }, { email }] } : id ? { id } : email ? { email } : undefined;
+export const getCurrentAdminUser = cache(
+  async function getCurrentAdminUser(): Promise<CurrentAdminUser> {
+    const session = await requireAdmin();
+    const sessionUser = session.user as SessionUser | undefined;
+    const id = sessionUser?.id;
+    const email = sessionUser?.email || undefined;
+    const where: Prisma.AdminUserWhereInput | undefined =
+      id && email ? { OR: [{ id }, { email }] } : id ? { id } : email ? { email } : undefined;
 
-  if (!where) {
-    throw new UnauthorizedError();
-  }
+    if (!where) {
+      throw new UnauthorizedError();
+    }
 
-  const user = await db.adminUser.findFirst({
-    where,
-    select: { id: true, name: true, email: true, role: true, isActive: true },
-  });
+    const user = await db.adminUser.findFirst({
+      where,
+      select: { id: true, name: true, email: true, role: true, isActive: true },
+    });
 
-  if (!user?.isActive) {
-    throw new UnauthorizedError();
-  }
+    if (!user?.isActive) {
+      throw new UnauthorizedError();
+    }
 
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-  };
-}
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
+  },
+);
 
 export function isSuperAdmin(user: { role: string }) {
   return user.role === "SUPER_ADMIN";
@@ -185,63 +167,67 @@ export async function getRolePermissionBreakdown(roleId: string) {
   return calculateRoleBreakdown(role);
 }
 
-export async function getAdminUserEffectivePermissionKeys(userId: string) {
-  const user = await db.adminUser.findUnique({
-    where: { id: userId },
-    include: {
-      roleAssignments: {
-        include: {
-          role: {
-            include: {
-              modules: {
-                include: {
-                  module: {
-                    include: {
-                      permissions: {
-                        include: { permission: true },
+export const getAdminUserEffectivePermissionKeys = cache(
+  async function getAdminUserEffectivePermissionKeys(userId: string) {
+    const user = await db.adminUser.findUnique({
+      where: { id: userId },
+      include: {
+        roleAssignments: {
+          include: {
+            role: {
+              include: {
+                modules: {
+                  include: {
+                    module: {
+                      include: {
+                        permissions: {
+                          include: { permission: true },
+                        },
                       },
                     },
                   },
                 },
-              },
-              permissions: {
-                include: { permission: true },
+                permissions: {
+                  include: { permission: true },
+                },
               },
             },
           },
         },
       },
-    },
-  });
+    });
 
-  if (!user || !user.isActive) return new Set<string>();
+    if (!user || !user.isActive) return new Set<string>();
 
-  if (isSuperAdmin(user)) {
-    const permissions = await db.permission.findMany({ select: { accessKey: true } });
-    return new Set(permissions.map((permission) => permission.accessKey));
-  }
-
-  const effective = new Set<string>();
-
-  for (const assignment of user.roleAssignments) {
-    const breakdown = calculateRoleBreakdown(assignment.role);
-    for (const permission of breakdown.effective) {
-      effective.add(permission.accessKey);
+    if (isSuperAdmin(user)) {
+      const permissions = await db.permission.findMany({ select: { accessKey: true } });
+      return new Set(permissions.map((permission) => permission.accessKey));
     }
-  }
 
-  return effective;
-}
+    const effective = new Set<string>();
 
-export async function getAdminUserEffectivePermissions(userId: string) {
-  const keys = await getAdminUserEffectivePermissionKeys(userId);
-  if (!keys.size) return [];
+    for (const assignment of user.roleAssignments) {
+      const breakdown = calculateRoleBreakdown(assignment.role);
+      for (const permission of breakdown.effective) {
+        effective.add(permission.accessKey);
+      }
+    }
 
-  return db.permission.findMany({
-    where: { accessKey: { in: Array.from(keys) } },
-    orderBy: { accessKey: "asc" },
-  });
-}
+    return effective;
+  },
+);
+
+export const getAdminUserEffectivePermissions = cache(
+  async function getAdminUserEffectivePermissions(userId: string) {
+    const keys = await getAdminUserEffectivePermissionKeys(userId);
+    if (!keys.size) return [];
+
+    return db.permission.findMany({
+      where: { accessKey: { in: Array.from(keys) } },
+      orderBy: { accessKey: "asc" },
+    });
+  },
+);
 
 export async function requirePermission(accessKey: string) {
   const user = await getCurrentAdminUser();

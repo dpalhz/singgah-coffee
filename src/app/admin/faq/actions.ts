@@ -1,5 +1,6 @@
 "use server";
 
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -26,7 +27,7 @@ function revalidateFaq(id?: string) {
 }
 
 export async function createFaq(formData: FormData) {
-  await requirePermission("admin.faq.create");
+  await requirePermission(ADMIN_ACCESS_KEYS.faq.create);
   const question = String(formData.get("question") || "").trim();
   const answer = String(formData.get("answer") || "").trim();
 
@@ -49,7 +50,7 @@ export async function createFaq(formData: FormData) {
 }
 
 export async function updateFaq(id: string, formData: FormData) {
-  await requirePermission("admin.faq.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.faq.edit);
   const current = await db.faq.findUnique({ where: { id }, select: { id: true } });
   if (!current) redirect("/admin/faq");
 
@@ -78,14 +79,14 @@ export async function updateFaq(id: string, formData: FormData) {
 }
 
 export async function deleteFaq(id: string) {
-  await requirePermission("admin.faq.delete");
+  await requirePermission(ADMIN_ACCESS_KEYS.faq.delete);
   await db.faq.delete({ where: { id } });
   revalidateFaq(id);
   redirect(toastUrl("/admin/faq", t("admin.faq.toast.deleted")));
 }
 
 export async function toggleFaqActive(id: string, _isActive?: boolean) {
-  await requirePermission("admin.faq.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.faq.edit);
   const faq = await db.faq.findUniqueOrThrow({ where: { id }, select: { isActive: true } });
   await db.faq.update({ where: { id }, data: { isActive: !faq.isActive } });
   revalidateFaq(id);

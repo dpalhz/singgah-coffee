@@ -7,14 +7,11 @@ import { SearchableCheckboxList } from "@/components/admin/rbac/SearchableCheckb
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
+import { RBAC_ACCESS } from "@/lib/constants/admin-access";
 import { db } from "@/lib/db";
 import { formatText, t } from "@/lib/i18n";
-import {
-  RBAC_ACCESS,
-  getRolePermissionBreakdown,
-  requirePermission,
-  type PermissionSummary,
-} from "@/lib/rbac";
+import { requirePagePermission } from "@/lib/rbac-page";
+import { getRolePermissionBreakdown, type PermissionSummary } from "@/lib/rbac";
 import { updateRole, updateRoleModules, updateRolePermissionOverrides } from "../../actions";
 
 function PermissionList({
@@ -58,7 +55,8 @@ function PermissionList({
 }
 
 export default async function RoleDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  await requirePermission(RBAC_ACCESS.roleDetail);
+  const denied = await requirePagePermission(RBAC_ACCESS.roleDetail);
+  if (denied) return denied;
   const { id } = await params;
 
   const [role, modules, permissions, breakdown] = await Promise.all([

@@ -6,9 +6,11 @@ import { SearchableCheckboxList } from "@/components/admin/rbac/SearchableCheckb
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
+import { RBAC_ACCESS } from "@/lib/constants/admin-access";
 import { db } from "@/lib/db";
 import { formatText, t } from "@/lib/i18n";
-import { RBAC_ACCESS, getAdminUserEffectivePermissions, requirePermission } from "@/lib/rbac";
+import { getAdminUserEffectivePermissions, getCurrentAdminUser } from "@/lib/rbac";
+import { requirePagePermission } from "@/lib/rbac-page";
 import { createAdminUser, updateUserRoles } from "../actions";
 
 function getValue(value: string | string[] | undefined) {
@@ -20,7 +22,9 @@ export default async function UserAssignmentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const currentUser = await requirePermission(RBAC_ACCESS.userAssignmentList);
+  const denied = await requirePagePermission(RBAC_ACCESS.userAssignmentList);
+  if (denied) return denied;
+  const currentUser = await getCurrentAdminUser();
   const params = await searchParams;
   const q = getValue(params.q)?.trim() || "";
 
@@ -124,12 +128,7 @@ export default async function UserAssignmentsPage({
                       label={t("admin.rbac.userAssignments.confirmPassword")}
                       required
                     >
-                      <Input
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        required
-                        type="password"
-                      />
+                      <Input id="confirmPassword" name="confirmPassword" required type="password" />
                     </Field>
                   </div>
                   <Field label={t("admin.rbac.userAssignments.initialRoles")}>

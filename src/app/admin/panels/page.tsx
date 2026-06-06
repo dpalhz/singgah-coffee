@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { Eye, EyeOff, Navigation, Settings2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { PublicPanelGroupManager } from "@/components/admin/PublicPanelGroupManager";
@@ -8,8 +9,11 @@ import { Field, Input, Select } from "@/components/ui/Field";
 import { t } from "@/lib/i18n";
 import { getPublicPanels } from "@/lib/public-panels";
 import { updatePublicPanels } from "./actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function PublicPanelsAdminPage() {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.panel.list);
+  if (denied) return denied;
   const panels = await getPublicPanels();
   const groupOptions = Array.from(
     new Set(["Jelajah", "Bantuan", ...panels.map((panel) => panel.navGroup).filter(Boolean)]),

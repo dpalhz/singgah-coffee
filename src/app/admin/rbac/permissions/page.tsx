@@ -8,13 +8,13 @@ import { RbacCreateModal } from "@/components/admin/rbac/RbacCreateModal";
 import { RbacSectionNav } from "@/components/admin/rbac/RbacSectionNav";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { RBAC_ACCESS } from "@/lib/constants/admin-access";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants/admin-pages";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { formatText, t } from "@/lib/i18n";
-import { RBAC_ACCESS, requirePermission } from "@/lib/rbac";
 import { createPermission, deletePermission, updatePermission } from "../actions";
-
-const PAGE_SIZE = 10;
+import { requirePagePermission } from "@/lib/rbac-page";
 
 function getValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -34,7 +34,8 @@ export default async function PermissionsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requirePermission(RBAC_ACCESS.permissionList);
+  const denied = await requirePagePermission(RBAC_ACCESS.permissionList);
+  if (denied) return denied;
   const params = await searchParams;
   const q = getValue(params.q)?.trim() || "";
   const moduleId = getValue(params.moduleId) || "";
@@ -64,8 +65,8 @@ export default async function PermissionsPage({
         modules: { include: { module: true }, orderBy: { module: { name: "asc" } } },
       },
       orderBy: { accessKey: "asc" },
-      skip: (currentPage - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
+      skip: (currentPage - 1) * ADMIN_PAGE_SIZE.rbacPermissions,
+      take: ADMIN_PAGE_SIZE.rbacPermissions,
     }),
   ]);
 
@@ -246,7 +247,7 @@ export default async function PermissionsPage({
           <Pagination
             currentPage={currentPage}
             getHref={(page) => buildPageHref(page, { q, moduleId })}
-            pageSize={PAGE_SIZE}
+            pageSize={ADMIN_PAGE_SIZE.rbacPermissions}
             totalItems={totalItems}
           />
         </section>

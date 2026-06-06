@@ -4,17 +4,17 @@ Kontrol halaman mana saja yang tampil di navigasi website publik. Panel berfungs
 
 ## Panel yang Tersedia
 
-| Panel | Halaman | Efek Tambahan |
-|-------|---------|---------------|
-| menu | /menu | Widget CategoryBar & FeaturedMenu |
-| events | /events | Widget MusicEvents bagian event |
-| liveMusic | /live-music | Widget MusicEvents bagian musik |
-| gallery | /gallery | Widget Gallery |
-| reservation | /reservation | Widget ReserveCTA |
-| contact | /contact | Widget ReserveCTA tombol lokasi |
-| faq | /faq | — |
-| promos | /promos | — |
-| workspace | /work-space | — |
+| Panel       | Halaman      | Efek Tambahan                     |
+| ----------- | ------------ | --------------------------------- |
+| menu        | /menu        | Widget CategoryBar & FeaturedMenu |
+| events      | /events      | Widget MusicEvents bagian event   |
+| liveMusic   | /live-music  | Widget MusicEvents bagian musik   |
+| gallery     | /gallery     | Widget Gallery                    |
+| reservation | /reservation | Widget ReserveCTA                 |
+| contact     | /contact     | Widget ReserveCTA tombol lokasi   |
+| faq         | /faq         | —                                 |
+| promos      | /promos      | —                                 |
+| workspace   | /work-space  | —                                 |
 
 ## Cara Menggunakan
 

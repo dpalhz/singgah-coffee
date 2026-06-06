@@ -1,4 +1,4 @@
-import type { ReservationStatus } from "@prisma/client";
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -7,14 +7,14 @@ import { AdminShell } from "@/components/admin/AdminShell";
 import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { getAdminReturnTo } from "@/lib/admin-navigation";
+import { ADMIN_ACTIVE_RESERVATION_STATUSES } from "@/lib/constants/admin-pages";
+import { LIVE_MUSIC_WEEKDAY_LABEL_KEYS } from "@/lib/constants/live-music";
 import { db } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
 import { statusLabel, t } from "@/lib/i18n";
 import { bookingModeLabel } from "@/lib/reservations";
 import { deleteRoom, toggleRoomAvailability } from "../actions";
-
-const WEEKDAY_LABELS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-const ACTIVE_RESERVATION_STATUSES: ReservationStatus[] = ["NEW", "CONTACTED", "CONFIRMED"];
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function RoomDetailPage({
   params,
@@ -23,6 +23,8 @@ export default async function RoomDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.room.detail);
+  if (denied) return denied;
   const { id } = await params;
   const requestHeaders = await headers();
   const backHref = getAdminReturnTo(
@@ -62,7 +64,7 @@ export default async function RoomDetailPage({
   const activeReservations = await db.reservationRequest.findMany({
     where: {
       roomId: id,
-      status: { in: ACTIVE_RESERVATION_STATUSES },
+      status: { in: ADMIN_ACTIVE_RESERVATION_STATUSES },
     },
     orderBy: [{ reservationDate: "asc" }, { reservationTime: "asc" }, { createdAt: "asc" }],
     select: {
@@ -322,7 +324,13 @@ export default async function RoomDetailPage({
                 <div className="mt-3 grid gap-1.5 text-sm">
                   {room.operatingHours.map((h) => (
                     <div key={h.id} className="flex items-center justify-between">
-                      <span>{WEEKDAY_LABELS[h.weekday]}</span>
+                      <span>
+                        {t(
+                          LIVE_MUSIC_WEEKDAY_LABEL_KEYS[
+                            h.weekday as keyof typeof LIVE_MUSIC_WEEKDAY_LABEL_KEYS
+                          ],
+                        )}
+                      </span>
                       <span className="font-bold">
                         {h.openTime} - {h.closeTime}
                       </span>

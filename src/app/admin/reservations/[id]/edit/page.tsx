@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import Link from "next/link";
@@ -9,8 +10,11 @@ import { formatDate, waLink } from "@/lib/format";
 import { formatText, reservationTypeLabel, statusLabel, t } from "@/lib/i18n";
 import { bookingModeLabel, checkReservationCapacity } from "@/lib/reservations";
 import { deleteReservation, updateReservationDetails, updateStatus } from "../../actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.reservation.edit);
+  if (denied) return denied;
   const { id } = await params;
   const reservation = await db.reservationRequest.findUnique({
     where: { id },

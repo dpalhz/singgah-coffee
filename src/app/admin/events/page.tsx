@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { EventStatus, type Prisma, PublicationStatus } from "@prisma/client";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -12,12 +13,12 @@ import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Table, TBody, Td, THead, Th, Tr } from "@/components/ui/Table";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants/admin-pages";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { formatText, statusLabel, t } from "@/lib/i18n";
+import { requirePagePermission } from "@/lib/rbac-page";
 import { deleteEvent, publishEvent, unpublishEvent } from "./actions";
-
-const PAGE_SIZE = 10;
 
 function getValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -49,6 +50,8 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.event.list);
+  if (denied) return denied;
   const params = await searchParams;
   const q = getValue(params.q)?.trim() || "";
   const dateFrom = getValue(params.dateFrom) || "";
@@ -89,12 +92,12 @@ export default async function Page({
       where,
       include: { images: { orderBy: { displayOrder: "asc" } } },
       orderBy: [{ publicationStatus: "asc" }, { eventDate: "desc" }],
-      skip: (currentPage - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
+      skip: (currentPage - 1) * ADMIN_PAGE_SIZE.events,
+      take: ADMIN_PAGE_SIZE.events,
     }),
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_PAGE_SIZE.events));
   const safePage = Math.min(currentPage, totalPages);
   const filters = { q, dateFrom, dateTo, status, publicationStatus };
   const visiblePages = Array.from({ length: totalPages }, (_, index) => index + 1).filter(
@@ -225,8 +228,8 @@ export default async function Page({
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="subtle text-sm">
               {formatText("admin.events.showing", {
-                from: String((safePage - 1) * PAGE_SIZE + (events.length ? 1 : 0)),
-                to: String((safePage - 1) * PAGE_SIZE + events.length),
+                from: String((safePage - 1) * ADMIN_PAGE_SIZE.events + (events.length ? 1 : 0)),
+                to: String((safePage - 1) * ADMIN_PAGE_SIZE.events + events.length),
                 total: String(totalItems),
               })}
             </p>

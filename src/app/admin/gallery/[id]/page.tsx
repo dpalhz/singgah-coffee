@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Images, ListOrdered, Pencil } from "lucide-react";
@@ -9,6 +10,7 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { deleteGalleryItem, toggleGalleryItemActive } from "../actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function GalleryDetailPage({
   params,
@@ -17,6 +19,8 @@ export default async function GalleryDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.gallery.detail);
+  if (denied) return denied;
   const { id } = await params;
   const requestHeaders = await headers();
   const backHref = getAdminReturnTo(
@@ -71,15 +75,13 @@ export default async function GalleryDetailPage({
                   <p className="subtle text-xs font-black tracking-[0.18em] uppercase">
                     {t("admin.gallery.category")}
                   </p>
-                  <p className="mt-2 font-bold">
-                    {item.category || t("admin.gallery.noCategory")}
-                  </p>
+                  <p className="mt-2 font-bold">{item.category || t("admin.gallery.noCategory")}</p>
                 </div>
                 <div>
                   <p className="subtle text-xs font-black tracking-[0.18em] uppercase">
                     {t("admin.gallery.imageUrl")}
                   </p>
-                  <p className="mt-2 break-all text-sm font-bold">{item.imageUrl}</p>
+                  <p className="mt-2 text-sm font-bold break-all">{item.imageUrl}</p>
                 </div>
               </div>
             </div>

@@ -47,12 +47,7 @@ export default function LoginPage() {
           <h1 className="mt-3 text-4xl font-black">{t("admin.login.title")}</h1>
           <div className="mt-8 grid gap-4">
             <Field htmlFor="email" label={t("admin.login.email")}>
-              <Input
-                id="email"
-                name="email"
-                placeholder={t("admin.login.email")}
-                type="email"
-              />
+              <Input id="email" name="email" placeholder={t("admin.login.email")} type="email" />
             </Field>
             <Field htmlFor="password" label={t("admin.login.password")}>
               <Input

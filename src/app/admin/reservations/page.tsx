@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import type { Prisma, ReservationBookingMode, ReservationStatus } from "@prisma/client";
 import { CalendarCheck2, ChevronLeft, ChevronRight, MessageCircle, UsersRound } from "lucide-react";
 import Link from "next/link";
@@ -9,17 +10,17 @@ import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
 import { Button } from "@/components/ui/Button";
 import { Table, TBody, Td, THead, Th, Tr } from "@/components/ui/Table";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants/admin-pages";
 import { db } from "@/lib/db";
 import { formatDate, waLink } from "@/lib/format";
 import { formatText, reservationTypeLabel, statusLabel, t } from "@/lib/i18n";
+import { requirePagePermission } from "@/lib/rbac-page";
 import {
   bookingModeLabel,
   checkReservationCapacity,
   type ReservationCapacityCheck,
 } from "@/lib/reservations";
 import { deleteReservation, updateStatus } from "./actions";
-
-const PAGE_SIZE = 10;
 
 function getValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -51,6 +52,8 @@ export default async function Page({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.reservation.list);
+  if (denied) return denied;
   const params = await searchParams;
   const q = getValue(params.q)?.trim() || "";
   const dateFrom = getValue(params.dateFrom) || "";
@@ -101,14 +104,14 @@ export default async function Page({
       db.reservationRequest.count({ where: { reservationDate: today } }),
     ]);
 
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_PAGE_SIZE.reservations));
   const safePage = Math.min(currentPage, totalPages);
   const reservations = await db.reservationRequest.findMany({
     where,
     include: { room: true },
     orderBy: [{ reservationDate: "desc" }, { reservationTime: "desc" }, { createdAt: "desc" }],
-    skip: (safePage - 1) * PAGE_SIZE,
-    take: PAGE_SIZE,
+    skip: (safePage - 1) * ADMIN_PAGE_SIZE.reservations,
+    take: ADMIN_PAGE_SIZE.reservations,
   });
   const capacityEntries: Array<[string, ReservationCapacityCheck]> = await Promise.all(
     reservations.map(async (reservation) => {
@@ -347,8 +350,10 @@ export default async function Page({
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="subtle text-sm">
               {formatText("admin.reservations.showing", {
-                from: String((safePage - 1) * PAGE_SIZE + (reservations.length ? 1 : 0)),
-                to: String((safePage - 1) * PAGE_SIZE + reservations.length),
+                from: String(
+                  (safePage - 1) * ADMIN_PAGE_SIZE.reservations + (reservations.length ? 1 : 0),
+                ),
+                to: String((safePage - 1) * ADMIN_PAGE_SIZE.reservations + reservations.length),
                 total: String(totalItems),
               })}
             </p>

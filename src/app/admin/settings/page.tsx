@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { Globe, MapPin, MessageCircle, Save, Trash2, UserRoundPlus } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Stagger, StaggerItem } from "@/components/motion/Motion";
@@ -5,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { requirePagePermission } from "@/lib/rbac-page";
 import {
   updateAdminContactsSettings,
   updateContactSettings,
@@ -47,6 +49,8 @@ function SectionHeader({
 }
 
 export default async function Page() {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.settings.detail);
+  if (denied) return denied;
   const [s, c, m, adminContacts] = await Promise.all([
     db.siteSetting.findFirst(),
     db.contactInfo.findFirst(),

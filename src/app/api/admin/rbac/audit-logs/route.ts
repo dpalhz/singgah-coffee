@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { RBAC_ACCESS } from "@/lib/constants/admin-access";
 import { db } from "@/lib/db";
-import { RBAC_ACCESS, authorizeAdminAccess } from "@/lib/rbac";
+import { authorizeAdminAccess } from "@/lib/rbac";
 
 export async function GET() {
   const denied = await authorizeAdminAccess(RBAC_ACCESS.auditLogList);

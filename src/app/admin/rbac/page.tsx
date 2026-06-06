@@ -5,13 +5,12 @@ import { Pagination } from "@/components/admin/Pagination";
 import { RbacSectionNav } from "@/components/admin/rbac/RbacSectionNav";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
+import { RBAC_ACCESS } from "@/lib/constants/admin-access";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants/admin-pages";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { ForbiddenError, RBAC_ACCESS, requirePermission } from "@/lib/rbac";
-
-const ROLE_PAGE_SIZE = 5;
-const AUDIT_PAGE_SIZE = 5;
+import { requirePagePermission } from "@/lib/rbac-page";
 
 function getValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -32,33 +31,8 @@ export default async function RbacDashboardPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  try {
-    await requirePermission(RBAC_ACCESS.dashboardView);
-  } catch (error) {
-    if (error instanceof ForbiddenError) {
-      return (
-        <AdminShell title={t("admin.rbac.title")}>
-          <div className="card grid max-w-2xl gap-4 p-6">
-            <p className="text-lg font-black">Akses ditolak</p>
-            <p className="subtle text-sm font-semibold">
-              Akun ini belum punya hak akses{" "}
-              <code className="rounded bg-[var(--surface)] px-1.5 py-0.5">
-                {RBAC_ACCESS.dashboardView}
-              </code>
-              .
-            </p>
-            <div>
-              <Button href="/admin/dashboard" variant="secondary">
-                Kembali ke dashboard
-              </Button>
-            </div>
-          </div>
-        </AdminShell>
-      );
-    }
-
-    throw error;
-  }
+  const denied = await requirePagePermission(RBAC_ACCESS.dashboardView);
+  if (denied) return denied;
   const params = await searchParams;
   const rolePage = Math.max(Number(getValue(params.rolePage) || "1") || 1, 1);
   const auditPage = Math.max(Number(getValue(params.auditPage) || "1") || 1, 1);
@@ -84,13 +58,13 @@ export default async function RbacDashboardPage({
           },
         },
         orderBy: { name: "asc" },
-        skip: (rolePage - 1) * ROLE_PAGE_SIZE,
-        take: ROLE_PAGE_SIZE,
+        skip: (rolePage - 1) * ADMIN_PAGE_SIZE.rbacSummaryRoles,
+        take: ADMIN_PAGE_SIZE.rbacSummaryRoles,
       }),
       db.auditLog.findMany({
         orderBy: { createdAt: "desc" },
-        skip: (auditPage - 1) * AUDIT_PAGE_SIZE,
-        take: AUDIT_PAGE_SIZE,
+        skip: (auditPage - 1) * ADMIN_PAGE_SIZE.rbacSummaryAuditLogs,
+        take: ADMIN_PAGE_SIZE.rbacSummaryAuditLogs,
       }),
     ]);
 
@@ -202,7 +176,7 @@ export default async function RbacDashboardPage({
             <Pagination
               currentPage={rolePage}
               getHref={(page) => buildSummaryHref("rolePage", page, currentParams)}
-              pageSize={ROLE_PAGE_SIZE}
+              pageSize={ADMIN_PAGE_SIZE.rbacSummaryRoles}
               totalItems={roleCount}
             />
           </div>
@@ -260,7 +234,7 @@ export default async function RbacDashboardPage({
             <Pagination
               currentPage={auditPage}
               getHref={(page) => buildSummaryHref("auditPage", page, currentParams)}
-              pageSize={AUDIT_PAGE_SIZE}
+              pageSize={ADMIN_PAGE_SIZE.rbacSummaryAuditLogs}
               totalItems={auditLogCount}
             />
           </div>

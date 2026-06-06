@@ -1,5 +1,6 @@
 "use server";
 
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { t } from "@/lib/i18n";
@@ -12,7 +13,7 @@ function panelToastUrl(message: string, type: "success" | "error" = "success") {
 }
 
 export async function updatePublicPanels(formData: FormData) {
-  await requirePermission("admin.panel.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.panel.edit);
   const saved = await savePublicPanels(formData);
 
   revalidatePath("/", "layout");

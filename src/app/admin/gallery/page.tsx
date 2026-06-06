@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import Link from "next/link";
 import { CalendarDays, EyeOff, ImageIcon, Images, ListOrdered, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -10,8 +11,11 @@ import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { deleteGalleryItem, toggleGalleryItemActive } from "./actions";
 import { InfiniteGalleryGrid } from "./InfiniteGalleryGrid";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function GalleryAdminPage() {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.gallery.list);
+  if (denied) return denied;
   const items = await db.galleryItem.findMany({
     orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
   });

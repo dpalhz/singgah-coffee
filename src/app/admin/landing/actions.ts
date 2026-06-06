@@ -1,5 +1,6 @@
 "use server";
 
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { t } from "@/lib/i18n";
@@ -19,7 +20,7 @@ function landingToastUrl(message: string, type: "success" | "error" = "success")
 }
 
 export async function updateLandingWidgets(formData: FormData) {
-  await requirePermission("admin.landing.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.landing.edit);
   const saved = await saveLandingWidgets(formData);
 
   revalidatePath("/");
@@ -37,7 +38,7 @@ export async function toggleLandingWidgetVisibility(
   widgetKey: LandingWidgetKey,
   isEnabled: boolean,
 ) {
-  await requirePermission("admin.landing.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.landing.edit);
   const saved = await setLandingWidgetVisibility(widgetKey, isEnabled);
 
   revalidatePath("/");
@@ -49,7 +50,7 @@ export async function toggleLandingWidgetVisibility(
 }
 
 export async function updateLandingWidgetOrder(widgetKeys: LandingWidgetKey[]) {
-  await requirePermission("admin.landing.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.landing.edit);
   const saved = await reorderLandingWidgets(widgetKeys);
 
   revalidatePath("/");
@@ -64,7 +65,7 @@ export async function updateLandingWidgetTemplate(
   widgetKey: LandingWidgetKey,
   templateKey: LandingWidgetTemplateKey,
 ) {
-  await requirePermission("admin.landing.edit");
+  await requirePermission(ADMIN_ACCESS_KEYS.landing.edit);
   const saved = await setLandingWidgetTemplate(widgetKey, templateKey);
 
   revalidatePath("/");

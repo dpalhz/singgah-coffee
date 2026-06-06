@@ -7,12 +7,12 @@ import { RbacSectionNav } from "@/components/admin/rbac/RbacSectionNav";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
+import { RBAC_ACCESS } from "@/lib/constants/admin-access";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants/admin-pages";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { RBAC_ACCESS, requirePermission } from "@/lib/rbac";
-
-const PAGE_SIZE = 20;
+import { requirePagePermission } from "@/lib/rbac-page";
 
 function getValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -37,7 +37,8 @@ export default async function AuditLogsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requirePermission(RBAC_ACCESS.auditLogList);
+  const denied = await requirePagePermission(RBAC_ACCESS.auditLogList);
+  if (denied) return denied;
   const params = await searchParams;
   const q = getValue(params.q)?.trim() || "";
   const targetType = getValue(params.targetType) || "";
@@ -66,8 +67,8 @@ export default async function AuditLogsPage({
     db.auditLog.findMany({
       where,
       orderBy: { createdAt: "desc" },
-      skip: (currentPage - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
+      skip: (currentPage - 1) * ADMIN_PAGE_SIZE.rbacAuditLogs,
+      take: ADMIN_PAGE_SIZE.rbacAuditLogs,
     }),
   ]);
 
@@ -177,7 +178,7 @@ export default async function AuditLogsPage({
         <Pagination
           currentPage={currentPage}
           getHref={(page) => buildPageHref(page, { q, targetType })}
-          pageSize={PAGE_SIZE}
+          pageSize={ADMIN_PAGE_SIZE.rbacAuditLogs}
           totalItems={totalItems}
         />
       </div>

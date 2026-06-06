@@ -3,60 +3,29 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import {
-  BookOpen,
-  CalendarDays,
-  ChartNoAxesColumn,
-  CircleHelp,
-  DoorOpen,
-  Eye,
-  Images,
-  LayoutTemplate,
-  LayoutGrid,
-  LogOut,
-  MessageSquareQuote,
-  Music4,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Settings,
-  ShieldCheck,
-  UtensilsCrossed,
-  X,
-} from "lucide-react";
+import { LogOut, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import clsx from "clsx";
 import { SinggahLogo } from "@/components/brand/SinggahLogo";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/Button";
-
-const items = [
-  { label: t("nav.dashboard"), href: "/admin/dashboard", icon: LayoutGrid },
-  { label: t("nav.menu"), href: "/admin/menu", icon: UtensilsCrossed },
-  { label: t("nav.liveMusic"), href: "/admin/live-music", icon: Music4 },
-  { label: t("nav.events"), href: "/admin/events", icon: CalendarDays },
-  { label: t("nav.reservation"), href: "/admin/reservations", icon: ChartNoAxesColumn },
-  { label: t("nav.rooms"), href: "/admin/rooms", icon: DoorOpen },
-  { label: t("gallery.eyebrow"), href: "/admin/gallery", icon: Images },
-  { label: t("admin.feedback.navLabel"), href: "/admin/feedback", icon: MessageSquareQuote },
-  { label: t("faq.eyebrow"), href: "/admin/faq", icon: CircleHelp },
-  { label: t("admin.landing.navLabel"), href: "/admin/landing", icon: LayoutTemplate },
-  { label: t("admin.panels.navLabel"), href: "/admin/panels", icon: Eye },
-  { label: t("nav.adminAccess"), href: "/admin/rbac", icon: ShieldCheck },
-  { label: t("nav.settings"), href: "/admin/settings", icon: Settings },
-  { label: t("nav.guide"), href: "/admin/guide", icon: BookOpen },
-] as const;
+import { ADMIN_NAV_ITEMS } from "@/lib/constants/admin-nav";
 
 export function AdminNav({
   collapsed,
   mobileOpen,
   onCloseMobile,
   onToggle,
+  permissionKeys,
 }: {
   collapsed: boolean;
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onToggle: () => void;
+  permissionKeys: string[];
 }) {
   const pathname = usePathname();
+  const permissionSet = new Set(permissionKeys);
+  const visibleItems = ADMIN_NAV_ITEMS.filter((item) => permissionSet.has(item.accessKey));
 
   return (
     <>
@@ -125,8 +94,9 @@ export function AdminNav({
           </div>
 
           <nav className="mt-5 grid min-h-0 flex-1 content-start gap-1.5 overflow-y-auto pr-1">
-            {items.map(({ label, href, icon: Icon }) => {
+            {visibleItems.map(({ labelKey, href, icon: Icon }) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);
+              const label = t(labelKey);
 
               return (
                 <Link

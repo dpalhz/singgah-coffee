@@ -10,11 +10,13 @@ import { Field, Input, Textarea } from "@/components/ui/Field";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { formatText, t } from "@/lib/i18n";
-import { RBAC_ACCESS, requirePermission } from "@/lib/rbac";
+import { RBAC_ACCESS } from "@/lib/constants/admin-access";
 import { updateModule, updateModulePermissions } from "../../actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function ModuleDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  await requirePermission(RBAC_ACCESS.moduleDetail);
+  const denied = await requirePagePermission(RBAC_ACCESS.moduleDetail);
+  if (denied) return denied;
   const { id } = await params;
 
   const [module, permissions] = await Promise.all([

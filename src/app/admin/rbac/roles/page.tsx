@@ -8,13 +8,13 @@ import { RbacCreateModal } from "@/components/admin/rbac/RbacCreateModal";
 import { RbacSectionNav } from "@/components/admin/rbac/RbacSectionNav";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
+import { RBAC_ACCESS } from "@/lib/constants/admin-access";
+import { ADMIN_PAGE_SIZE } from "@/lib/constants/admin-pages";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { RBAC_ACCESS, requirePermission } from "@/lib/rbac";
 import { createRole, deleteRole } from "../actions";
-
-const PAGE_SIZE = 10;
+import { requirePagePermission } from "@/lib/rbac-page";
 
 function getValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -34,7 +34,8 @@ export default async function RolesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requirePermission(RBAC_ACCESS.roleList);
+  const denied = await requirePagePermission(RBAC_ACCESS.roleList);
+  if (denied) return denied;
   const params = await searchParams;
   const q = getValue(params.q)?.trim() || "";
   const currentPage = Math.max(Number(getValue(params.page) || "1") || 1, 1);
@@ -61,8 +62,8 @@ export default async function RolesPage({
         },
       },
       orderBy: { name: "asc" },
-      skip: (currentPage - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
+      skip: (currentPage - 1) * ADMIN_PAGE_SIZE.rbacRoles,
+      take: ADMIN_PAGE_SIZE.rbacRoles,
     }),
   ]);
 
@@ -175,7 +176,7 @@ export default async function RolesPage({
           <Pagination
             currentPage={currentPage}
             getHref={(page) => buildPageHref(page, { q })}
-            pageSize={PAGE_SIZE}
+            pageSize={ADMIN_PAGE_SIZE.rbacRoles}
             totalItems={totalItems}
           />
         </section>

@@ -1,3 +1,4 @@
+import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { EyeOff, ListOrdered, MessageSquareQuote, Plus, Star } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ClickableRow } from "@/components/admin/ClickableRow";
@@ -11,8 +12,11 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { deleteFeedback, toggleFeedbackActive, toggleFeedbackFeatured } from "./actions";
+import { requirePagePermission } from "@/lib/rbac-page";
 
 export default async function FeedbackAdminPage() {
+  const denied = await requirePagePermission(ADMIN_ACCESS_KEYS.feedback.list);
+  if (denied) return denied;
   const feedbacks = await db.customerFeedback.findMany({
     orderBy: [{ isFeatured: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
   });

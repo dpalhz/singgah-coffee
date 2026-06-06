@@ -27,11 +27,11 @@ Kelola jadwal musik live di café. Jadwal ditampilkan di halaman `/live-music` d
 
 ### Mengelola Status
 
-| Aksi | Fungsi |
-|------|--------|
-| Cancel | Batalkan jadwal (tidak tampil publik) |
-| Finish | Tandai sudah selesai tampil |
-| Restore | Kembalikan jadwal yang dibatalkan |
+| Aksi    | Fungsi                                |
+| ------- | ------------------------------------- |
+| Cancel  | Batalkan jadwal (tidak tampil publik) |
+| Finish  | Tandai sudah selesai tampil           |
+| Restore | Kembalikan jadwal yang dibatalkan     |
 
 ## Catatan Penting
 
