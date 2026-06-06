@@ -19,6 +19,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  ShieldCheck,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -33,14 +34,15 @@ const items = [
   { label: t("nav.liveMusic"), href: "/admin/live-music", icon: Music4 },
   { label: t("nav.events"), href: "/admin/events", icon: CalendarDays },
   { label: t("nav.reservation"), href: "/admin/reservations", icon: ChartNoAxesColumn },
-  { label: "Ruangan", href: "/admin/rooms", icon: DoorOpen },
+  { label: t("nav.rooms"), href: "/admin/rooms", icon: DoorOpen },
   { label: t("gallery.eyebrow"), href: "/admin/gallery", icon: Images },
   { label: t("admin.feedback.navLabel"), href: "/admin/feedback", icon: MessageSquareQuote },
   { label: t("faq.eyebrow"), href: "/admin/faq", icon: CircleHelp },
   { label: t("admin.landing.navLabel"), href: "/admin/landing", icon: LayoutTemplate },
   { label: t("admin.panels.navLabel"), href: "/admin/panels", icon: Eye },
+  { label: t("nav.adminAccess"), href: "/admin/rbac", icon: ShieldCheck },
   { label: t("nav.settings"), href: "/admin/settings", icon: Settings },
-  { label: "Panduan", href: "/admin/guide", icon: BookOpen },
+  { label: t("nav.guide"), href: "/admin/guide", icon: BookOpen },
 ] as const;
 
 export function AdminNav({
@@ -59,7 +61,7 @@ export function AdminNav({
   return (
     <>
       <button
-        aria-label="Tutup menu admin"
+        aria-label={t("nav.closeAdminMenu")}
         className={clsx(
           "fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden",
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
@@ -99,7 +101,7 @@ export function AdminNav({
             </Link>
 
             <Button
-              aria-label="Tutup menu admin"
+              aria-label={t("nav.closeAdminMenu")}
               onClick={onCloseMobile}
               prefix={<X className="h-4 w-4" />}
               size="icon"
@@ -107,7 +109,7 @@ export function AdminNav({
               className="shrink-0 text-[var(--muted)] hover:bg-[var(--surface)] lg:hidden"
             />
             <Button
-              aria-label={collapsed ? "Lebarkan sidebar" : "Kecilkan sidebar"}
+              aria-label={collapsed ? t("nav.expandSidebar") : t("nav.collapseSidebar")}
               onClick={onToggle}
               prefix={
                 collapsed ? (
@@ -122,7 +124,7 @@ export function AdminNav({
             />
           </div>
 
-          <nav className="mt-5 grid gap-1.5">
+          <nav className="mt-5 grid min-h-0 flex-1 content-start gap-1.5 overflow-y-auto pr-1">
             {items.map(({ label, href, icon: Icon }) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);
 

@@ -11,6 +11,11 @@ enum UserRole {
   SUPER_ADMIN
 }
 
+enum RolePermissionEffect {
+  ALLOW
+  DENY
+}
+
 enum EventStatus {
   UPCOMING
   ONGOING
@@ -58,7 +63,128 @@ model AdminUser {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
+  auditLogs       AuditLog[]      @relation("AuditActor")
+  roleAssignments AdminUserRole[]
+
   @@map("admin_users")
+}
+
+model Role {
+  id          String   @id @default(cuid()) @map("id")
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  modules     RoleModule[]
+  permissions RolePermission[]
+  users       AdminUserRole[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid()) @map("id")
+  name        String
+  description String?
+  accessKey   String   @unique @map("access_key")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  modules ModulePermission[]
+  roles   RolePermission[]
+
+  @@index([accessKey])
+  @@map("permissions")
+}
+
+model Module {
+  id          String   @id @default(cuid()) @map("id")
+  key         String   @unique
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  permissions ModulePermission[]
+  roles       RoleModule[]
+
+  @@map("modules")
+}
+
+model ModulePermission {
+  id           String @id @default(cuid()) @map("id")
+  moduleId     String @map("module_id")
+  permissionId String @map("permission_id")
+
+  module     Module     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([moduleId, permissionId])
+  @@index([permissionId])
+  @@map("module_permissions")
+}
+
+model RoleModule {
+  id       String @id @default(cuid()) @map("id")
+  roleId   String @map("role_id")
+  moduleId String @map("module_id")
+
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, moduleId])
+  @@index([moduleId])
+  @@map("role_modules")
+}
+
+model RolePermission {
+  id           String               @id @default(cuid()) @map("id")
+  roleId       String               @map("role_id")
+  permissionId String               @map("permission_id")
+  effect       RolePermissionEffect @default(ALLOW)
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model AdminUserRole {
+  id        String   @id @default(cuid()) @map("id")
+  userId    String   @map("user_id")
+  roleId    String   @map("role_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model AuditLog {
+  id            String   @id @default(cuid()) @map("id")
+  actorId       String?  @map("actor_id")
+  actorEmail    String?  @map("actor_email")
+  action        String
+  targetType    String   @map("target_type")
+  targetId      String?  @map("target_id")
+  previousValue Json?    @map("previous_value")
+  newValue      Json?    @map("new_value")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  actor AdminUser? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+  @@map("audit_logs")
 }
 
 model SiteSetting {

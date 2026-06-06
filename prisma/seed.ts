@@ -88,6 +88,207 @@ const landingWidgets = [
     isEnabled: true,
   },
 ];
+
+const rbacModules = [
+  {
+    key: "dashboard",
+    name: "Dashboard",
+    description: "Ringkasan metrik dan aktivitas operasional admin.",
+    permissions: [
+      ["Lihat Dashboard", "admin.dashboard.view", "Mengizinkan melihat dashboard admin."],
+    ],
+  },
+  {
+    key: "menu",
+    name: "Manajemen Menu",
+    description: "Kategori menu, item menu, harga, promo, dan ketersediaan.",
+    permissions: [
+      ["Lihat Daftar Menu", "admin.menu.list", "Mengizinkan melihat daftar menu."],
+      ["Lihat Detail Menu", "admin.menu.detail", "Mengizinkan melihat detail menu."],
+      ["Buat Menu", "admin.menu.create", "Mengizinkan membuat item dan kategori menu."],
+      ["Edit Menu", "admin.menu.edit", "Mengizinkan mengubah item dan kategori menu."],
+      ["Hapus Menu", "admin.menu.delete", "Mengizinkan menghapus item dan kategori menu."],
+    ],
+  },
+  {
+    key: "live-music",
+    name: "Manajemen Live Music",
+    description: "Jadwal live music rutin dan spesial.",
+    permissions: [
+      [
+        "Lihat Daftar Live Music",
+        "admin.live-music.list",
+        "Mengizinkan melihat daftar jadwal live music.",
+      ],
+      [
+        "Lihat Detail Live Music",
+        "admin.live-music.detail",
+        "Mengizinkan melihat detail jadwal live music.",
+      ],
+      ["Buat Live Music", "admin.live-music.create", "Mengizinkan membuat jadwal live music."],
+      ["Edit Live Music", "admin.live-music.edit", "Mengizinkan mengubah jadwal live music."],
+      ["Hapus Live Music", "admin.live-music.delete", "Mengizinkan menghapus jadwal live music."],
+    ],
+  },
+  {
+    key: "events",
+    name: "Manajemen Event",
+    description: "Event publik, halaman detail event, publikasi, dan media event.",
+    permissions: [
+      ["Lihat Daftar Event", "admin.event.list", "Mengizinkan melihat daftar event."],
+      ["Lihat Detail Event", "admin.event.detail", "Mengizinkan melihat detail event."],
+      ["Buat Event", "admin.event.create", "Mengizinkan membuat event."],
+      ["Edit Event", "admin.event.edit", "Mengizinkan mengubah event."],
+      ["Hapus Event", "admin.event.delete", "Mengizinkan menghapus event."],
+      ["Publikasi Event", "admin.event.publish", "Mengizinkan publikasi dan unpublikasi event."],
+    ],
+  },
+  {
+    key: "reservations",
+    name: "Manajemen Reservasi",
+    description: "Antrean reservasi, permintaan customer, dan perubahan status.",
+    permissions: [
+      ["Lihat Daftar Reservasi", "admin.reservation.list", "Mengizinkan melihat daftar reservasi."],
+      [
+        "Lihat Detail Reservasi",
+        "admin.reservation.detail",
+        "Mengizinkan melihat detail reservasi.",
+      ],
+      [
+        "Edit Reservasi",
+        "admin.reservation.edit",
+        "Mengizinkan mengubah status dan catatan reservasi.",
+      ],
+      ["Hapus Reservasi", "admin.reservation.delete", "Mengizinkan menghapus reservasi."],
+    ],
+  },
+  {
+    key: "rooms",
+    name: "Manajemen Ruangan",
+    description: "Ruangan, kapasitas, opsi booking, dan media ruangan.",
+    permissions: [
+      ["Lihat Daftar Ruangan", "admin.room.list", "Mengizinkan melihat daftar ruangan."],
+      ["Lihat Detail Ruangan", "admin.room.detail", "Mengizinkan melihat detail ruangan."],
+      ["Buat Ruangan", "admin.room.create", "Mengizinkan membuat ruangan."],
+      ["Edit Ruangan", "admin.room.edit", "Mengizinkan mengubah ruangan."],
+      ["Hapus Ruangan", "admin.room.delete", "Mengizinkan menghapus ruangan."],
+    ],
+  },
+  {
+    key: "gallery",
+    name: "Manajemen Galeri",
+    description: "Media galeri publik dan urutan tampil.",
+    permissions: [
+      ["Lihat Daftar Galeri", "admin.gallery.list", "Mengizinkan melihat daftar galeri."],
+      ["Lihat Detail Galeri", "admin.gallery.detail", "Mengizinkan melihat detail galeri."],
+      ["Buat Galeri", "admin.gallery.create", "Mengizinkan membuat item galeri."],
+      ["Edit Galeri", "admin.gallery.edit", "Mengizinkan mengubah item galeri."],
+      ["Hapus Galeri", "admin.gallery.delete", "Mengizinkan menghapus item galeri."],
+    ],
+  },
+  {
+    key: "feedback",
+    name: "Manajemen Feedback",
+    description: "Feedback dan testimoni customer.",
+    permissions: [
+      [
+        "Lihat Daftar Feedback",
+        "admin.feedback.list",
+        "Mengizinkan melihat daftar feedback customer.",
+      ],
+      ["Lihat Detail Feedback", "admin.feedback.detail", "Mengizinkan melihat detail feedback."],
+      ["Buat Feedback", "admin.feedback.create", "Mengizinkan membuat feedback."],
+      ["Edit Feedback", "admin.feedback.edit", "Mengizinkan mengubah feedback."],
+      ["Hapus Feedback", "admin.feedback.delete", "Mengizinkan menghapus feedback."],
+    ],
+  },
+  {
+    key: "faq",
+    name: "Manajemen FAQ",
+    description: "Pertanyaan dan jawaban yang sering ditanyakan.",
+    permissions: [
+      ["Lihat Daftar FAQ", "admin.faq.list", "Mengizinkan melihat daftar FAQ."],
+      ["Lihat Detail FAQ", "admin.faq.detail", "Mengizinkan melihat detail FAQ."],
+      ["Buat FAQ", "admin.faq.create", "Mengizinkan membuat FAQ."],
+      ["Edit FAQ", "admin.faq.edit", "Mengizinkan mengubah FAQ."],
+      ["Hapus FAQ", "admin.faq.delete", "Mengizinkan menghapus FAQ."],
+    ],
+  },
+  {
+    key: "landing",
+    name: "Manajemen Landing Page",
+    description: "Widget landing page, template, dan visibilitas.",
+    permissions: [
+      [
+        "Lihat Landing Page",
+        "admin.landing.detail",
+        "Mengizinkan melihat pengaturan landing page.",
+      ],
+      ["Edit Landing Page", "admin.landing.edit", "Mengizinkan mengubah widget landing page."],
+    ],
+  },
+  {
+    key: "panels",
+    name: "Manajemen Panel",
+    description: "Visibilitas dan urutan panel navigasi publik.",
+    permissions: [
+      ["Lihat Daftar Panel", "admin.panel.list", "Mengizinkan melihat daftar panel publik."],
+      ["Edit Panel", "admin.panel.edit", "Mengizinkan mengubah pengaturan panel publik."],
+    ],
+  },
+  {
+    key: "settings",
+    name: "Pengaturan",
+    description: "Pengaturan site, link sosial, kontak, embed peta, dan branding.",
+    permissions: [
+      ["Lihat Pengaturan", "admin.settings.detail", "Mengizinkan melihat pengaturan site."],
+      ["Edit Pengaturan", "admin.settings.edit", "Mengizinkan mengubah pengaturan site."],
+    ],
+  },
+  {
+    key: "rbac",
+    name: "Akses Admin",
+    description: "Role, hak akses, modul, penugasan user, dan log audit.",
+    permissions: [
+      [
+        "Lihat Ringkasan Akses Admin",
+        "admin.rbac.dashboard.view",
+        "Mengizinkan melihat ringkasan akses admin.",
+      ],
+      ["Lihat Daftar Role", "admin.rbac.role.list", "Mengizinkan melihat daftar role."],
+      ["Lihat Detail Role", "admin.rbac.role.detail", "Mengizinkan melihat detail role."],
+      ["Buat Role", "admin.rbac.role.create", "Mengizinkan membuat role."],
+      ["Edit Role", "admin.rbac.role.edit", "Mengizinkan mengubah role dan penugasan role."],
+      ["Hapus Role", "admin.rbac.role.delete", "Mengizinkan menghapus role."],
+      [
+        "Lihat Daftar Hak Akses",
+        "admin.rbac.permission.list",
+        "Mengizinkan melihat daftar hak akses.",
+      ],
+      [
+        "Lihat Detail Hak Akses",
+        "admin.rbac.permission.detail",
+        "Mengizinkan melihat detail hak akses.",
+      ],
+      ["Buat Hak Akses", "admin.rbac.permission.create", "Mengizinkan membuat hak akses."],
+      ["Edit Hak Akses", "admin.rbac.permission.edit", "Mengizinkan mengubah hak akses."],
+      ["Hapus Hak Akses", "admin.rbac.permission.delete", "Mengizinkan menghapus hak akses."],
+      ["Lihat Daftar Modul", "admin.rbac.module.list", "Mengizinkan melihat daftar modul."],
+      ["Lihat Detail Modul", "admin.rbac.module.detail", "Mengizinkan melihat detail modul."],
+      ["Buat Modul", "admin.rbac.module.create", "Mengizinkan membuat modul."],
+      ["Edit Modul", "admin.rbac.module.edit", "Mengizinkan mengubah modul dan bundle hak akses."],
+      ["Hapus Modul", "admin.rbac.module.delete", "Mengizinkan menghapus modul."],
+      [
+        "Lihat Akses User",
+        "admin.rbac.user-assignment.list",
+        "Mengizinkan melihat penugasan role user.",
+      ],
+      ["Edit Akses User", "admin.rbac.user-assignment.edit", "Mengizinkan memasang role ke user."],
+      ["Lihat Log Audit", "admin.rbac.audit-log.list", "Mengizinkan melihat log audit akses."],
+    ],
+  },
+] as const;
+
 const customerFeedbacks = [
   {
     customerName: "Dilla Putri",
@@ -187,6 +388,113 @@ const customerFeedbacks = [
   },
 ];
 
+async function seedRbac() {
+  const permissionByAccessKey = new Map<string, { id: string }>();
+  const moduleByKey = new Map<string, { id: string }>();
+
+  for (const moduleSeed of rbacModules) {
+    const rbacModule = await prisma.module.upsert({
+      where: { key: moduleSeed.key },
+      update: {
+        name: moduleSeed.name,
+        description: moduleSeed.description,
+      },
+      create: {
+        key: moduleSeed.key,
+        name: moduleSeed.name,
+        description: moduleSeed.description,
+      },
+      select: { id: true },
+    });
+
+    moduleByKey.set(moduleSeed.key, rbacModule);
+
+    const permissionIds: string[] = [];
+    for (const [name, accessKey, description] of moduleSeed.permissions) {
+      const permission = await prisma.permission.upsert({
+        where: { accessKey },
+        update: { name, description },
+        create: { name, accessKey, description },
+        select: { id: true },
+      });
+      permissionByAccessKey.set(accessKey, permission);
+      permissionIds.push(permission.id);
+    }
+
+    await prisma.modulePermission.deleteMany({ where: { moduleId: rbacModule.id } });
+    if (permissionIds.length) {
+      await prisma.modulePermission.createMany({
+        data: permissionIds.map((permissionId) => ({
+          moduleId: rbacModule.id,
+          permissionId,
+        })),
+        skipDuplicates: true,
+      });
+    }
+  }
+
+  const exampleRoles = [
+    {
+      name: "Event Admin",
+      description: "Can manage event content except deleting events.",
+      moduleKeys: ["events"],
+      deniedAccessKeys: ["admin.event.delete"],
+    },
+    {
+      name: "Content Manager",
+      description: "Can manage public-facing content modules.",
+      moduleKeys: ["menu", "gallery", "faq", "landing", "panels"],
+      deniedAccessKeys: [],
+    },
+    {
+      name: "Customer Support",
+      description: "Can handle reservations and review customer feedback.",
+      moduleKeys: ["reservations", "feedback"],
+      deniedAccessKeys: ["admin.feedback.delete", "admin.reservation.delete"],
+    },
+  ];
+
+  for (const roleSeed of exampleRoles) {
+    const existing = await prisma.role.findUnique({
+      where: { name: roleSeed.name },
+      select: { id: true },
+    });
+    if (existing) continue;
+
+    const role = await prisma.role.create({
+      data: {
+        name: roleSeed.name,
+        description: roleSeed.description,
+      },
+      select: { id: true },
+    });
+
+    const moduleIds = roleSeed.moduleKeys
+      .map((key) => moduleByKey.get(key)?.id)
+      .filter(Boolean) as string[];
+
+    if (moduleIds.length) {
+      await prisma.roleModule.createMany({
+        data: moduleIds.map((moduleId) => ({ roleId: role.id, moduleId })),
+      });
+    }
+
+    const denyPermissionIds = roleSeed.deniedAccessKeys
+      .map((accessKey) => permissionByAccessKey.get(accessKey)?.id)
+      .filter(Boolean) as string[];
+
+    if (denyPermissionIds.length) {
+      await prisma.rolePermission.createMany({
+        data: denyPermissionIds.map((permissionId) => ({
+          roleId: role.id,
+          permissionId,
+          effect: "DENY",
+        })),
+      });
+    }
+  }
+}
+
 async function main() {
   const passwordHash = await bcrypt.hash("Password@123", 12);
   await prisma.adminUser.upsert({
@@ -199,6 +507,7 @@ async function main() {
       role: "SUPER_ADMIN",
     },
   });
+  await seedRbac();
   await prisma.siteSetting.deleteMany();
   await prisma.siteSetting.create({
     data: {

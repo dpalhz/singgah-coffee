@@ -1,8 +1,8 @@
 "use server";
 import type { LiveMusicScheduleType } from "@prisma/client";
-import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatText, t, type TranslationKey } from "@/lib/i18n";
+import { requirePermission } from "@/lib/rbac";
 import { saveUploadedImage } from "@/lib/upload";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -126,7 +126,7 @@ function buildSchedulePayload(formData: FormData, posterUrl: string) {
 }
 
 export async function createSchedule(formData: FormData) {
-  await requireAdmin();
+  await requirePermission("admin.live-music.create");
   const performerName = String(formData.get("performerName") || "").trim();
   const scheduleType = getScheduleType(formData.get("scheduleType"));
   const uploadedPosterUrl = await uploadPoster(formData.get("poster"), performerName);
@@ -208,7 +208,7 @@ export async function createSchedule(formData: FormData) {
 }
 
 export async function updateSchedule(id: string, formData: FormData) {
-  await requireAdmin();
+  await requirePermission("admin.live-music.edit");
   const current = await db.liveMusicSchedule.findUnique({
     where: { id },
     select: { posterUrl: true, scheduleType: true },
@@ -301,19 +301,19 @@ export async function updateSchedule(id: string, formData: FormData) {
 }
 
 export async function cancelSchedule(id: string) {
-  await requireAdmin();
+  await requirePermission("admin.live-music.edit");
   await db.liveMusicSchedule.update({ where: { id }, data: { status: "CANCELLED" } });
   revalidateLiveMusic();
 }
 
 export async function finishSchedule(id: string) {
-  await requireAdmin();
+  await requirePermission("admin.live-music.edit");
   await db.liveMusicSchedule.update({ where: { id }, data: { status: "FINISHED" } });
   revalidateLiveMusic();
 }
 
 export async function restoreSchedule(id: string) {
-  await requireAdmin();
+  await requirePermission("admin.live-music.edit");
   const schedule = await db.liveMusicSchedule.findUnique({
     where: { id },
     select: { scheduleType: true, scheduleDate: true, weekday: true, startTime: true, endTime: true },

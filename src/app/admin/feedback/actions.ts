@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { requirePermission } from "@/lib/rbac";
 import { saveUploadedImage } from "@/lib/upload";
 
 function toastUrl(pathname: string, message: string, type: "success" | "error" = "success") {
@@ -48,7 +48,7 @@ function revalidateFeedback(id?: string) {
 }
 
 export async function createFeedback(formData: FormData) {
-  await requireAdmin();
+  await requirePermission("admin.feedback.create");
   const customerName = String(formData.get("customerName") || "").trim();
   const quote = String(formData.get("quote") || "").trim();
 
@@ -82,7 +82,7 @@ export async function createFeedback(formData: FormData) {
 }
 
 export async function updateFeedback(id: string, formData: FormData) {
-  await requireAdmin();
+  await requirePermission("admin.feedback.edit");
   const current = await db.customerFeedback.findUnique({ where: { id }, select: { id: true } });
   if (!current) redirect("/admin/feedback");
 
@@ -123,14 +123,14 @@ export async function updateFeedback(id: string, formData: FormData) {
 }
 
 export async function deleteFeedback(id: string) {
-  await requireAdmin();
+  await requirePermission("admin.feedback.delete");
   await db.customerFeedback.delete({ where: { id } });
   revalidateFeedback(id);
   redirect(toastUrl("/admin/feedback", t("admin.feedback.toast.deleted")));
 }
 
 export async function toggleFeedbackActive(id: string, _isActive?: boolean) {
-  await requireAdmin();
+  await requirePermission("admin.feedback.edit");
   const feedback = await db.customerFeedback.findUniqueOrThrow({
     where: { id },
     select: { isActive: true },
@@ -140,7 +140,7 @@ export async function toggleFeedbackActive(id: string, _isActive?: boolean) {
 }
 
 export async function toggleFeedbackFeatured(id: string, _isFeatured?: boolean) {
-  await requireAdmin();
+  await requirePermission("admin.feedback.edit");
   const feedback = await db.customerFeedback.findUniqueOrThrow({
     where: { id },
     select: { isFeatured: true },

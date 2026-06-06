@@ -5,47 +5,98 @@ import { ChevronDown, Search } from "lucide-react";
 import clsx from "clsx";
 import { GUIDE_MODULES, type GuideModule } from "./guide-content";
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function renderMermaidDiagram(code: string): string {
+  const lines = code
+    .trim()
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const nodes = new Map<string, string>();
+  const edges: Array<{ from: string; label?: string; to: string }> = [];
+
+  for (const line of lines) {
+    const nodeMatch = line.match(/^([A-Za-z0-9_]+)\[([^\]]+)\]$/);
+    if (nodeMatch) {
+      nodes.set(nodeMatch[1], nodeMatch[2]);
+      continue;
+    }
+
+    const edgeMatch = line.match(/^([A-Za-z0-9_]+)\s+(-->|-\.\s*(.*?)\s*\.->)\s+([A-Za-z0-9_]+)$/);
+    if (edgeMatch) {
+      edges.push({ from: edgeMatch[1], label: edgeMatch[3], to: edgeMatch[4] });
+    }
+  }
+
+  if (!nodes.size || !edges.length) {
+    return `<pre class="my-4 overflow-x-auto rounded-lg bg-[var(--surface)] p-4 text-sm leading-relaxed font-mono"><code>${escapeHtml(code.trim())}</code></pre>`;
+  }
+
+  const nodeCards = Array.from(nodes.entries())
+    .map(
+      ([id, label]) =>
+        `<div class="border-line rounded-lg border bg-[var(--card)] p-3 shadow-sm"><p class="text-xs font-black uppercase tracking-wider text-[var(--muted)]">${escapeHtml(id)}</p><p class="mt-1 text-sm font-black">${escapeHtml(label)}</p></div>`,
+    )
+    .join("");
+
+  const edgeRows = edges
+    .map(({ from, label, to }) => {
+      const fromLabel = nodes.get(from) ?? from;
+      const toLabel = nodes.get(to) ?? to;
+      return `<div class="border-line flex flex-wrap items-center gap-2 rounded-lg border bg-[var(--surface)] px-3 py-2 text-sm font-bold"><span>${escapeHtml(fromLabel)}</span><span class="text-[var(--accent)]">→</span>${label ? `<span class="rounded-full bg-[var(--card)] px-2 py-0.5 text-xs text-[var(--muted)]">${escapeHtml(label)}</span><span class="text-[var(--accent)]">→</span>` : ""}<span>${escapeHtml(toLabel)}</span></div>`;
+    })
+    .join("");
+
+  return `<div class="border-line my-5 rounded-xl border bg-[color-mix(in_srgb,var(--surface)_70%,var(--card))] p-4"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-black uppercase tracking-wider text-[var(--accent)]">Diagram Alur</p><span class="rounded-full bg-[var(--card)] px-2 py-1 text-[10px] font-black text-[var(--muted)]">Mermaid</span></div><div class="grid gap-3 md:grid-cols-2">${nodeCards}</div><div class="mt-4 grid gap-2">${edgeRows}</div><details class="mt-4"><summary class="cursor-pointer text-xs font-black text-[var(--muted)]">Lihat source Mermaid</summary><pre class="mt-2 overflow-x-auto rounded-lg bg-[var(--card)] p-3 text-xs leading-relaxed font-mono"><code>${escapeHtml(code.trim())}</code></pre></details></div>`;
+}
+
 function parseMarkdown(md: string): string {
   let html = md;
 
-  html = html.replace(/```([^`]*?)```/gs, (_, code) => {
-    return `<pre class="my-4 overflow-x-auto rounded-lg bg-[var(--surface)] p-4 text-sm leading-relaxed font-mono"><code>${(code as string).trim()}</code></pre>`;
+  html = html.replace(/```([A-Za-z0-9_-]+)?\n([\s\S]*?)```/g, (_, language, code) => {
+    if (language === "mermaid") return renderMermaidDiagram(code as string);
+    return `<pre class="my-4 overflow-x-auto rounded-lg bg-[var(--surface)] p-4 text-sm leading-relaxed font-mono"><code>${escapeHtml((code as string).trim())}</code></pre>`;
   });
 
-  html = html.replace(
-    /^\|(.+)\|\s*\n\|[-| :]+\|\s*\n((?:\|.+\|\s*\n?)*)/gm,
-    (_, header, body) => {
-      const headers = (header as string)
-        .split("|")
-        .map((h) => h.trim())
-        .filter(Boolean);
-      const rows = (body as string)
-        .trim()
-        .split("\n")
-        .map((row) =>
-          row
-            .split("|")
-            .map((c) => c.trim())
-            .filter(Boolean),
-        );
+  html = html.replace(/^\|(.+)\|\s*\n\|[-| :]+\|\s*\n((?:\|.+\|\s*\n?)*)/gm, (_, header, body) => {
+    const headers = (header as string)
+      .split("|")
+      .map((h) => h.trim())
+      .filter(Boolean);
+    const rows = (body as string)
+      .trim()
+      .split("\n")
+      .map((row) =>
+        row
+          .split("|")
+          .map((c) => c.trim())
+          .filter(Boolean),
+      );
 
-      let table = '<div class="my-4 overflow-x-auto"><table class="w-full text-sm">';
-      table += "<thead><tr>";
-      for (const h of headers) {
-        table += `<th class="border-line border-b px-3 py-2 text-left text-xs font-bold uppercase tracking-wider">${h}</th>`;
+    let table = '<div class="my-4 overflow-x-auto"><table class="w-full text-sm">';
+    table += "<thead><tr>";
+    for (const h of headers) {
+      table += `<th class="border-line border-b px-3 py-2 text-left text-xs font-bold uppercase tracking-wider">${h}</th>`;
+    }
+    table += "</tr></thead><tbody>";
+    for (const row of rows) {
+      table += '<tr class="hover:bg-[var(--surface)]">';
+      for (const cell of row) {
+        table += `<td class="border-line border-b px-3 py-2">${cell}</td>`;
       }
-      table += "</tr></thead><tbody>";
-      for (const row of rows) {
-        table += '<tr class="hover:bg-[var(--surface)]">';
-        for (const cell of row) {
-          table += `<td class="border-line border-b px-3 py-2">${cell}</td>`;
-        }
-        table += "</tr>";
-      }
-      table += "</tbody></table></div>";
-      return table;
-    },
-  );
+      table += "</tr>";
+    }
+    table += "</tbody></table></div>";
+    return table;
+  });
 
   html = html.replace(/^### (.+)$/gm, '<h3 class="mt-8 mb-3 text-base font-black">$1</h3>');
   html = html.replace(/^## (.+)$/gm, '<h2 class="mt-10 mb-4 text-lg font-black">$1</h2>');
@@ -56,11 +107,11 @@ function parseMarkdown(md: string): string {
     '<code class="rounded bg-[var(--surface)] px-1.5 py-0.5 text-xs font-mono">$1</code>',
   );
   html = html.replace(/^- (.+)$/gm, '<li class="ml-4 list-disc text-sm leading-7">$1</li>');
-  html = html.replace(/((?:<li class="ml-4 list-disc[^>]*>.*<\/li>\s*)+)/g, '<ul class="my-3">$1</ul>');
   html = html.replace(
-    /^\d+\. (.+)$/gm,
-    '<li class="ml-4 list-decimal text-sm leading-7">$1</li>',
+    /((?:<li class="ml-4 list-disc[^>]*>.*<\/li>\s*)+)/g,
+    '<ul class="my-3">$1</ul>',
   );
+  html = html.replace(/^\d+\. (.+)$/gm, '<li class="ml-4 list-decimal text-sm leading-7">$1</li>');
   html = html.replace(
     /((?:<li class="ml-4 list-decimal[^>]*>.*<\/li>\s*)+)/g,
     '<ol class="my-3">$1</ol>',
@@ -136,7 +187,7 @@ export function GuideViewer() {
               <ActiveIcon className="text-accent h-4.5 w-4.5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
+              <p className="text-xs font-bold tracking-wider text-[var(--accent)] uppercase">
                 Panduan Modul
               </p>
               <p className="text-sm font-black">{activeModule.label}</p>
@@ -231,10 +282,7 @@ export function GuideViewer() {
       </div>
 
       {/* Guide Content */}
-      <div
-        ref={contentRef}
-        className="border-line rounded-xl border bg-[var(--card)] p-6 sm:p-8"
-      >
+      <div ref={contentRef} className="border-line rounded-xl border bg-[var(--card)] p-6 sm:p-8">
         <div dangerouslySetInnerHTML={{ __html: html }} />
       </div>
     </div>

@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { requirePermission } from "@/lib/rbac";
 
 function toastUrl(pathname: string, message: string, type: "success" | "error" = "success") {
   const params = new URLSearchParams({ toast: message, toastType: type });
@@ -26,7 +26,7 @@ function revalidateFaq(id?: string) {
 }
 
 export async function createFaq(formData: FormData) {
-  await requireAdmin();
+  await requirePermission("admin.faq.create");
   const question = String(formData.get("question") || "").trim();
   const answer = String(formData.get("answer") || "").trim();
 
@@ -49,7 +49,7 @@ export async function createFaq(formData: FormData) {
 }
 
 export async function updateFaq(id: string, formData: FormData) {
-  await requireAdmin();
+  await requirePermission("admin.faq.edit");
   const current = await db.faq.findUnique({ where: { id }, select: { id: true } });
   if (!current) redirect("/admin/faq");
 
@@ -78,14 +78,14 @@ export async function updateFaq(id: string, formData: FormData) {
 }
 
 export async function deleteFaq(id: string) {
-  await requireAdmin();
+  await requirePermission("admin.faq.delete");
   await db.faq.delete({ where: { id } });
   revalidateFaq(id);
   redirect(toastUrl("/admin/faq", t("admin.faq.toast.deleted")));
 }
 
 export async function toggleFaqActive(id: string, _isActive?: boolean) {
-  await requireAdmin();
+  await requirePermission("admin.faq.edit");
   const faq = await db.faq.findUniqueOrThrow({ where: { id }, select: { isActive: true } });
   await db.faq.update({ where: { id }, data: { isActive: !faq.isActive } });
   revalidateFaq(id);

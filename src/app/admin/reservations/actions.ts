@@ -2,8 +2,8 @@
 import { ReservationStatus } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { requirePermission } from "@/lib/rbac";
 import { checkReservationCapacity } from "@/lib/reservations";
 
 const BOOKING_MODES = ["SHARED", "PRIVATE", "CUSTOM"] as const;
@@ -17,7 +17,7 @@ function redirectWithToast(message: string, type: "success" | "error" = "success
 }
 
 export async function updateStatus(id: string, status: ReservationStatus) {
-  await requireAdmin();
+  await requirePermission("admin.reservation.edit");
   if (status === "CONFIRMED") {
     const reservation = await db.reservationRequest.findUnique({
       where: { id },
@@ -55,14 +55,14 @@ export async function updateStatus(id: string, status: ReservationStatus) {
 }
 
 export async function deleteReservation(id: string) {
-  await requireAdmin();
+  await requirePermission("admin.reservation.delete");
   await db.reservationRequest.delete({ where: { id } });
   revalidatePath("/admin/reservations");
   redirectWithToast("Reservasi berhasil dihapus.");
 }
 
 export async function updateReservationDetails(id: string, formData: FormData) {
-  await requireAdmin();
+  await requirePermission("admin.reservation.edit");
   const bookingMode = String(formData.get("bookingMode") || "SHARED");
   const peopleCount = Number(formData.get("peopleCount") || 1);
   const roomId = String(formData.get("roomId") || "") || null;

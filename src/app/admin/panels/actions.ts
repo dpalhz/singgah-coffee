@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { PUBLIC_PANEL_DEFINITIONS, savePublicPanels } from "@/lib/public-panels";
+import { requirePermission } from "@/lib/rbac";
 
 function panelToastUrl(message: string, type: "success" | "error" = "success") {
   const params = new URLSearchParams({ toast: message, toastType: type });
@@ -12,7 +12,7 @@ function panelToastUrl(message: string, type: "success" | "error" = "success") {
 }
 
 export async function updatePublicPanels(formData: FormData) {
-  await requireAdmin();
+  await requirePermission("admin.panel.edit");
   const saved = await savePublicPanels(formData);
 
   revalidatePath("/", "layout");

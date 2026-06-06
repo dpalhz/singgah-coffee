@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { requirePermission } from "@/lib/rbac";
 import { saveUploadedImage } from "@/lib/upload";
 
 function slugify(text: string) {
@@ -104,7 +104,7 @@ async function ensureUniqueSlug(name: string, excludeId?: string) {
 }
 
 export async function createRoom(formData: FormData) {
-  await requireAdmin();
+  await requirePermission("admin.room.create");
   const name = String(formData.get("name") || "").trim();
   if (!name) redirect(toastUrl("/admin/rooms/new", "Nama ruangan wajib diisi.", "error"));
 
@@ -151,7 +151,7 @@ export async function createRoom(formData: FormData) {
 }
 
 export async function updateRoom(id: string, formData: FormData) {
-  await requireAdmin();
+  await requirePermission("admin.room.edit");
   const current = await db.room.findUnique({ where: { id }, select: { name: true, imageUrl: true } });
   if (!current) redirect("/admin/rooms");
 
@@ -221,14 +221,14 @@ export async function updateRoom(id: string, formData: FormData) {
 }
 
 export async function deleteRoom(id: string) {
-  await requireAdmin();
+  await requirePermission("admin.room.delete");
   await db.room.delete({ where: { id } });
   revalidateRooms(id);
   redirect(toastUrl("/admin/rooms", "Ruangan berhasil dihapus."));
 }
 
 export async function toggleRoomAvailability(id: string, _isAvailable?: boolean) {
-  await requireAdmin();
+  await requirePermission("admin.room.edit");
   const room = await db.room.findUniqueOrThrow({ where: { id }, select: { isAvailable: true } });
   await db.room.update({ where: { id }, data: { isAvailable: !room.isAvailable } });
   revalidateRooms(id);

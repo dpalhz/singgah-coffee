@@ -20,6 +20,7 @@ export async function requireAdmin() {
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(8) });
 
 type AdminSessionUser = User & {
+  id?: string;
   role?: string;
 };
 
@@ -42,11 +43,21 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, user }) {
-      if (user) token.role = (user as AdminSessionUser).role;
+      if (user) {
+        token.role = (user as AdminSessionUser).role;
+        token.adminUserId = user.id;
+      }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
+        const adminUserId =
+          typeof token.adminUserId === "string"
+            ? token.adminUserId
+            : typeof token.sub === "string"
+              ? token.sub
+              : undefined;
+        if (adminUserId) (session.user as AdminSessionUser).id = adminUserId;
         (session.user as AdminSessionUser).role =
           typeof token.role === "string" ? token.role : undefined;
       }

@@ -10,9 +10,11 @@ import {
   MessageSquareQuote,
   Music4,
   Settings,
+  ShieldCheck,
   UtensilsCrossed,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 export type GuideModule = {
   slug: string;
@@ -466,6 +468,12 @@ Kontrol halaman mana saja yang tampil di navigasi website publik. Panel berfungs
 
 - Mematikan panel **hanya** menyembunyikan link — halaman tetap bisa diakses via URL.
 - Panel mempengaruhi widget landing page.`,
+  },
+  {
+    slug: "rbac",
+    label: t("admin.rbac.guide.label"),
+    icon: ShieldCheck,
+    content: t("admin.rbac.guide.content"),
   },
   {
     slug: "settings",
