@@ -1,9 +1,42 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { ChevronDown, Search } from "lucide-react";
+import type { ComponentType } from "react";
+import {
+  CalendarDays,
+  ChartNoAxesColumn,
+  ChevronDown,
+  CircleHelp,
+  DoorOpen,
+  Eye,
+  Images,
+  LayoutGrid,
+  LayoutTemplate,
+  MessageSquareQuote,
+  Music4,
+  Search,
+  Settings,
+  ShieldCheck,
+  UtensilsCrossed,
+} from "lucide-react";
 import clsx from "clsx";
-import { GUIDE_MODULES, type GuideModule } from "./guide-content";
+import type { GuideModule } from "./guide-content";
+
+const GUIDE_ICONS = {
+  calendar: CalendarDays,
+  chart: ChartNoAxesColumn,
+  help: CircleHelp,
+  door: DoorOpen,
+  eye: Eye,
+  images: Images,
+  grid: LayoutGrid,
+  template: LayoutTemplate,
+  feedback: MessageSquareQuote,
+  music: Music4,
+  settings: Settings,
+  shield: ShieldCheck,
+  menu: UtensilsCrossed,
+} satisfies Record<GuideModule["iconKey"], ComponentType<{ className?: string }>>;
 
 function escapeHtml(value: string): string {
   return value
@@ -125,16 +158,16 @@ function parseMarkdown(md: string): string {
   return html;
 }
 
-export function GuideViewer() {
-  const [activeSlug, setActiveSlug] = useState(GUIDE_MODULES[0].slug);
+export function GuideViewer({ modules }: { modules: GuideModule[] }) {
+  const [activeSlug, setActiveSlug] = useState(modules[0].slug);
   const [search, setSearch] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const activeModule = GUIDE_MODULES.find((m) => m.slug === activeSlug) ?? GUIDE_MODULES[0];
+  const activeModule = modules.find((m) => m.slug === activeSlug) ?? modules[0];
 
-  const filteredModules = GUIDE_MODULES.filter((m) =>
+  const filteredModules = modules.filter((m) =>
     m.label.toLowerCase().includes(search.toLowerCase()),
   );
 
@@ -168,7 +201,7 @@ export function GuideViewer() {
   }, []);
 
   const html = parseMarkdown(activeModule.content);
-  const ActiveIcon = activeModule.icon;
+  const ActiveIcon = GUIDE_ICONS[activeModule.iconKey];
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -221,7 +254,7 @@ export function GuideViewer() {
                   <p className="px-4 py-3 text-sm text-[var(--muted)]">Tidak ditemukan</p>
                 )}
                 {filteredModules.map((mod) => {
-                  const Icon = mod.icon;
+                  const Icon = GUIDE_ICONS[mod.iconKey];
                   const isActive = mod.slug === activeSlug;
                   return (
                     <button
@@ -259,8 +292,8 @@ export function GuideViewer() {
 
         {/* Quick Pills */}
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {GUIDE_MODULES.map((mod) => {
-            const Icon = mod.icon;
+          {modules.map((mod) => {
+            const Icon = GUIDE_ICONS[mod.iconKey];
             return (
               <button
                 key={mod.slug}

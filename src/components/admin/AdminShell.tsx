@@ -12,24 +12,16 @@ import { AdminNav } from "./AdminNav";
 const SIDEBAR_STATE_KEY = "singgah-admin-sidebar-collapsed";
 
 export function AdminShell({ title, children }: { title: string; children: React.ReactNode }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem(SIDEBAR_STATE_KEY) === "true";
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [sidebarPreferenceLoaded, setSidebarPreferenceLoaded] = useState(false);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      setCollapsed(window.localStorage.getItem(SIDEBAR_STATE_KEY) === "true");
-      setSidebarPreferenceLoaded(true);
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  useEffect(() => {
-    if (!sidebarPreferenceLoaded) return;
     if (window.localStorage.getItem(SIDEBAR_STATE_KEY) === String(collapsed)) return;
     window.localStorage.setItem(SIDEBAR_STATE_KEY, String(collapsed));
-  }, [collapsed, sidebarPreferenceLoaded]);
+  }, [collapsed]);
 
   return (
     <div

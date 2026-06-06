@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { RBAC_ACCESS, requirePermission } from "@/lib/rbac";
+import { ForbiddenError, RBAC_ACCESS, requirePermission } from "@/lib/rbac";
 
 const ROLE_PAGE_SIZE = 5;
 const AUDIT_PAGE_SIZE = 5;
@@ -32,7 +32,33 @@ export default async function RbacDashboardPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requirePermission(RBAC_ACCESS.dashboardView);
+  try {
+    await requirePermission(RBAC_ACCESS.dashboardView);
+  } catch (error) {
+    if (error instanceof ForbiddenError) {
+      return (
+        <AdminShell title={t("admin.rbac.title")}>
+          <div className="card grid max-w-2xl gap-4 p-6">
+            <p className="text-lg font-black">Akses ditolak</p>
+            <p className="subtle text-sm font-semibold">
+              Akun ini belum punya hak akses{" "}
+              <code className="rounded bg-[var(--surface)] px-1.5 py-0.5">
+                {RBAC_ACCESS.dashboardView}
+              </code>
+              .
+            </p>
+            <div>
+              <Button href="/admin/dashboard" variant="secondary">
+                Kembali ke dashboard
+              </Button>
+            </div>
+          </div>
+        </AdminShell>
+      );
+    }
+
+    throw error;
+  }
   const params = await searchParams;
   const rolePage = Math.max(Number(getValue(params.rolePage) || "1") || 1, 1);
   const auditPage = Math.max(Number(getValue(params.auditPage) || "1") || 1, 1);
