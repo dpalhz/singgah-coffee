@@ -15,11 +15,7 @@ import { db } from "@/lib/db";
 import { formatDate, waLink } from "@/lib/format";
 import { formatText, reservationTypeLabel, statusLabel, t } from "@/lib/i18n";
 import { requirePagePermission } from "@/lib/rbac-page";
-import {
-  bookingModeLabel,
-  checkReservationCapacity,
-  type ReservationCapacityCheck,
-} from "@/lib/reservations";
+import { bookingModeLabel, checkReservationCapacities } from "@/lib/reservations";
 import { deleteReservation, updateStatus } from "./actions";
 
 function getValue(value: string | string[] | undefined) {
@@ -113,21 +109,17 @@ export default async function Page({
     skip: (safePage - 1) * ADMIN_PAGE_SIZE.reservations,
     take: ADMIN_PAGE_SIZE.reservations,
   });
-  const capacityEntries: Array<[string, ReservationCapacityCheck]> = await Promise.all(
-    reservations.map(async (reservation) => {
-      const capacity = await checkReservationCapacity({
-        roomId: reservation.roomId,
-        reservationDate: reservation.reservationDate,
-        reservationTime: reservation.reservationTime,
-        peopleCount: reservation.peopleCount,
-        bookingMode: reservation.bookingMode,
-        excludeReservationId: reservation.id,
-      });
-
-      return [reservation.id, capacity];
-    }),
+  const capacityById = await checkReservationCapacities(
+    reservations.map((reservation) => ({
+      key: reservation.id,
+      roomId: reservation.roomId,
+      reservationDate: reservation.reservationDate,
+      reservationTime: reservation.reservationTime,
+      peopleCount: reservation.peopleCount,
+      bookingMode: reservation.bookingMode,
+      excludeReservationId: reservation.id,
+    })),
   );
-  const capacityById = new Map(capacityEntries);
   const filters = { q, dateFrom, dateTo, status, bookingMode, room: roomIds };
   const visiblePages = Array.from({ length: totalPages }, (_, index) => index + 1).filter(
     (page) => Math.abs(page - safePage) <= 2 || page === 1 || page === totalPages,
