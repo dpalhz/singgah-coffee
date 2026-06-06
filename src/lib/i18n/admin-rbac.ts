@@ -1,18 +1,18 @@
 export const adminRbacTranslations = {
-  "nav.adminAccess": "Akses Admin",
-  "admin.rbac.title": "Akses Admin",
+  "nav.adminAccess": "Manajemen Pengguna",
+  "admin.rbac.title": "Manajemen Pengguna",
   "admin.rbac.nav.summary": "Ringkasan",
   "admin.rbac.nav.roles": "Role",
   "admin.rbac.nav.permissions": "Hak Akses",
   "admin.rbac.nav.modules": "Modul",
-  "admin.rbac.nav.userAssignments": "Akses User",
+  "admin.rbac.nav.userAssignments": "Akun Admin",
   "admin.rbac.nav.auditLogs": "Log Audit",
   "admin.rbac.common.role": "role",
   "admin.rbac.common.module": "modul",
   "admin.rbac.common.permission": "hak akses",
   "admin.rbac.common.effectiveAccess": "akses efektif",
   "admin.rbac.common.override": "Akses Khusus",
-  "admin.rbac.common.user": "user",
+  "admin.rbac.common.user": "akun",
   "admin.rbac.common.system": "Sistem",
   "admin.rbac.common.none": "-",
   "admin.rbac.common.noModule": "Tanpa modul",
@@ -46,7 +46,7 @@ export const adminRbacTranslations = {
   "admin.rbac.common.countPermission": "{count} hak akses",
   "admin.rbac.common.countEffectiveAccess": "{count} akses efektif",
   "admin.rbac.common.countOverride": "{count} akses khusus",
-  "admin.rbac.common.countUser": "{count} user",
+  "admin.rbac.common.countUser": "{count} akun",
   "admin.rbac.common.closeModal": "Tutup modal",
   "admin.rbac.common.paginationSummary": "Menampilkan {from}-{to} dari {total} data",
   "admin.rbac.common.previousPage": "Halaman sebelumnya",
@@ -54,19 +54,19 @@ export const adminRbacTranslations = {
   "admin.rbac.dashboard.metric.roles": "Role",
   "admin.rbac.dashboard.metric.permissions": "Hak Akses",
   "admin.rbac.dashboard.metric.modules": "Modul",
-  "admin.rbac.dashboard.metric.adminUsers": "User Admin",
+  "admin.rbac.dashboard.metric.adminUsers": "Akun Admin",
   "admin.rbac.dashboard.metric.auditLogs": "Log Audit",
   "admin.rbac.dashboard.roleCoverage.title": "Cakupan Role",
   "admin.rbac.dashboard.roleCoverage.description":
     "Jumlah modul, akses khusus, dan user di setiap role.",
   "admin.rbac.dashboard.roleCoverage.manage": "Kelola role",
-  "admin.rbac.dashboard.audit.title": "Audit Akses Admin Terbaru",
+  "admin.rbac.dashboard.audit.title": "Audit Manajemen Pengguna Terbaru",
   "admin.rbac.dashboard.audit.description":
     "Perubahan terbaru pada role, modul, hak akses, dan penugasan.",
   "admin.rbac.dashboard.audit.viewLogs": "Lihat log",
   "admin.rbac.dashboard.emptyRoles": "Belum ada role.",
   "admin.rbac.dashboard.emptyLogs": "Belum ada log audit.",
-  "admin.rbac.roles.title": "Role Akses Admin",
+  "admin.rbac.roles.title": "Role Pengguna Admin",
   "admin.rbac.roles.listTitle": "Daftar Role",
   "admin.rbac.roles.listDescription":
     "Role mewarisi hak akses dari modul dan bisa disesuaikan per role.",
@@ -94,21 +94,21 @@ export const adminRbacTranslations = {
   "admin.rbac.roles.saveOverrides": "Simpan penyesuaian hak akses",
   "admin.rbac.roles.inheritedPermissions": "Hak Akses Bawaan",
   "admin.rbac.roles.effectivePermissions": "Hak Akses Efektif",
-  "admin.rbac.roles.installedUsers": "User Terpasang",
+  "admin.rbac.roles.installedUsers": "Akun Terpasang",
   "admin.rbac.roles.installedUsersDescription":
-    "User bisa punya beberapa role; akses efektif adalah gabungan dari semua role.",
+    "Satu akun bisa punya beberapa role; akses efektif adalah gabungan dari semua role.",
   "admin.rbac.roles.accountType": "Tipe Akun",
   "admin.rbac.roles.emptyInherited": "Belum ada akses bawaan.",
   "admin.rbac.roles.emptyAdded": "Belum ada akses tambahan.",
   "admin.rbac.roles.emptyRemoved": "Belum ada akses bawaan yang dihapus.",
   "admin.rbac.roles.emptyEffective": "Belum ada akses efektif.",
   "admin.rbac.roles.emptyRemovedPicker": "Pilih modul dulu untuk menghapus akses bawaan.",
-  "admin.rbac.roles.emptyUsers": "Belum ada user yang memakai role ini.",
+  "admin.rbac.roles.emptyUsers": "Belum ada akun yang memakai role ini.",
   "admin.rbac.roles.badgeInherited": "Bawaan",
   "admin.rbac.roles.badgeRemoved": "Dihapus",
   "admin.rbac.roles.badgeEffective": "Efektif",
   "admin.rbac.roles.badgeAdded": "Tambahan",
-  "admin.rbac.permissions.title": "Hak Akses Admin",
+  "admin.rbac.permissions.title": "Hak Akses Pengguna Admin",
   "admin.rbac.permissions.listTitle": "Daftar Hak Akses",
   "admin.rbac.permissions.listDescription":
     "Kelola access key eksplisit dan hubungkan ke modul sebagai bundle.",
@@ -126,7 +126,7 @@ export const adminRbacTranslations = {
   "admin.rbac.permissions.searchPlaceholder": "Cari hak akses",
   "admin.rbac.permissions.empty": "Hak akses tidak ditemukan.",
   "admin.rbac.permissions.idLabel": "ID: {id}",
-  "admin.rbac.modules.title": "Modul Akses Admin",
+  "admin.rbac.modules.title": "Modul Manajemen Pengguna",
   "admin.rbac.modules.listTitle": "Daftar Modul",
   "admin.rbac.modules.listDescription": "Modul adalah kumpulan hak akses yang bisa dipakai ulang.",
   "admin.rbac.modules.createTitle": "Buat Modul",
@@ -156,20 +156,35 @@ export const adminRbacTranslations = {
   "admin.rbac.modules.emptyPermissionBadge": "Belum masuk modul",
   "admin.rbac.modules.emptyCurrentPermissions": "Belum ada hak akses di modul ini.",
   "admin.rbac.modules.emptyRolesUsing": "Belum ada role yang memakai modul ini.",
-  "admin.rbac.userAssignments.title": "Akses User Admin",
-  "admin.rbac.userAssignments.heading": "Atur Role User Admin",
+  "admin.rbac.userAssignments.title": "Akun Admin",
+  "admin.rbac.userAssignments.heading": "Atur Role Akun Admin",
   "admin.rbac.userAssignments.description":
-    "User bisa punya beberapa role. Hak akses efektif adalah gabungan dari semua role.",
-  "admin.rbac.userAssignments.searchPlaceholder": "Cari user",
+    "Satu akun bisa punya beberapa role. Hak akses efektif adalah gabungan dari semua role.",
+  "admin.rbac.userAssignments.createTitle": "Buat Akun Admin",
+  "admin.rbac.userAssignments.createDescription":
+    "Super Admin dapat membuat akun admin biasa, lalu langsung memasang role awal.",
+  "admin.rbac.userAssignments.createTrigger": "Buat akun admin",
+  "admin.rbac.userAssignments.name": "Nama akun",
+  "admin.rbac.userAssignments.namePlaceholder": "Admin Operasional",
+  "admin.rbac.userAssignments.emailPlaceholder": "admin@example.com",
+  "admin.rbac.userAssignments.password": "Password",
+  "admin.rbac.userAssignments.confirmPassword": "Konfirmasi password",
+  "admin.rbac.userAssignments.passwordHint": "Minimal 8 karakter.",
+  "admin.rbac.userAssignments.initialRoles": "Role awal",
+  "admin.rbac.userAssignments.activeByDefault": "Akun aktif",
+  "admin.rbac.userAssignments.superAdminCreateHint":
+    "Akun yang dibuat dari UI selalu bertipe ADMIN. Akun Super Admin tetap hanya dibuat langsung dari database atau seed.",
+  "admin.rbac.userAssignments.saveUser": "Simpan akun admin",
+  "admin.rbac.userAssignments.searchPlaceholder": "Cari akun",
   "admin.rbac.userAssignments.inactive": "Tidak aktif",
   "admin.rbac.userAssignments.superAdminHint":
     "Super Admin melewati semua pengecekan akses dan tidak bisa dibuat dari UI.",
   "admin.rbac.userAssignments.assignedRoles": "Role Terpasang",
   "admin.rbac.userAssignments.effectivePermissions": "Hak Akses Efektif",
-  "admin.rbac.userAssignments.emptyRoles": "Buat role terlebih dahulu sebelum mengatur user.",
+  "admin.rbac.userAssignments.emptyRoles": "Buat role terlebih dahulu sebelum mengatur akun.",
   "admin.rbac.userAssignments.emptyEffective": "Belum ada hak akses efektif.",
-  "admin.rbac.userAssignments.emptyUsers": "User tidak ditemukan.",
-  "admin.rbac.audit.title": "Log Audit Akses Admin",
+  "admin.rbac.userAssignments.emptyUsers": "Akun tidak ditemukan.",
+  "admin.rbac.audit.title": "Log Audit Manajemen Pengguna",
   "admin.rbac.audit.historyTitle": "Riwayat Audit",
   "admin.rbac.audit.historyDescription":
     "Perubahan akses admin dicatat lengkap dengan aktor, target, nilai sebelum, dan nilai baru.",
@@ -188,7 +203,8 @@ export const adminRbacTranslations = {
   "admin.rbac.toast.permissionCreated": "Hak akses berhasil dibuat",
   "admin.rbac.toast.permissionSaved": "Hak akses berhasil disimpan",
   "admin.rbac.toast.permissionDeleted": "Hak akses berhasil dihapus",
-  "admin.rbac.toast.userRolesSaved": "Role user berhasil disimpan",
+  "admin.rbac.toast.adminUserCreated": "Akun admin berhasil dibuat",
+  "admin.rbac.toast.userRolesSaved": "Role akun berhasil disimpan",
   "admin.rbac.toast.auditPruned": "Log audit lama berhasil dibersihkan",
   "admin.rbac.error.roleNameRequired": "Nama role wajib diisi",
   "admin.rbac.error.moduleNameRequired": "Nama modul wajib diisi",
@@ -198,8 +214,17 @@ export const adminRbacTranslations = {
   "admin.rbac.error.accessKeyFormat": "Access key harus mengikuti format admin.fitur.aksi",
   "admin.rbac.error.accessKeySpecific":
     "Access key harus spesifik; hindari segmen crud atau manage",
-  "admin.rbac.guide.label": "Akses Admin",
-  "admin.rbac.guide.content": `# Akses Admin (Role & Hak Akses)
+  "admin.rbac.error.superAdminOnly": "Aksi ini hanya bisa dilakukan Super Admin",
+  "admin.rbac.error.adminUserNameRequired": "Nama akun wajib diisi",
+  "admin.rbac.error.adminUserEmailRequired": "Email akun wajib diisi",
+  "admin.rbac.error.adminUserEmailInvalid": "Format email tidak valid",
+  "admin.rbac.error.adminUserEmailExists": "Email akun admin sudah digunakan",
+  "admin.rbac.error.adminUserPasswordRequired": "Password wajib diisi",
+  "admin.rbac.error.adminUserConfirmPasswordRequired": "Konfirmasi password wajib diisi",
+  "admin.rbac.error.adminUserPasswordLength": "Password minimal 8 karakter",
+  "admin.rbac.error.adminUserPasswordMismatch": "Konfirmasi password tidak sama",
+  "admin.rbac.guide.label": "Manajemen Pengguna",
+  "admin.rbac.guide.content": `# Manajemen Pengguna (Role & Hak Akses)
 
 Akses admin digunakan untuk mengatur siapa boleh membuka halaman admin dan menjalankan aksi tertentu. Sistem ini memakai **role**, **hak akses**, dan **modul**.
 
@@ -208,7 +233,7 @@ Akses admin digunakan untuk mengatur siapa boleh membuka halaman admin dan menja
 | Istilah | Fungsi |
 |---------|--------|
 | Super Admin | Akun tertinggi. Tidak dibuat dari UI dan otomatis melewati semua pengecekan akses. |
-| Role | Kelompok akses untuk user admin, misalnya Event Admin atau Customer Support. |
+| Role | Kelompok akses untuk akun admin, misalnya Event Admin atau Customer Support. |
 | Hak Akses | Access key spesifik seperti \`admin.event.edit\` atau \`admin.reservation.delete\`. |
 | Modul | Bundle hak akses yang bisa dipasang ke role. |
 | Penyesuaian Hak Akses | Perubahan akses di level role setelah role mendapat modul. |
@@ -218,7 +243,7 @@ Akses admin digunakan untuk mengatur siapa boleh membuka halaman admin dan menja
 
 \`\`\`mermaid
 flowchart TD
-  USER[User Admin]
+  USER[Akun Admin]
   ROLE[Role]
   MODULE[Modul]
   MODULE_PERMISSION[Hak Akses Modul]
@@ -319,7 +344,7 @@ admin.event.manage
 
 ## Cara Membuat Role
 
-1. Buka **Admin → Akses Admin → Role**.
+1. Buka **Admin → Manajemen Pengguna → Role**.
 2. Isi **Nama role** dan **Deskripsi**.
 3. Klik **Buat role**.
 4. Masuk ke detail role.
@@ -328,7 +353,7 @@ admin.event.manage
 
 ## Cara Mengatur Modul
 
-1. Buka **Admin → Akses Admin → Modul**.
+1. Buka **Admin → Manajemen Pengguna → Modul**.
 2. Buat modul baru atau buka detail modul yang sudah ada.
 3. Pilih hak akses yang termasuk ke dalam modul tersebut.
 4. Klik **Simpan hak akses**.
@@ -342,7 +367,7 @@ Contoh:
 
 ## Cara Mengatur Hak Akses
 
-1. Buka **Admin → Akses Admin → Hak Akses**.
+1. Buka **Admin → Manajemen Pengguna → Hak Akses**.
 2. Isi nama, access key, dan deskripsi.
 3. Pilih modul terkait jika hak akses ini masuk ke bundle tertentu.
 4. Klik **Buat hak akses** atau **Simpan** pada data yang diedit.
@@ -417,10 +442,23 @@ Contoh mapping middleware:
 
 ## Cara Assign Role ke User
 
-1. Buka **Admin → Akses Admin → Akses User**.
-2. Cari user admin.
+1. Buka **Admin → Manajemen Pengguna → Akun Admin**.
+2. Cari akun admin.
 3. Pilih satu atau beberapa role.
 4. Klik **Simpan role**.
+
+## Cara Membuat Akun Admin
+
+Fitur ini hanya tersedia untuk Super Admin.
+
+1. Buka **Admin → Manajemen Pengguna → Akun Admin**.
+2. Klik **Buat akun admin**.
+3. Isi nama, email, password, dan konfirmasi password.
+4. Pilih role awal jika user langsung perlu akses tertentu.
+5. Pastikan status **Akun aktif** sesuai kebutuhan.
+6. Klik **Simpan akun admin**.
+
+Akun yang dibuat dari UI selalu bertipe **ADMIN**. Akun **Super Admin** tetap hanya dibuat langsung dari database atau seed.
 
 Catatan:
 
@@ -430,7 +468,7 @@ Catatan:
 
 ## Log Audit
 
-Setiap perubahan akses admin dicatat di **Admin → Akses Admin → Log Audit**.
+Setiap perubahan akses admin dicatat di **Admin → Manajemen Pengguna → Log Audit**.
 
 Yang dicatat:
 
@@ -439,11 +477,13 @@ Yang dicatat:
 - Modul dibuat, diubah, atau dihapus.
 - Modul dipasang ke role.
 - Penyesuaian hak akses role diubah.
+- Akun admin dibuat oleh Super Admin.
 - Role user diubah.
 
 ## Catatan Penting
 
 - Super Admin tidak boleh dibuat dari UI. Akun ini hanya dibuat langsung dari database atau seed.
+- Super Admin boleh membuat akun admin biasa dari UI.
 - Jangan pakai access key generik seperti \`crud\` atau \`manage\`.
 - Untuk fitur baru, buat access key terlebih dahulu, masukkan ke modul, lalu assign modul ke role.
 - Setelah assign modul ke role, tetap cek **Hak Akses Efektif** di detail role untuk memastikan hasil akhirnya benar.`,

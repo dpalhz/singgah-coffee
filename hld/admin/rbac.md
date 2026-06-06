@@ -27,9 +27,10 @@ Super Admin is the highest privilege level. Super Admin accounts are not created
 8. Admin can adjust role permissions after module assignment:
    - Add individual permissions outside the assigned modules.
    - Remove inherited permissions from assigned modules.
-9. Admin opens **Access Control → User Assignments** to assign one or more roles to an admin user.
-10. The system calculates user effective permissions from the union of all assigned roles.
-11. Every RBAC mutation is recorded in **Access Control → Audit Logs**.
+9. Super Admin can create a regular admin user from **Access Control → User Assignments**.
+10. Admin opens **Access Control → User Assignments** to assign one or more roles to an admin user.
+11. The system calculates user effective permissions from the union of all assigned roles.
+12. Every RBAC mutation is recorded in **Access Control → Audit Logs**.
 
 ### What It Can Do
 
@@ -39,6 +40,7 @@ Super Admin is the highest privilege level. Super Admin accounts are not created
 - Assign modules to roles.
 - Add individual permissions to roles.
 - Remove inherited permissions from roles.
+- Create regular admin users from the UI when the actor is Super Admin.
 - Assign multiple roles to one admin user.
 - Show inherited, added, removed, and effective permissions.
 - Show effective permissions for each admin user.
@@ -48,7 +50,7 @@ Super Admin is the highest privilege level. Super Admin accounts are not created
 ### What It Cannot Do
 
 - Create Super Admin from the UI.
-- Reset user passwords or create admin user accounts.
+- Reset user passwords.
 - Approve temporary access requests.
 - Schedule role activation or expiration.
 - Support tenant-specific access scopes.
@@ -336,7 +338,7 @@ sequenceDiagram
 | Permissions | `/admin/rbac/permissions` | Create, search, edit, and delete permission keys. |
 | Modules | `/admin/rbac/modules` | Create, search, edit, and delete modules. |
 | Module Detail | `/admin/rbac/modules/[id]` | Assign permissions to a module and view roles using it. |
-| User Assignments | `/admin/rbac/user-assignments` | Assign roles to admin users and view user effective permissions. |
+| User Assignments | `/admin/rbac/user-assignments` | Create regular admin users, assign roles to admin users, and view user effective permissions. |
 | Audit Logs | `/admin/rbac/audit-logs` | Inspect RBAC audit trail. |
 
 ---

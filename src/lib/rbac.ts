@@ -21,6 +21,7 @@ export const RBAC_ACCESS = {
   moduleEdit: "admin.rbac.module.edit",
   moduleDelete: "admin.rbac.module.delete",
   userAssignmentList: "admin.rbac.user-assignment.list",
+  userAssignmentCreate: "admin.rbac.user-assignment.create",
   userAssignmentEdit: "admin.rbac.user-assignment.edit",
   auditLogList: "admin.rbac.audit-log.list",
 } as const;

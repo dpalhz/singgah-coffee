@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
+import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { RBAC_ACCESS, auditRbacChange, requirePermission } from "@/lib/rbac";
@@ -28,6 +29,10 @@ function requiredText(formData: FormData, name: string, errorMessage: string) {
   const value = text(formData, name);
   if (!value) throw new Error(errorMessage);
   return value;
+}
+
+function optionalBoolean(formData: FormData, name: string) {
+  return formData.get(name) === "on";
 }
 
 function slugifyKey(value: string) {
@@ -489,6 +494,95 @@ export async function updateUserRoles(userId: string, formData: FormData) {
 
   revalidateRbac();
   redirect(rbacToastUrl("/admin/rbac/user-assignments", t("admin.rbac.toast.userRolesSaved")));
+}
+
+export async function createAdminUser(formData: FormData) {
+  const actor = await requirePermission(RBAC_ACCESS.userAssignmentCreate);
+  if (actor.role !== "SUPER_ADMIN") {
+    throw new Error(t("admin.rbac.error.superAdminOnly"));
+  }
+
+  const name = requiredText(formData, "name", t("admin.rbac.error.adminUserNameRequired"));
+  const email = requiredText(formData, "email", t("admin.rbac.error.adminUserEmailRequired"))
+    .toLowerCase()
+    .trim();
+  const password = requiredText(
+    formData,
+    "password",
+    t("admin.rbac.error.adminUserPasswordRequired"),
+  );
+  const confirmPassword = requiredText(
+    formData,
+    "confirmPassword",
+    t("admin.rbac.error.adminUserConfirmPasswordRequired"),
+  );
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error(t("admin.rbac.error.adminUserEmailInvalid"));
+  }
+
+  if (password.length < 8) {
+    throw new Error(t("admin.rbac.error.adminUserPasswordLength"));
+  }
+
+  if (password !== confirmPassword) {
+    throw new Error(t("admin.rbac.error.adminUserPasswordMismatch"));
+  }
+
+  const roleIds = ids(formData, "roleIds");
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  try {
+    const user = await db.$transaction(async (tx) => {
+      const createdUser = await tx.adminUser.create({
+        data: {
+          name,
+          email,
+          passwordHash,
+          role: "ADMIN",
+          isActive: optionalBoolean(formData, "isActive"),
+        },
+        select: { id: true, name: true, email: true, role: true, isActive: true },
+      });
+
+      if (roleIds.length) {
+        await tx.adminUserRole.createMany({
+          data: roleIds.map((roleId) => ({ userId: createdUser.id, roleId })),
+          skipDuplicates: true,
+        });
+      }
+
+      return createdUser;
+    });
+
+    const newValue = await db.adminUser.findUnique({
+      where: { id: user.id },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        isActive: true,
+        roleAssignments: { include: { role: { select: { id: true, name: true } } } },
+      },
+    });
+
+    await auditRbacChange({
+      actor,
+      action: "admin_user.created",
+      targetType: "admin_user",
+      targetId: user.id,
+      newValue,
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw new Error(t("admin.rbac.error.adminUserEmailExists"));
+    }
+    throw error;
+  }
+
+  revalidateRbac();
+  redirect(rbacToastUrl("/admin/rbac/user-assignments", t("admin.rbac.toast.adminUserCreated")));
 }
 
 export async function clearAuditLogs() {

@@ -1,14 +1,15 @@
-import { Search, ShieldCheck, Users } from "lucide-react";
+import { Plus, Search, ShieldCheck, Users } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { RbacCreateModal } from "@/components/admin/rbac/RbacCreateModal";
 import { RbacSectionNav } from "@/components/admin/rbac/RbacSectionNav";
 import { SearchableCheckboxList } from "@/components/admin/rbac/SearchableCheckboxList";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Field";
+import { Field, Input } from "@/components/ui/Field";
 import { db } from "@/lib/db";
 import { formatText, t } from "@/lib/i18n";
 import { RBAC_ACCESS, getAdminUserEffectivePermissions, requirePermission } from "@/lib/rbac";
-import { updateUserRoles } from "../actions";
+import { createAdminUser, updateUserRoles } from "../actions";
 
 function getValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -19,7 +20,7 @@ export default async function UserAssignmentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requirePermission(RBAC_ACCESS.userAssignmentList);
+  const currentUser = await requirePermission(RBAC_ACCESS.userAssignmentList);
   const params = await searchParams;
   const q = getValue(params.q)?.trim() || "";
 
@@ -80,10 +81,77 @@ export default async function UserAssignmentsPage({
             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--surface)]">
               <Users className="h-5 w-5" />
             </span>
-            <div>
+            <div className="min-w-0 flex-1">
               <h2 className="font-black">{t("admin.rbac.userAssignments.heading")}</h2>
               <p className="subtle text-sm">{t("admin.rbac.userAssignments.description")}</p>
             </div>
+            {currentUser.role === "SUPER_ADMIN" ? (
+              <RbacCreateModal
+                description={t("admin.rbac.userAssignments.createDescription")}
+                title={t("admin.rbac.userAssignments.createTitle")}
+                triggerLabel={t("admin.rbac.userAssignments.createTrigger")}
+                triggerPrefix={<Plus className="h-4 w-4" />}
+              >
+                <form action={createAdminUser} className="grid gap-4">
+                  <Field htmlFor="name" label={t("admin.rbac.userAssignments.name")} required>
+                    <Input
+                      id="name"
+                      name="name"
+                      placeholder={t("admin.rbac.userAssignments.namePlaceholder")}
+                      required
+                    />
+                  </Field>
+                  <Field htmlFor="email" label={t("admin.rbac.common.email")} required>
+                    <Input
+                      id="email"
+                      name="email"
+                      placeholder={t("admin.rbac.userAssignments.emailPlaceholder")}
+                      required
+                      type="email"
+                    />
+                  </Field>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Field
+                      description={t("admin.rbac.userAssignments.passwordHint")}
+                      htmlFor="password"
+                      label={t("admin.rbac.userAssignments.password")}
+                      required
+                    >
+                      <Input id="password" name="password" required type="password" />
+                    </Field>
+                    <Field
+                      htmlFor="confirmPassword"
+                      label={t("admin.rbac.userAssignments.confirmPassword")}
+                      required
+                    >
+                      <Input
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        required
+                        type="password"
+                      />
+                    </Field>
+                  </div>
+                  <Field label={t("admin.rbac.userAssignments.initialRoles")}>
+                    <SearchableCheckboxList
+                      emptyLabel={t("admin.rbac.userAssignments.emptyRoles")}
+                      items={roleItems}
+                      name="roleIds"
+                    />
+                  </Field>
+                  <label className="flex items-center gap-3 rounded-lg border border-[var(--line)] p-3 text-sm font-bold">
+                    <input defaultChecked name="isActive" type="checkbox" />
+                    <span>{t("admin.rbac.userAssignments.activeByDefault")}</span>
+                  </label>
+                  <p className="subtle rounded-lg bg-[var(--surface)] p-3 text-sm font-semibold">
+                    {t("admin.rbac.userAssignments.superAdminCreateHint")}
+                  </p>
+                  <Button type="submit" variant="primary">
+                    {t("admin.rbac.userAssignments.saveUser")}
+                  </Button>
+                </form>
+              </RbacCreateModal>
+            ) : null}
           </div>
           <form className="grid gap-3 md:grid-cols-[1fr_auto]">
             <Input

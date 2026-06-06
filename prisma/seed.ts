@@ -247,13 +247,13 @@ const rbacModules = [
   },
   {
     key: "rbac",
-    name: "Akses Admin",
-    description: "Role, hak akses, modul, penugasan user, dan log audit.",
+    name: "Manajemen Pengguna",
+    description: "Role, hak akses, modul, akun admin, dan log audit.",
     permissions: [
       [
-        "Lihat Ringkasan Akses Admin",
+        "Lihat Ringkasan Manajemen Pengguna",
         "admin.rbac.dashboard.view",
-        "Mengizinkan melihat ringkasan akses admin.",
+        "Mengizinkan melihat ringkasan manajemen pengguna.",
       ],
       ["Lihat Daftar Role", "admin.rbac.role.list", "Mengizinkan melihat daftar role."],
       ["Lihat Detail Role", "admin.rbac.role.detail", "Mengizinkan melihat detail role."],
@@ -279,11 +279,16 @@ const rbacModules = [
       ["Edit Modul", "admin.rbac.module.edit", "Mengizinkan mengubah modul dan bundle hak akses."],
       ["Hapus Modul", "admin.rbac.module.delete", "Mengizinkan menghapus modul."],
       [
-        "Lihat Akses User",
+        "Lihat Akun Admin",
         "admin.rbac.user-assignment.list",
-        "Mengizinkan melihat penugasan role user.",
+        "Mengizinkan melihat penugasan role akun.",
       ],
-      ["Edit Akses User", "admin.rbac.user-assignment.edit", "Mengizinkan memasang role ke user."],
+      [
+        "Buat Akun Admin",
+        "admin.rbac.user-assignment.create",
+        "Mengizinkan Super Admin membuat akun admin biasa.",
+      ],
+      ["Edit Akun Admin", "admin.rbac.user-assignment.edit", "Mengizinkan memasang role ke akun."],
       ["Lihat Log Audit", "admin.rbac.audit-log.list", "Mengizinkan melihat log audit akses."],
     ],
   },
