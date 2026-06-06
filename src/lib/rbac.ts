@@ -229,6 +229,101 @@ export const getAdminUserEffectivePermissions = cache(
   },
 );
 
+export async function getAdminUsersEffectivePermissions(userIds: string[]) {
+  type PermissionRow = Awaited<ReturnType<typeof db.permission.findMany>>[number];
+  const result = new Map<string, PermissionRow[]>();
+  if (!userIds.length) return result;
+
+  const uniqueIds = Array.from(new Set(userIds));
+
+  const users = await db.adminUser.findMany({
+    where: { id: { in: uniqueIds } },
+    include: {
+      roleAssignments: {
+        include: {
+          role: {
+            include: {
+              modules: {
+                include: {
+                  module: {
+                    include: {
+                      permissions: {
+                        include: { permission: true },
+                      },
+                    },
+                  },
+                },
+              },
+              permissions: {
+                include: { permission: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  const hasSuperAdmin = users.some((user) => user.isActive && isSuperAdmin(user));
+  const allPermissions: PermissionRow[] = hasSuperAdmin
+    ? await db.permission.findMany({ orderBy: { accessKey: "asc" } })
+    : [];
+
+  const userKeyMap = new Map<string, Set<string>>();
+  const neededKeys = new Set<string>();
+
+  for (const user of users) {
+    if (!user.isActive) {
+      userKeyMap.set(user.id, new Set());
+      continue;
+    }
+
+    if (isSuperAdmin(user)) {
+      userKeyMap.set(user.id, new Set(allPermissions.map((p) => p.accessKey)));
+      continue;
+    }
+
+    const keys = new Set<string>();
+    for (const assignment of user.roleAssignments) {
+      const breakdown = calculateRoleBreakdown(assignment.role);
+      for (const permission of breakdown.effective) {
+        keys.add(permission.accessKey);
+        neededKeys.add(permission.accessKey);
+      }
+    }
+    userKeyMap.set(user.id, keys);
+  }
+
+  const permissionsByKey = new Map<string, PermissionRow>();
+  for (const permission of allPermissions) {
+    permissionsByKey.set(permission.accessKey, permission);
+  }
+  if (neededKeys.size) {
+    const rows = await db.permission.findMany({
+      where: { accessKey: { in: Array.from(neededKeys) } },
+      orderBy: { accessKey: "asc" },
+    });
+    for (const row of rows) {
+      permissionsByKey.set(row.accessKey, row);
+    }
+  }
+
+  for (const userId of uniqueIds) {
+    const keys = userKeyMap.get(userId);
+    if (!keys || !keys.size) {
+      result.set(userId, []);
+      continue;
+    }
+    const permissions = Array.from(keys)
+      .sort((a, b) => a.localeCompare(b))
+      .map((key) => permissionsByKey.get(key))
+      .filter((value): value is PermissionRow => Boolean(value));
+    result.set(userId, permissions);
+  }
+
+  return result;
+}
+
 export async function requirePermission(accessKey: string) {
   const user = await getCurrentAdminUser();
   if (isSuperAdmin(user)) return user;

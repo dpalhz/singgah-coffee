@@ -9,7 +9,7 @@ import { Field, Input } from "@/components/ui/Field";
 import { RBAC_ACCESS } from "@/lib/constants/admin-access";
 import { db } from "@/lib/db";
 import { formatText, t } from "@/lib/i18n";
-import { getAdminUserEffectivePermissions, getCurrentAdminUser } from "@/lib/rbac";
+import { getAdminUsersEffectivePermissions, getCurrentAdminUser } from "@/lib/rbac";
 import { requirePagePermission } from "@/lib/rbac-page";
 import { createAdminUser, updateUserRoles } from "../actions";
 
@@ -56,12 +56,8 @@ export default async function UserAssignmentsPage({
     }),
   ]);
 
-  const effectivePermissionsByUser = new Map(
-    await Promise.all(
-      users.map(
-        async (user) => [user.id, await getAdminUserEffectivePermissions(user.id)] as const,
-      ),
-    ),
+  const effectivePermissionsByUser = await getAdminUsersEffectivePermissions(
+    users.map((user) => user.id),
   );
 
   const roleItems = roles.map((role) => ({
