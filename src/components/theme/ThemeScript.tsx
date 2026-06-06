@@ -8,6 +8,7 @@ export function ThemeScript() {
     <Script
       dangerouslySetInnerHTML={{ __html: themeScript }}
       id="singgah-theme-script"
+      strategy="beforeInteractive"
     />
   );
 }
