@@ -1,5 +1,17 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { AdminAccessDenied } from "@/components/admin/AdminAccessDenied";
-import { ForbiddenError, requirePermission } from "@/lib/rbac";
+import { ForbiddenError, UnauthorizedError, requirePermission } from "@/lib/rbac";
+
+async function getAdminLoginRedirectPath() {
+  const pathname = (await headers()).get("x-admin-pathname");
+
+  if (!pathname || !pathname.startsWith("/admin") || pathname.startsWith("/admin/login")) {
+    return "/admin/login";
+  }
+
+  return `/admin/login?callbackUrl=${encodeURIComponent(pathname)}`;
+}
 
 export async function requirePagePermission(accessKey: string) {
   try {
@@ -11,6 +23,13 @@ export async function requirePagePermission(accessKey: string) {
       (error instanceof Error && error.message.startsWith("Missing permission: "))
     ) {
       return <AdminAccessDenied accessKey={accessKey} />;
+    }
+
+    if (
+      error instanceof UnauthorizedError ||
+      (error instanceof Error && error.message === "Unauthorized")
+    ) {
+      redirect(await getAdminLoginRedirectPath());
     }
 
     throw error;

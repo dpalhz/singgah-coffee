@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
 import { Reveal } from "@/components/motion/Motion";
@@ -9,8 +8,26 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { t } from "@/lib/i18n";
 
+function getPostLoginRedirectPath() {
+  const fallback = "/admin/dashboard";
+  const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
+
+  if (!callbackUrl) return fallback;
+
+  try {
+    const url = new URL(callbackUrl, window.location.origin);
+    const isInternalAdminPath =
+      url.origin === window.location.origin &&
+      url.pathname.startsWith("/admin") &&
+      !url.pathname.startsWith("/admin/login");
+
+    return isInternalAdminPath ? `${url.pathname}${url.search}${url.hash}` : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function LoginPage() {
-  const router = useRouter();
   const [error, setError] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -19,6 +36,8 @@ export default function LoginPage() {
     const formData = new FormData(event.currentTarget);
 
     startTransition(async () => {
+      setError(false);
+
       const result = await signIn("credentials", {
         email: String(formData.get("email") ?? ""),
         password: String(formData.get("password") ?? ""),
@@ -30,7 +49,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/admin/dashboard");
+      window.location.assign(getPostLoginRedirectPath());
     });
   }
 
