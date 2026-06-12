@@ -1,7 +1,7 @@
 import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, Clock, ImageIcon, Music4 } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Music4 } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { StatusBadge, getStatusVariant } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";

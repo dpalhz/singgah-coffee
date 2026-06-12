@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import type { MenuCategory } from "@prisma/client";
 import { Grid2X2, ListFilter, Search, Table2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/components/ui/Button";
 import { FieldTrigger, Input } from "@/components/ui/Field";
 import { formatText, t } from "@/lib/i18n";
 
