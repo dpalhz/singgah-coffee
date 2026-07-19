@@ -9,6 +9,7 @@ import {
   DoorOpen,
   Megaphone,
   Music4,
+  ReceiptText,
   Sparkles,
   Ticket,
   Utensils,
@@ -30,6 +31,7 @@ import {
 } from "@/lib/dashboard-calendar";
 import { db } from "@/lib/db";
 import { formatDate, formatEventTimeRange } from "@/lib/format";
+import { formatRupiah } from "@/lib/expenses";
 import { formatText, statusLabel, t } from "@/lib/i18n";
 import { requirePagePermission } from "@/lib/rbac-page";
 import { bookingModeLabel } from "@/lib/reservations";
@@ -40,6 +42,8 @@ export default async function Dashboard() {
   const today = startOfDay(new Date());
   const tomorrow = addDays(today, 1);
   const nextWeek = addDays(today, 7);
+  const expenseMonthStart = new Date(Date.UTC(today.getFullYear(), today.getMonth(), 1));
+  const expenseNextMonth = new Date(Date.UTC(today.getFullYear(), today.getMonth() + 1, 1));
 
   const [
     menu,
@@ -60,6 +64,7 @@ export default async function Dashboard() {
     specialMusic,
     activeReservations,
     promoList,
+    currentMonthExpenses,
   ] = await Promise.all([
     db.menuItem.count(),
     db.menuItem.count({ where: { isAvailable: false } }),
@@ -153,6 +158,11 @@ export default async function Dashboard() {
       select: { id: true, title: true, startDate: true, endDate: true },
       take: 4,
     }),
+    db.expense.aggregate({
+      where: { expenseDate: { gte: expenseMonthStart, lt: expenseNextMonth } },
+      _sum: { amount: true },
+      _count: { id: true },
+    }),
   ]);
 
   const metricCards = [
@@ -209,6 +219,16 @@ export default async function Dashboard() {
       href: "/admin/menu",
       icon: Megaphone,
       tone: "neutral",
+    },
+    {
+      label: t("admin.expenses.metric.total"),
+      value: formatRupiah(Number(currentMonthExpenses._sum.amount ?? 0)),
+      detail: formatText("admin.expenses.dashboard.currentMonthDetail", {
+        count: String(currentMonthExpenses._count.id),
+      }),
+      href: "/admin/expenses",
+      icon: ReceiptText,
+      tone: "accent",
     },
   ];
 

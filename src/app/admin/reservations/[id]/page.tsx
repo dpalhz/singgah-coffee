@@ -7,7 +7,6 @@ import {
   Clock,
   DoorOpen,
   MessageCircle,
-  Phone,
   MapPin,
   Users,
 } from "lucide-react";

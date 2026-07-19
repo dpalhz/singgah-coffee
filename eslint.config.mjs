@@ -1,3 +1,5 @@
+import tseslint from "@typescript-eslint/eslint-plugin";
+import tsParser from "@typescript-eslint/parser";
 import next from "eslint-config-next";
 import eslintConfigPrettier from "eslint-config-prettier";
 
@@ -18,6 +20,28 @@ const tiptapVendoredFiles = [
 const config = [
   ...next,
   eslintConfigPrettier,
+  {
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: {
+      parser: tsParser,
+    },
+    plugins: {
+      "@typescript-eslint": tseslint,
+    },
+    rules: {
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+          destructuredArrayIgnorePattern: "^_",
+          ignoreRestSiblings: true,
+          varsIgnorePattern: "^_",
+        },
+      ],
+    },
+  },
   {
     ignores: tiptapVendoredFiles,
   },

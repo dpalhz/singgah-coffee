@@ -11,6 +11,7 @@ import {
   LayoutTemplate,
   MessageSquareQuote,
   Music4,
+  ReceiptText,
   Settings,
   ShieldCheck,
   UtensilsCrossed,
@@ -72,6 +73,12 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin/feedback",
     icon: MessageSquareQuote,
     accessKey: ADMIN_ACCESS_KEYS.feedback.list,
+  },
+  {
+    labelKey: "nav.expenses",
+    href: "/admin/expenses",
+    icon: ReceiptText,
+    accessKey: ADMIN_ACCESS_KEYS.expense.dashboardView,
   },
   {
     labelKey: "faq.eyebrow",

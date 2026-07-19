@@ -1,5 +1,4 @@
 import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { EventHeroCarousel } from "@/components/site/EventHeroCarousel";

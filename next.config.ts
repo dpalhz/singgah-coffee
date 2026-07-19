@@ -7,6 +7,7 @@ const trustedTunnelHosts =
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: trustedTunnelHosts,
+  serverExternalPackages: ["pdfkit"],
   experimental: {
     serverActions: {
       allowedOrigins: trustedTunnelHosts,

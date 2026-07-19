@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { getAdminReturnTo } from "@/lib/admin-navigation";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
-import { formatText, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { getMenuPricing } from "@/lib/menu";
 import { toggleMenuItem } from "../actions";
 import { requirePagePermission } from "@/lib/rbac-page";

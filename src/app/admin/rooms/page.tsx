@@ -1,5 +1,5 @@
 import { ADMIN_ACCESS_KEYS } from "@/lib/constants/admin-access";
-import { DoorOpen, ChevronLeft, ChevronRight, ImageIcon, Plus, Users } from "lucide-react";
+import { DoorOpen, ImageIcon, Plus, Users } from "lucide-react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ClickableRow } from "@/components/admin/ClickableRow";
 import { RowActions } from "@/components/admin/RowActions";

@@ -5,6 +5,7 @@ export const ADMIN_PAGE_SIZE = {
   menu: 9,
   liveMusic: 8,
   reservations: 10,
+  expenses: 12,
   rbacSummaryRoles: 5,
   rbacSummaryAuditLogs: 5,
   rbacRoles: 10,

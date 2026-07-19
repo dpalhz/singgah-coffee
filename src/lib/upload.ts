@@ -12,6 +12,11 @@ const ALLOWED_MIME_TYPES: Record<string, string> = {
   "image/gif": "gif",
 };
 
+const RECEIPT_MIME_TYPES: Record<string, string> = {
+  ...ALLOWED_MIME_TYPES,
+  "application/pdf": "pdf",
+};
+
 export type UploadResult = { ok: true; url: string } | { ok: false; error: string };
 
 /**
@@ -27,6 +32,25 @@ export async function saveUploadedImage(
   subDir: string,
   prefix = "img",
 ): Promise<UploadResult> {
+  return saveUploadedFile(file, subDir, prefix, ALLOWED_MIME_TYPES, "JPEG, PNG, WebP, GIF");
+}
+
+/** Saves an expense receipt as an image or PDF using the shared local upload storage. */
+export async function saveUploadedReceipt(
+  file: File,
+  subDir = "expenses",
+  prefix = "receipt",
+): Promise<UploadResult> {
+  return saveUploadedFile(file, subDir, prefix, RECEIPT_MIME_TYPES, "JPEG, PNG, WebP, GIF, PDF");
+}
+
+async function saveUploadedFile(
+  file: File,
+  subDir: string,
+  prefix: string,
+  allowedMimeTypes: Record<string, string>,
+  allowedLabel: string,
+): Promise<UploadResult> {
   if (!file.size) {
     return { ok: false, error: "Empty file" };
   }
@@ -35,11 +59,11 @@ export async function saveUploadedImage(
     return { ok: false, error: "File too large. Maximum size is 5 MB." };
   }
 
-  const ext = ALLOWED_MIME_TYPES[file.type];
+  const ext = allowedMimeTypes[file.type];
   if (!ext) {
     return {
       ok: false,
-      error: "Unsupported image type. Allowed: JPEG, PNG, WebP, GIF.",
+      error: `Unsupported file type. Allowed: ${allowedLabel}.`,
     };
   }
 
