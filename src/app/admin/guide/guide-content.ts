@@ -13,6 +13,7 @@ export type GuideIconKey =
   | "template"
   | "feedback"
   | "music"
+  | "receipt"
   | "settings"
   | "shield"
   | "menu";
@@ -32,6 +33,7 @@ const GUIDE_CONTENT_DIR = join(process.cwd(), "src/app/admin/guide/content");
 
 const GUIDE_MODULE_META: GuideModuleMeta[] = [
   { slug: "dashboard", label: "Dashboard", iconKey: "grid", file: "dashboard.md" },
+  { slug: "expenses", label: t("admin.expenses.title"), iconKey: "receipt", file: "expenses.md" },
   { slug: "menu", label: "Menu", iconKey: "menu", file: "menu.md" },
   { slug: "live-music", label: "Live Music", iconKey: "music", file: "live-music.md" },
   { slug: "events", label: "Events", iconKey: "calendar", file: "events.md" },
