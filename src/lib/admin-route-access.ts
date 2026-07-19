@@ -48,6 +48,59 @@ const ADMIN_ROUTE_RULES: RouteRule[] = [
   { pattern: /^\/admin\/feedback\/[^/]+\/?$/, accessKey: ADMIN_ACCESS_KEYS.feedback.detail },
   { pattern: /^\/admin\/feedback\/?$/, accessKey: ADMIN_ACCESS_KEYS.feedback.list },
 
+  {
+    pattern: /^\/admin\/expenses\/report\.pdf\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.pdfGenerate,
+  },
+  {
+    pattern: /^\/admin\/expenses\/breakdown\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.breakdownView,
+  },
+  {
+    pattern: /^\/admin\/expenses\/import\/template\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.templateDownload,
+  },
+  {
+    pattern: /^\/admin\/expenses\/import\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.import,
+  },
+  {
+    pattern: /^\/admin\/expenses\/categories\/new\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.categoryCreate,
+  },
+  {
+    pattern: /^\/admin\/expenses\/categories\/[^/]+\/edit\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.categoryEdit,
+  },
+  {
+    pattern: /^\/admin\/expenses\/categories\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.categoryList,
+  },
+  {
+    pattern: /^\/admin\/expenses\/new\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.create,
+  },
+  {
+    pattern: /^\/admin\/expenses\/[^/]+\/edit\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.edit,
+  },
+  {
+    pattern: /^\/admin\/expenses\/records\/export\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.export,
+  },
+  {
+    pattern: /^\/admin\/expenses\/records\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.list,
+  },
+  {
+    pattern: /^\/admin\/expenses\/[^/]+\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.detail,
+  },
+  {
+    pattern: /^\/admin\/expenses\/?$/,
+    accessKey: ADMIN_ACCESS_KEYS.expense.dashboardView,
+  },
+
   { pattern: /^\/admin\/faq\/new\/?$/, accessKey: ADMIN_ACCESS_KEYS.faq.create },
   { pattern: /^\/admin\/faq\/[^/]+\/edit\/?$/, accessKey: ADMIN_ACCESS_KEYS.faq.edit },
   { pattern: /^\/admin\/faq\/[^/]+\/?$/, accessKey: ADMIN_ACCESS_KEYS.faq.detail },

@@ -8,6 +8,7 @@ export const navigationTranslations = {
   "nav.gallery": "Galeri",
   "nav.rooms": "Ruangan",
   "nav.dashboard": "Dashboard",
+  "nav.expenses": "Pengeluaran",
   "nav.settings": "Pengaturan",
   "nav.guide": "Panduan",
   "nav.logout": "Logout",

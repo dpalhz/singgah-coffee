@@ -203,6 +203,68 @@ const rbacModules = [
     ],
   },
   {
+    key: "expenses",
+    name: "Manajemen Pengeluaran",
+    description: "Dashboard, catatan, kategori, laporan, dan impor pengeluaran operasional.",
+    permissions: [
+      [
+        "Lihat Dashboard Pengeluaran",
+        "admin.expense.dashboard.view",
+        "Mengizinkan melihat dashboard dan metrik pengeluaran.",
+      ],
+      [
+        "Lihat Rincian Pengeluaran",
+        "admin.expense.breakdown.view",
+        "Mengizinkan melihat rincian visual pengeluaran.",
+      ],
+      [
+        "Lihat Daftar Pengeluaran",
+        "admin.expense.list",
+        "Mengizinkan melihat catatan pengeluaran.",
+      ],
+      [
+        "Lihat Detail Pengeluaran",
+        "admin.expense.detail",
+        "Mengizinkan melihat detail pengeluaran.",
+      ],
+      ["Buat Pengeluaran", "admin.expense.create", "Mengizinkan membuat pengeluaran."],
+      ["Edit Pengeluaran", "admin.expense.edit", "Mengizinkan mengubah pengeluaran."],
+      ["Hapus Pengeluaran", "admin.expense.delete", "Mengizinkan menghapus pengeluaran."],
+      ["Ekspor Pengeluaran", "admin.expense.export", "Mengizinkan ekspor Excel atau CSV."],
+      ["Impor Pengeluaran", "admin.expense.import", "Mengizinkan impor pengeluaran dari Excel."],
+      [
+        "Unduh Template Pengeluaran",
+        "admin.expense.template.download",
+        "Mengizinkan mengunduh template impor Excel.",
+      ],
+      [
+        "Buat PDF Pengeluaran",
+        "admin.expense.pdf.generate",
+        "Mengizinkan membuat laporan PDF dashboard pengeluaran.",
+      ],
+      [
+        "Lihat Kategori Pengeluaran",
+        "admin.expense-category.list",
+        "Mengizinkan melihat kategori pengeluaran.",
+      ],
+      [
+        "Buat Kategori Pengeluaran",
+        "admin.expense-category.create",
+        "Mengizinkan membuat kategori pengeluaran.",
+      ],
+      [
+        "Edit Kategori Pengeluaran",
+        "admin.expense-category.edit",
+        "Mengizinkan mengubah kategori pengeluaran.",
+      ],
+      [
+        "Hapus Kategori Pengeluaran",
+        "admin.expense-category.delete",
+        "Mengizinkan menghapus kategori pengeluaran yang belum digunakan.",
+      ],
+    ],
+  },
+  {
     key: "faq",
     name: "Manajemen FAQ",
     description: "Pertanyaan dan jawaban yang sering ditanyakan.",
@@ -527,6 +589,22 @@ async function main() {
   await prisma.landingWidget.createMany({ data: landingWidgets });
   await prisma.customerFeedback.deleteMany();
   await prisma.customerFeedback.createMany({ data: customerFeedbacks });
+  await prisma.expense.deleteMany();
+  await prisma.expenseCategory.deleteMany();
+  await prisma.expenseCategory.createMany({
+    data: [
+      { name: "Bahan Baku", slug: "ingredients", color: "#B45309", displayOrder: 1 },
+      { name: "Kemasan", slug: "packaging", color: "#0369A1", displayOrder: 2 },
+      { name: "Utilitas", slug: "utilities", color: "#7C3AED", displayOrder: 3 },
+      { name: "Sewa", slug: "rent", color: "#BE123C", displayOrder: 4 },
+      { name: "Gaji", slug: "payroll", color: "#15803D", displayOrder: 5 },
+      { name: "Pemeliharaan", slug: "maintenance", color: "#475569", displayOrder: 6 },
+      { name: "Pemasaran", slug: "marketing", color: "#C026D3", displayOrder: 7 },
+      { name: "Acara", slug: "event", color: "#EA580C", displayOrder: 8 },
+      { name: "Operasional", slug: "operations", color: "#0F766E", displayOrder: 9 },
+      { name: "Lainnya", slug: "other", color: "#64748B", displayOrder: 10 },
+    ],
+  });
   await prisma.contactInfo.deleteMany();
   await prisma.contactInfo.create({
     data: {

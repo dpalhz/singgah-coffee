@@ -9,6 +9,7 @@ import { commonTranslations } from "./common";
 import { contactTranslations } from "./contact";
 import { dashboardTranslations } from "./dashboard";
 import { eventTranslations } from "./event";
+import { expenseTranslations } from "./expenses";
 import { faqTranslations } from "./faq";
 import { feedbackTranslations } from "./feedback";
 import { galleryTranslations } from "./gallery";
@@ -48,6 +49,7 @@ export const idTranslations = {
   ...commonTranslations,
   ...dashboardTranslations,
   ...eventTranslations,
+  ...expenseTranslations,
   ...liveMusicTranslations,
   ...menuTranslations,
 } as const;

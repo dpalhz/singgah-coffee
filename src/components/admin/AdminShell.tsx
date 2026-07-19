@@ -7,59 +7,36 @@ import { t } from "@/lib/i18n";
 import { Reveal } from "@/components/motion/Motion";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/Button";
-import { ADMIN_CLIENT_ENDPOINTS, ADMIN_CLIENT_STORAGE_KEYS } from "@/lib/constants/admin-client";
+import { ADMIN_CLIENT_STORAGE_KEYS } from "@/lib/constants/admin-client";
+import { useAdminPermissionKeys } from "./AdminAccessProvider";
 import { AdminNav } from "./AdminNav";
 
-function readCachedPermissionKeys() {
-  if (typeof window === "undefined") return [];
-
-  try {
-    const cached = window.sessionStorage.getItem(ADMIN_CLIENT_STORAGE_KEYS.permissionKeys);
-    if (!cached) return [];
-    const parsed = JSON.parse(cached);
-    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
 export function AdminShell({ children, title }: { children: React.ReactNode; title: string }) {
-  const [collapsed, setCollapsed] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(ADMIN_CLIENT_STORAGE_KEYS.sidebarCollapsed) === "true";
-  });
-  const [effectivePermissionKeys, setEffectivePermissionKeys] = useState<string[]>(() =>
-    readCachedPermissionKeys(),
-  );
+  const [collapsed, setCollapsed] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const permissionKeys = useAdminPermissionKeys();
 
   useEffect(() => {
-    let cancelled = false;
-    fetch(ADMIN_CLIENT_ENDPOINTS.permissions, { credentials: "same-origin" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload: { permissionKeys?: string[] } | null) => {
-        if (cancelled || !payload?.permissionKeys) return;
-        setEffectivePermissionKeys(payload.permissionKeys);
-        window.sessionStorage.setItem(
-          ADMIN_CLIENT_STORAGE_KEYS.permissionKeys,
-          JSON.stringify(payload.permissionKeys),
-        );
-      })
-      .catch(() => {});
+    const timer = window.setTimeout(() => {
+      setCollapsed(
+        window.localStorage.getItem(ADMIN_CLIENT_STORAGE_KEYS.sidebarCollapsed) === "true",
+      );
+      setHydrated(true);
+    }, 0);
 
-    return () => {
-      cancelled = true;
-    };
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     if (
       window.localStorage.getItem(ADMIN_CLIENT_STORAGE_KEYS.sidebarCollapsed) === String(collapsed)
     ) {
       return;
     }
     window.localStorage.setItem(ADMIN_CLIENT_STORAGE_KEYS.sidebarCollapsed, String(collapsed));
-  }, [collapsed]);
+  }, [collapsed, hydrated]);
 
   return (
     <div
@@ -73,7 +50,7 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
         onToggle={() => setCollapsed((value) => !value)}
-        permissionKeys={effectivePermissionKeys}
+        permissionKeys={permissionKeys}
       />
       <main className="max-w-full min-w-0 overflow-x-hidden p-4 pt-5 md:p-8 lg:p-7">
         <Reveal className="mb-8 flex flex-wrap items-center justify-between gap-4">
